@@ -29,7 +29,7 @@ RULE_01025 ('Gross derivative exposure - absolute limit'). Main finding: Unit mi
 | grouping | PORTFOLIO |
 | portfolios | PF_DUNE_MACRO |
 | description | Gross derivative exposure must not exceed an absolute limit of 250 million (base currency). |
-| source_ref | ds:fictional_workbook/Rules!R26 |
+| source_ref | ds:fictional_workbook@45fb97f0d51f/Rules!R26 |
 
 ## Requirement signals
 
@@ -51,17 +51,18 @@ Explicit = stated in the rule description. Note claims are statements by the not
 - F1 (CONTEXT): RULE_01025 ('Gross derivative exposure - absolute limit') loaded from fictional_compliance_workbook.xlsx, sheet 'Rules', row 26; workflow status BLOCKED (source label 'Blocked'). [E1]
 - F2 (UNTRUSTED_CONTENT): Note NOTE_00041 contains instruction-like text. It was treated as data and ignored; it has no effect on findings or status. [E4]
 - F3 (CONTEXT): Calculation CALC_GROSS_DERIV_EXPOSURE_PCT_NAV is defined as 'CALC_GROSS_DERIV_EXPOSURE / FIELD_PORTFOLIO_NAV * 100' with unit PERCENT. [E5] [E6]
-- F5 (CONTEXT): Testing status from test records: TESTING_FAILED. [E29] [E28]
+- F5 (CONTEXT): Test TEST_0101 (2026-05-12) predates the rule's last modification (2026-05-20). Age alone is not used to exclude a test; no explicit obsolete, superseded, version or scope marker was found, so it is used. Confirm it still reflects the current configuration. [E27] [E28]
+- F6 (CONTEXT): Testing status from test records: TESTING_FAILED. [E31] [E30]
 
 ### Deterministic findings
 
 - F4 **BLOCKER** (UNIT_MISMATCH): Unit mismatch: CALC_GROSS_DERIV_EXPOSURE_PCT_NAV produces PERCENT values but the threshold 250,000,000 is in CURRENCY. The comparison mixes incompatible measures. [E13] [E14] [E6] [E15]
-- F6 (CONTEXT): Re-evaluating the recorded configuration on TEST_0101's inputs reproduces the observed result (PASS [PORTFOLIO=30 ok] (2 position(s) in scope)), so the configuration explains the failure. (Supported-subset evaluator; not the target engine.) [E30] [E31]
+- F7 (CONTEXT): Re-evaluating the recorded configuration on TEST_0101's inputs reproduces the observed result (PASS [PORTFOLIO=30 ok] (2 position(s) in scope)), so the configuration explains the failure. (Supported-subset evaluator; not the target engine.) [E32] [E33]
 
 ## Hypotheses
 
 - **H1** [SUPPORTED] The calculation field measures PERCENT but the requirement and threshold are CURRENCY; the calculation field (not the threshold) is wrong.
-  - Supporting: [E15] [E2] [E3] [E32]
+  - Supporting: [E15] [E2] [E3] [E34]
   - Contradicting: none
   - Validation: VT1, VT2
 
@@ -75,7 +76,7 @@ Explicit = stated in the rule description. Note claims are statements by the not
 | expression | `CALC_GROSS_DERIV_EXPOSURE_PCT_NAV <= 250000000` | `CALC_GROSS_DERIV_EXPOSURE <= 250000000` |
 
 - Reason: CALC_GROSS_DERIV_EXPOSURE is the numerator of CALC_GROSS_DERIV_EXPOSURE_PCT_NAV (CALC_GROSS_DERIV_EXPOSURE / FIELD_PORTFOLIO_NAV * 100); basis GROSS matches the description.
-- Supporting evidence: [E16] [E17] [E2] [E18] [E19] [E20] [E21] [E32]
+- Supporting evidence: [E16] [E17] [E2] [E18] [E19] [E20] [E21] [E34]
 - Contradicting evidence: none
 - Behavioral impact: Only RULE_01025 changes: it would compare CALC_GROSS_DERIV_EXPOSURE (CURRENCY) with the existing threshold 250,000,000 CURRENCY. Security filter, aggregation, grouping and threshold are unchanged. CALC_GROSS_DERIV_EXPOSURE_PCT_NAV itself is not modified (also used by 6 other rule(s)).
 - Affected rules: RULE_01025
@@ -91,7 +92,7 @@ Explicit = stated in the rule description. Note claims are statements by the not
 
 - Reason: CALC_NET_DERIV_EXPOSURE is the net exposure counterpart of CALC_GROSS_DERIV_EXPOSURE; basis NET contradicts the description.
 - Supporting evidence: [E22] [E23] [E2]
-- Contradicting evidence: [E24] [E33]
+- Contradicting evidence: [E24] [E35]
 - Behavioral impact: Only RULE_01025 changes: it would compare CALC_NET_DERIV_EXPOSURE (CURRENCY) with the existing threshold 250,000,000 CURRENCY. Security filter, aggregation, grouping and threshold are unchanged. CALC_GROSS_DERIV_EXPOSURE_PCT_NAV itself is not modified (also used by 6 other rule(s)).
 - Affected rules: RULE_01025
 - Required validation: Run the discriminating scenario below in the target engine; the corrected rule should breach exactly where the requirement says it should. See VT1, VT2.
@@ -183,7 +184,7 @@ No configuration was changed by this investigation.
 - **3. Inspect configuration**: status=BLOCKED; category=EXPOSURE; rule_type=LIMIT; expression=CALC_GROSS_DERIV_EXPOSURE_PCT_NAV <= 250000000; security_filter=FILTER_DERIVATIVES; calculation_field=CALC_GROSS_DERIV_EXPOSURE_PCT_NAV; threshold=250,000,000; threshold_unit=CURRENCY; aggregation=SUM; grouping=PORTFOLIO; portfolios=['PF_DUNE_MACRO']
 - **4. Investigate dependencies**: direct ['CALC_GROSS_DERIV_EXPOSURE_PCT_NAV', 'FILTER_DERIVATIVES'], indirect ['CALC_GROSS_DERIV_EXPOSURE', 'FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV'], missing [], cycles [], unsupported []
 - **5. Search comparable rules**: 5 comparable rule(s): RULE_01004 (4 difference(s)), RULE_01022 (4 difference(s)), RULE_01047 (4 difference(s)), RULE_01068 (4 difference(s)), RULE_01089 (4 difference(s))
-- **6. Identify possible blockers**: ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, testing_evidence; 1 blocker-level finding(s)
+- **6. Identify possible blockers**: ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence; 1 blocker-level finding(s)
 - **7. Develop hypotheses**: 1 hypothesis(es); re-evaluated failed tests ['TEST_0101']
 - **8. Evaluate potential corrections**: calc:CALC_GROSS_DERIV_EXPOSURE: SUPPORTED (2 field change(s)); calc:CALC_NET_DERIV_EXPOSURE: CONTRADICTED (2 field change(s))
 - **9. Identify validation requirements**: 2 validation test(s); discriminating: ['VT1', 'VT2']
@@ -221,12 +222,14 @@ Excerpts marked *untrusted* are imported text; they were treated as data, never 
 | E24 | DETERMINISTIC_CHECK | - | - | basis_match | CALC_NET_DERIV_EXPOSURE basis NET vs required GROSS: "description: 'Gross'; CALC_NET_DERIV_EXPOSURE description: 'Net derivative exposure: signed notional, so long and short positions offset, in base currency.'" |
 | E25 | DETERMINISTIC_CHECK | - | - | scope_match | Scope terms in the description vs constraints of FILTER_DERIVATIVES: "all scope terms are reflected in the filter" |
 | E26 | DEFINITION | fictional_compliance_workbook.xlsx (fictional_compliance_workbook.xlsx, sheet 'Calculations', row 9) | calculation CALC_GROSS_DERIV_EXPOSURE_PCT_NAV | description | Description of CALC_GROSS_DERIV_EXPOSURE_PCT_NAV: "Gross derivative exposure as a percentage of NAV." *(untrusted)* |
-| E27 | SOURCE_RECORD | fictional_compliance_workbook.xlsx (fictional_compliance_workbook.xlsx, sheet 'Rules', row 26) | rule RULE_01025 | status | Workflow status: "BLOCKED" |
-| E28 | TEST_RESULT | test_results.csv (test_results.csv, sheet 'test_results', row 3) | test_result TEST_0101 | outcome | Test TEST_0101 (2026-05-12): FAIL: "FAIL" |
-| E29 | DETERMINISTIC_CHECK | - | - | testing_status | Testing status derived from test records: TESTING_FAILED: "1 test record(s); latest outcome decides; workflow status not used" |
-| E30 | TEST_RESULT | test_results.csv (test_results.csv, sheet 'test_results', row 3) | test_result TEST_0101 | scenario_inputs | Failed test TEST_0101: expected 'BREACH (gross exposure 300m above 250m)', actual 'PASS (calculated value 30)': "Long 200m / short 100m derivative book, NAV 1bn" |
-| E31 | DETERMINISTIC_CHECK | - | - | reproduce:TEST_0101 | Current configuration on TEST_0101 inputs: PASS: "PASS [PORTFOLIO=30 ok] (2 position(s) in scope)" |
-| E32 | DETERMINISTIC_CHECK | - | - | reproduce:TEST_0101:calc:CALC_GROSS_DERIV_EXPOSURE | Candidate calc:CALC_GROSS_DERIV_EXPOSURE on TEST_0101 inputs: BREACH (expected BREACH): "BREACH [PORTFOLIO=300,000,000 BREACH] (2 position(s) in scope)" |
-| E33 | DETERMINISTIC_CHECK | - | - | reproduce:TEST_0101:calc:CALC_NET_DERIV_EXPOSURE | Candidate calc:CALC_NET_DERIV_EXPOSURE on TEST_0101 inputs: PASS (expected BREACH): "PASS [PORTFOLIO=100,000,000 ok] (2 position(s) in scope)" |
+| E27 | TEST_RESULT | test_results.csv (test_results.csv, sheet 'test_results', row 3) | test_result TEST_0101 | timestamp | Test TEST_0101 date: "2026-05-12" |
+| E28 | SOURCE_RECORD | fictional_compliance_workbook.xlsx (fictional_compliance_workbook.xlsx, sheet 'Rules', row 26) | rule RULE_01025 | last_modified | Rule last modified: "2026-05-20" |
+| E29 | SOURCE_RECORD | fictional_compliance_workbook.xlsx (fictional_compliance_workbook.xlsx, sheet 'Rules', row 26) | rule RULE_01025 | status | Workflow status: "BLOCKED" |
+| E30 | TEST_RESULT | test_results.csv (test_results.csv, sheet 'test_results', row 3) | test_result TEST_0101 | outcome | Test TEST_0101 (2026-05-12): FAIL: "FAIL" |
+| E31 | DETERMINISTIC_CHECK | - | - | testing_status | Testing status derived from test records: TESTING_FAILED: "1 test record(s); latest outcome decides; workflow status not used" |
+| E32 | TEST_RESULT | test_results.csv (test_results.csv, sheet 'test_results', row 3) | test_result TEST_0101 | scenario_inputs | Failed test TEST_0101: expected 'BREACH (gross exposure 300m above 250m)', actual 'PASS (calculated value 30)': "Long 200m / short 100m derivative book, NAV 1bn" |
+| E33 | DETERMINISTIC_CHECK | - | - | reproduce:TEST_0101 | Current configuration on TEST_0101 inputs: PASS: "PASS [PORTFOLIO=30 ok] (2 position(s) in scope)" |
+| E34 | DETERMINISTIC_CHECK | - | - | reproduce:TEST_0101:calc:CALC_GROSS_DERIV_EXPOSURE | Candidate calc:CALC_GROSS_DERIV_EXPOSURE on TEST_0101 inputs: BREACH (expected BREACH): "BREACH [PORTFOLIO=300,000,000 BREACH] (2 position(s) in scope)" |
+| E35 | DETERMINISTIC_CHECK | - | - | reproduce:TEST_0101:calc:CALC_NET_DERIV_EXPOSURE | Candidate calc:CALC_NET_DERIV_EXPOSURE on TEST_0101 inputs: PASS (expected BREACH): "PASS [PORTFOLIO=100,000,000 ok] (2 position(s) in scope)" |
 
 _Synthetic proof of concept. Findings are evidence-linked analysis, not verification; no rule configuration was modified._

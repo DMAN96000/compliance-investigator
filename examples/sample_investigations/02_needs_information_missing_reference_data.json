@@ -30,7 +30,7 @@
       "PF_FJORD_EM"
     ],
     "description": "Holdings in restricted issuers are prohibited.",
-    "source_ref": "ds:fictional_workbook/Rules!R92"
+    "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R92"
   },
   "requirement_signals": [
     {
@@ -113,7 +113,7 @@
       "record_id": "RULE_01090",
       "field": "rule_id",
       "excerpt": "RULE_01090",
-      "source_ref": "ds:fictional_workbook/Rules!R92",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R92",
       "untrusted_text": false
     },
     {
@@ -127,7 +127,7 @@
       "record_id": "RULE_01090",
       "field": "description",
       "excerpt": "Holdings in restricted issuers are prohibited.",
-      "source_ref": "ds:fictional_workbook/Rules!R92",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R92",
       "untrusted_text": true
     },
     {
@@ -155,7 +155,7 @@
       "record_id": "FILTER_RESTRICTED_ISSUERS",
       "field": "expression",
       "excerpt": "FIELD_ISSUER_ID IN REF_RESTRICTED_ISSUERS",
-      "source_ref": "ds:fictional_workbook/Filters!R17",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Filters!R17",
       "untrusted_text": false
     },
     {
@@ -169,7 +169,7 @@
       "record_id": "CALC_POSITION_COUNT",
       "field": "expression",
       "excerpt": "1",
-      "source_ref": "ds:fictional_workbook/Calculations!R13",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Calculations!R13",
       "untrusted_text": false
     },
     {
@@ -183,7 +183,7 @@
       "record_id": "CALC_POSITION_COUNT",
       "field": "unit",
       "excerpt": "COUNT",
-      "source_ref": "ds:fictional_workbook/Calculations!R13",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Calculations!R13",
       "untrusted_text": false
     },
     {
@@ -197,7 +197,7 @@
       "record_id": "RULE_01009",
       "field": null,
       "excerpt": "RULE_01009: Holdings in sanctioned issuers are prohibited.",
-      "source_ref": "ds:fictional_workbook/Rules!R10",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R10",
       "untrusted_text": false
     },
     {
@@ -211,7 +211,7 @@
       "record_id": "RULE_01028",
       "field": null,
       "excerpt": "RULE_01028: Holdings in sanctioned issuers are prohibited.",
-      "source_ref": "ds:fictional_workbook/Rules!R29",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R29",
       "untrusted_text": false
     },
     {
@@ -225,7 +225,7 @@
       "record_id": "RULE_01053",
       "field": null,
       "excerpt": "RULE_01053: Holdings in sanctioned issuers are prohibited.",
-      "source_ref": "ds:fictional_workbook/Rules!R55",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R55",
       "untrusted_text": false
     },
     {
@@ -239,7 +239,7 @@
       "record_id": "RULE_01074",
       "field": null,
       "excerpt": "RULE_01074: Holdings in sanctioned issuers are prohibited.",
-      "source_ref": "ds:fictional_workbook/Rules!R76",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R76",
       "untrusted_text": false
     },
     {
@@ -253,7 +253,7 @@
       "record_id": "RULE_01096",
       "field": null,
       "excerpt": "RULE_01096: Holdings in sanctioned issuers are prohibited.",
-      "source_ref": "ds:fictional_workbook/Rules!R98",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R98",
       "untrusted_text": false
     },
     {
@@ -267,7 +267,7 @@
       "record_id": "RULE_01090",
       "field": "status",
       "excerpt": "PENDING",
-      "source_ref": "ds:fictional_workbook/Rules!R92",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R92",
       "untrusted_text": false
     },
     {
@@ -533,7 +533,7 @@
     },
     {
       "step": "6. Identify possible blockers",
-      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, testing_evidence; 1 blocker-level finding(s)"
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence; 1 blocker-level finding(s)"
     },
     {
       "step": "7. Develop hypotheses",

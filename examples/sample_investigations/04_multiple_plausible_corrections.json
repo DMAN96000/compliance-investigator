@@ -25,7 +25,7 @@
       "PF_ELM_CREDIT"
     ],
     "description": "Single issuer exposure must not exceed 5% of the portfolio.",
-    "source_ref": "ds:fictional_workbook/Rules!R111"
+    "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R111"
   },
   "requirement_signals": [
     {
@@ -171,7 +171,7 @@
       "record_id": "RULE_01110",
       "field": "rule_id",
       "excerpt": "RULE_01110",
-      "source_ref": "ds:fictional_workbook/Rules!R111",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R111",
       "untrusted_text": false
     },
     {
@@ -185,7 +185,7 @@
       "record_id": "RULE_01110",
       "field": "description",
       "excerpt": "Single issuer exposure must not exceed 5% of the portfolio.",
-      "source_ref": "ds:fictional_workbook/Rules!R111",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R111",
       "untrusted_text": true
     },
     {
@@ -199,7 +199,7 @@
       "record_id": "NOTE_00163",
       "field": "text",
       "excerpt": "Every issuer breaches. Requirement says 5% of the portfolio; calculation returns market value.",
-      "source_ref": "ds:rule_notes/$.notes[162]",
+      "source_ref": "ds:rule_notes@57048324019d/$.notes[162]",
       "untrusted_text": true
     },
     {
@@ -213,7 +213,7 @@
       "record_id": "CALC_POSITION_MV",
       "field": "expression",
       "excerpt": "FIELD_POSITION_VALUE",
-      "source_ref": "ds:fictional_workbook/Calculations!R2",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Calculations!R2",
       "untrusted_text": false
     },
     {
@@ -227,7 +227,7 @@
       "record_id": "CALC_POSITION_MV",
       "field": "unit",
       "excerpt": "CURRENCY",
-      "source_ref": "ds:fictional_workbook/Calculations!R2",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Calculations!R2",
       "untrusted_text": false
     },
     {
@@ -241,7 +241,7 @@
       "record_id": "RULE_01001",
       "field": null,
       "excerpt": "RULE_01001: No single issuer may exceed 5% of NAV.",
-      "source_ref": "ds:fictional_workbook/Rules!R2",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R2",
       "untrusted_text": false
     },
     {
@@ -255,7 +255,7 @@
       "record_id": "RULE_01065",
       "field": null,
       "excerpt": "RULE_01065: No single issuer may exceed 5% of NAV.",
-      "source_ref": "ds:fictional_workbook/Rules!R67",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R67",
       "untrusted_text": false
     },
     {
@@ -269,7 +269,7 @@
       "record_id": "RULE_01019",
       "field": null,
       "excerpt": "RULE_01019: No single issuer may exceed 8% of NAV.",
-      "source_ref": "ds:fictional_workbook/Rules!R20",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R20",
       "untrusted_text": false
     },
     {
@@ -283,7 +283,7 @@
       "record_id": "NOTE_00028",
       "field": "text",
       "excerpt": "Threshold confirmed at 8% with the (fictional) mandate owner.",
-      "source_ref": "ds:rule_notes/$.notes[27]",
+      "source_ref": "ds:rule_notes@57048324019d/$.notes[27]",
       "untrusted_text": true
     },
     {
@@ -297,7 +297,7 @@
       "record_id": "RULE_01044",
       "field": null,
       "excerpt": "RULE_01044: No single issuer may exceed 10% of NAV.",
-      "source_ref": "ds:fictional_workbook/Rules!R46",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R46",
       "untrusted_text": false
     },
     {
@@ -311,7 +311,7 @@
       "record_id": "RULE_01050",
       "field": null,
       "excerpt": "RULE_01050: No single issuer may exceed 5% of NAV.",
-      "source_ref": "ds:fictional_workbook/Rules!R52",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R52",
       "untrusted_text": false
     },
     {
@@ -325,7 +325,7 @@
       "record_id": "NOTE_00077",
       "field": "text",
       "excerpt": "Every issuer above a tiny weight breaches. Threshold entered from the requirement sheet.",
-      "source_ref": "ds:rule_notes/$.notes[76]",
+      "source_ref": "ds:rule_notes@57048324019d/$.notes[76]",
       "untrusted_text": true
     },
     {
@@ -339,7 +339,7 @@
       "record_id": "RULE_01110",
       "field": "threshold_unit",
       "excerpt": "PERCENT",
-      "source_ref": "ds:fictional_workbook/Rules!R111",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R111",
       "untrusted_text": false
     },
     {
@@ -353,7 +353,7 @@
       "record_id": "RULE_01110",
       "field": "threshold",
       "excerpt": "5.0",
-      "source_ref": "ds:fictional_workbook/Rules!R111",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R111",
       "untrusted_text": false
     },
     {
@@ -381,7 +381,7 @@
       "record_id": "CALC_POSITION_WEIGHT_PCT_NAV",
       "field": "expression",
       "excerpt": "CALC_POSITION_MV / FIELD_PORTFOLIO_NAV * 100",
-      "source_ref": "ds:fictional_workbook/Calculations!R3",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Calculations!R3",
       "untrusted_text": false
     },
     {
@@ -395,7 +395,7 @@
       "record_id": "CALC_POSITION_WEIGHT_PCT_NAV",
       "field": "unit",
       "excerpt": "PERCENT",
-      "source_ref": "ds:fictional_workbook/Calculations!R3",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Calculations!R3",
       "untrusted_text": false
     },
     {
@@ -423,7 +423,7 @@
       "record_id": "RULE_01001",
       "field": null,
       "excerpt": "RULE_01001: No single issuer may exceed 5% of NAV. [calculation_field=CALC_POSITION_WEIGHT_PCT_NAV, threshold 5 PERCENT]",
-      "source_ref": "ds:fictional_workbook/Rules!R2",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R2",
       "untrusted_text": false
     },
     {
@@ -437,7 +437,7 @@
       "record_id": "RULE_01002",
       "field": null,
       "excerpt": "RULE_01002: Technology equities must not exceed 25% of NAV. [calculation_field=CALC_POSITION_WEIGHT_PCT_NAV, threshold 25 PERCENT]",
-      "source_ref": "ds:fictional_workbook/Rules!R3",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R3",
       "untrusted_text": false
     },
     {
@@ -451,7 +451,7 @@
       "record_id": "RULE_01003",
       "field": null,
       "excerpt": "RULE_01003: Financial equities must not exceed 20% of NAV. [calculation_field=CALC_POSITION_WEIGHT_PCT_NAV, threshold 20 PERCENT]",
-      "source_ref": "ds:fictional_workbook/Rules!R4",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R4",
       "untrusted_text": false
     },
     {
@@ -465,7 +465,7 @@
       "record_id": "CALC_POSITION_WEIGHT_PCT_TMV",
       "field": "expression",
       "excerpt": "CALC_POSITION_MV / FIELD_PORTFOLIO_TOTAL_MV * 100",
-      "source_ref": "ds:fictional_workbook/Calculations!R4",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Calculations!R4",
       "untrusted_text": false
     },
     {
@@ -479,7 +479,7 @@
       "record_id": "CALC_POSITION_WEIGHT_PCT_TMV",
       "field": "unit",
       "excerpt": "PERCENT",
-      "source_ref": "ds:fictional_workbook/Calculations!R4",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Calculations!R4",
       "untrusted_text": false
     },
     {
@@ -507,7 +507,7 @@
       "record_id": "RULE_01110",
       "field": "status",
       "excerpt": "BLOCKED",
-      "source_ref": "ds:fictional_workbook/Rules!R111",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R111",
       "untrusted_text": false
     },
     {
@@ -521,7 +521,7 @@
       "record_id": "TEST_0110",
       "field": "outcome",
       "excerpt": "FAIL",
-      "source_ref": "ds:test_results/test_results!R12",
+      "source_ref": "ds:test_results@a09b6c9ea407/test_results!R12",
       "untrusted_text": false
     },
     {
@@ -549,7 +549,7 @@
       "record_id": "TEST_0110",
       "field": "scenario_inputs",
       "excerpt": "Largest issuer 3% of NAV",
-      "source_ref": "ds:test_results/test_results!R12",
+      "source_ref": "ds:test_results@a09b6c9ea407/test_results!R12",
       "untrusted_text": false
     },
     {
@@ -1138,7 +1138,7 @@
     },
     {
       "step": "6. Identify possible blockers",
-      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, testing_evidence; 1 blocker-level finding(s)"
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence; 1 blocker-level finding(s)"
     },
     {
       "step": "7. Develop hypotheses",

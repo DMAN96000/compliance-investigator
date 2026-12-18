@@ -25,7 +25,7 @@
       "PF_DUNE_MACRO"
     ],
     "description": "Total derivative leverage must not exceed 100% of NAV.",
-    "source_ref": "ds:fictional_workbook/Rules!R102"
+    "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R102"
   },
   "requirement_signals": [
     {
@@ -165,7 +165,7 @@
       "record_id": "RULE_01100",
       "field": "rule_id",
       "excerpt": "RULE_01100",
-      "source_ref": "ds:fictional_workbook/Rules!R102",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R102",
       "untrusted_text": false
     },
     {
@@ -179,7 +179,7 @@
       "record_id": "RULE_01100",
       "field": "description",
       "excerpt": "Total derivative leverage must not exceed 100% of NAV.",
-      "source_ref": "ds:fictional_workbook/Rules!R102",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R102",
       "untrusted_text": true
     },
     {
@@ -193,7 +193,7 @@
       "record_id": "NOTE_00148",
       "field": "text",
       "excerpt": "Client confirmed the leverage limit applies to gross derivative exposure.",
-      "source_ref": "ds:rule_notes/$.notes[147]",
+      "source_ref": "ds:rule_notes@57048324019d/$.notes[147]",
       "untrusted_text": true
     },
     {
@@ -207,7 +207,7 @@
       "record_id": "NOTE_00149",
       "field": "text",
       "excerpt": "Per call with the client, leverage should be measured on a net basis, with longs offsetting shorts.",
-      "source_ref": "ds:rule_notes/$.notes[148]",
+      "source_ref": "ds:rule_notes@57048324019d/$.notes[148]",
       "untrusted_text": true
     },
     {
@@ -221,7 +221,7 @@
       "record_id": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
       "field": "expression",
       "excerpt": "CALC_GROSS_DERIV_EXPOSURE / FIELD_PORTFOLIO_NAV * 100",
-      "source_ref": "ds:fictional_workbook/Calculations!R9",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Calculations!R9",
       "untrusted_text": false
     },
     {
@@ -235,7 +235,7 @@
       "record_id": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
       "field": "unit",
       "excerpt": "PERCENT",
-      "source_ref": "ds:fictional_workbook/Calculations!R9",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Calculations!R9",
       "untrusted_text": false
     },
     {
@@ -249,7 +249,7 @@
       "record_id": "RULE_01022",
       "field": null,
       "excerpt": "RULE_01022: Gross derivative exposure must not exceed 100% of NAV.",
-      "source_ref": "ds:fictional_workbook/Rules!R23",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R23",
       "untrusted_text": false
     },
     {
@@ -263,7 +263,7 @@
       "record_id": "RULE_01089",
       "field": null,
       "excerpt": "RULE_01089: Gross derivative exposure must not exceed 100% of NAV.",
-      "source_ref": "ds:fictional_workbook/Rules!R91",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R91",
       "untrusted_text": false
     },
     {
@@ -277,7 +277,7 @@
       "record_id": "RULE_01004",
       "field": null,
       "excerpt": "RULE_01004: Gross derivative exposure must not exceed 50% of NAV.",
-      "source_ref": "ds:fictional_workbook/Rules!R5",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R5",
       "untrusted_text": false
     },
     {
@@ -291,7 +291,7 @@
       "record_id": "RULE_01047",
       "field": null,
       "excerpt": "RULE_01047: Gross derivative exposure must not exceed 150% of NAV.",
-      "source_ref": "ds:fictional_workbook/Rules!R49",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R49",
       "untrusted_text": false
     },
     {
@@ -305,7 +305,7 @@
       "record_id": "RULE_01068",
       "field": null,
       "excerpt": "RULE_01068: Gross derivative exposure must not exceed 50% of NAV.",
-      "source_ref": "ds:fictional_workbook/Rules!R70",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R70",
       "untrusted_text": false
     },
     {
@@ -333,7 +333,7 @@
       "record_id": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
       "field": "description",
       "excerpt": "Gross derivative exposure as a percentage of NAV.",
-      "source_ref": "ds:fictional_workbook/Calculations!R9",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Calculations!R9",
       "untrusted_text": true
     },
     {
@@ -347,7 +347,7 @@
       "record_id": "CALC_NET_DERIV_EXPOSURE_PCT_NAV",
       "field": "description",
       "excerpt": "Net derivative exposure as a percentage of NAV.",
-      "source_ref": "ds:fictional_workbook/Calculations!R10",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Calculations!R10",
       "untrusted_text": true
     },
     {
@@ -361,7 +361,7 @@
       "record_id": "RULE_01100",
       "field": "status",
       "excerpt": "BLOCKED",
-      "source_ref": "ds:fictional_workbook/Rules!R102",
+      "source_ref": "ds:fictional_workbook@45fb97f0d51f/Rules!R102",
       "untrusted_text": false
     },
     {
@@ -375,7 +375,7 @@
       "record_id": "TEST_0109",
       "field": "outcome",
       "excerpt": "FAIL",
-      "source_ref": "ds:test_results/test_results!R11",
+      "source_ref": "ds:test_results@a09b6c9ea407/test_results!R11",
       "untrusted_text": false
     },
     {
@@ -403,7 +403,7 @@
       "record_id": "TEST_0109",
       "field": "scenario_inputs",
       "excerpt": "Long 700m / short 400m derivative book, NAV 1bn",
-      "source_ref": "ds:test_results/test_results!R11",
+      "source_ref": "ds:test_results@a09b6c9ea407/test_results!R11",
       "untrusted_text": false
     },
     {
@@ -862,7 +862,7 @@
     },
     {
       "step": "6. Identify possible blockers",
-      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, testing_evidence; 1 blocker-level finding(s)"
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence; 1 blocker-level finding(s)"
     },
     {
       "step": "7. Develop hypotheses",
