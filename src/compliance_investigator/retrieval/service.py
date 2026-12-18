@@ -35,10 +35,6 @@ _STOP = {"the", "a", "an", "of", "to", "in", "and", "or", "for", "on", "by", "an
          "than", "with", "no", "more", "less", "at", "per", "each", "single", "may", "should", "limit"}
 
 
-class LookupError_(KeyError):
-    pass
-
-
 def _bounded(limit: Optional[int]) -> int:
     if limit is None:
         return DEFAULT_LIMIT

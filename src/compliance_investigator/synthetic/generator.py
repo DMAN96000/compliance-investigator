@@ -420,7 +420,7 @@ BACKGROUND_TEMPLATES = [
     ("IG corporate bonds minimum {t}%", "Investment grade corporate bonds must be at least {t}% of NAV.",
      "CREDIT_QUALITY", "MINIMUM", "CALC_POSITION_WEIGHT_PCT_NAV", "FILTER_IG_CORP_BONDS", ">=", "PERCENT", "SUM",
      "PORTFOLIO", [20, 30]),
-    ("Unsettled cash {t}%", "Unsettled cash must not exceed {t}% of NAV.", "CASH", "LIMIT",
+    ("Unsettled settlements {t}%", "Unsettled settlement amounts must not exceed {t}% of NAV.", "CASH", "LIMIT",
      "CALC_UNSETTLED_CASH_PCT_NAV", None, "<=", "PERCENT", "SUM", "PORTFOLIO", [5]),
 ]
 
