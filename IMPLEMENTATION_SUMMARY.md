@@ -44,10 +44,11 @@ Branch `claude/initial-build`. All data is fictional and synthetic. Nothing was 
 
 ## What was tested (actual results)
 
-- `python -m pytest` on Python 3.12.13 in the project venv: **136 passed, 0 failed, 0 skipped**.
+- `python -m pytest` on Python 3.12 in the project venv: **168 passed, 0 failed, 0 skipped**.
 - Fresh non-editable `pip install .` into a new Python 3.11.18 venv, without the `anthropic` package:
-  `compliance-investigator demo` ran end to end, and the same 136 tests passed against the installed
-  copy.
+  `compliance-investigator demo` ran end to end, and the same 168 tests passed against the installed
+  copy. After the demo, a script refreshed the demo workspace's workbook with its rule rows reversed.
+  The saved RULE_01025 report's citation still resolved to RULE_01025's original row.
 - The suite covers:
   - ingestion: 20 tests;
   - retrieval: 11 tests;
@@ -59,7 +60,22 @@ Branch `claude/initial-build`. All data is fictional and synthetic. Nothing was 
   - reliability: 8 tests (repeated ingestion and investigations, missing data, determinism);
   - agent and adapters: 21 tests (tool failures, model failures, timeouts, bounds, rejected claims,
     request mapping, enterprise stub);
-  - CLI: 4 tests; committed examples: 2 tests.
+  - CLI: 4 tests; committed examples: 2 tests;
+  - review fixes: test applicability 16, rule authority 9, citation integrity 7 (see below).
+
+## Review fixes (three P1 issues)
+
+Each fix has synthetic fail-before / pass-after tests:
+
+- **Stale test evidence** (`retrieval/applicability.py`). Tests explicitly marked obsolete or
+  superseded, run against another rule version, or run outside the rule's portfolios are cited and
+  set aside. They no longer support corrections or count toward testing status. Dates alone never
+  exclude a test.
+- **Conflicting rule records**. When records of one rule state different values, rule authority is
+  unresolved. Each version is cited, the analyst is asked which governs, and nothing is recommended.
+- **Citation integrity**. Citations carry the dataset content version
+  (`ds:<dataset>@<version>/<location>`). They keep resolving to the originally imported row after a
+  refresh. Unversioned legacy citations are reported unavailable.
 
 ## What is not verified
 
@@ -90,6 +106,11 @@ Branch `claude/initial-build`. All data is fictional and synthetic. Nothing was 
   compliance-engine results.
 - Single-user SQLite. No authentication. CLI only (no web UI).
 - PDF, DOCX, SQL and REST sources are extension points, not implemented.
+- Workspaces created before citation versioning hold unversioned references. Their citations are
+  reported unavailable until the data is re-ingested and investigations are re-run.
+- Source rows of every imported version are kept, so the database grows with each refresh. No
+  pruning exists yet.
+- Applicability markers in free text are matched by a small set of English phrases.
 
 ## Requires enterprise integration
 
