@@ -15,7 +15,7 @@ corrections. Nothing in Layer A imports Layer B.
 ```
 files ──► readers ──► mapping ──► normalize ──► Store (SQLite)
  (xlsx/csv/tsv/json/txt/md)          │            ├─ records (JSON per record, typed by pydantic)
-                                     │            ├─ source_rows (original values by source reference)
+                                     │            ├─ source_rows (original values by versioned source reference; kept across refreshes)
                                      │            ├─ relationships (rule→calc/filter, calc→calc, note→rule …)
                                      │            └─ text_index (FTS5 over names, descriptions, notes, documents)
                                      ▼

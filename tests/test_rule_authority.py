@@ -110,4 +110,4 @@ def test_get_rule_reports_each_version_with_its_source(fresh_ws, data_copy):
     assert got["authority_resolved"] is False
     versions = got["conflicting_fields"]["threshold"]
     assert sorted(v["value"] for v in versions) == [200000000.0, 250000000.0]
-    assert {v["source_ref"].split("/")[0] for v in versions} == {"ds:fictional_workbook", "ds:rules_supplement"}
+    assert {v["source_ref"].split("@")[0] for v in versions} == {"ds:fictional_workbook", "ds:rules_supplement"}

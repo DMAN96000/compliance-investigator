@@ -19,7 +19,7 @@ from ..retrieval.service import MAX_LIMIT, RetrievalService
 from .base import ToolCall, ToolResult, ToolSpec
 
 IDENT = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,79}$")
-SOURCE_REF = re.compile(r"^ds:[A-Za-z0-9_\-]{1,80}/[^\s]{1,200}$")
+SOURCE_REF = re.compile(r"^ds:[A-Za-z0-9_\-]{1,80}(?:@[0-9a-f]{12})?/[^\s]{1,200}$")
 MAX_RESULT_CHARS = 12_000
 MAX_QUERY_CHARS = 200
 
@@ -81,7 +81,7 @@ def _tools() -> dict[str, _Tool]:
         ("search_notes", "Keyword search over notes.",
          _schema({"query": _QUERY, "limit": _LIMIT}, ["query"]), lambda s, a: s.search_notes(a["query"], a.get("limit"))),
         ("get_source_record", "The original imported values of one source row, by source reference (ds:...).",
-         _schema({"source_ref": {"type": "string", "maxLength": 300, "description": "source reference, e.g. ds:x/Rules!R12"}},
+         _schema({"source_ref": {"type": "string", "maxLength": 300, "description": "source reference, e.g. ds:x@1a2b3c4d5e6f/Rules!R12"}},
                  ["source_ref"]), lambda s, a: s.get_source_record(a["source_ref"])),
     ]
     return {name: _Tool(ToolSpec(name, desc, schema), run) for name, desc, schema, run in items}
@@ -115,7 +115,7 @@ def validate_arguments(spec: ToolSpec, args: Any) -> dict[str, Any]:
             if "pattern" in p and not re.match(p["pattern"], value):
                 raise ToolArgumentError(f"{key} is not a valid identifier")
             if key == "source_ref" and not SOURCE_REF.match(value):
-                raise ToolArgumentError("source_ref must look like ds:<dataset>/<location>")
+                raise ToolArgumentError("source_ref must look like ds:<dataset>@<version>/<location>")
         elif p["type"] == "integer":
             if isinstance(value, bool) or not isinstance(value, int):
                 raise ToolArgumentError(f"{key} must be an integer")

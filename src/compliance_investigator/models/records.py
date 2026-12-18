@@ -15,6 +15,9 @@ from typing import Any, ClassVar, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 
+VERSION_CHARS = 12  # hex digits of the content hash used as a dataset version in references
+
+
 class SourceRef(BaseModel):
     """Exact provenance of one imported record."""
 
@@ -29,10 +32,16 @@ class SourceRef(BaseModel):
     line_end: Optional[int] = None
     json_path: Optional[str] = None
     ingested_at: str
+    # First 12 hex digits of the imported file's SHA-256. Binds the reference to the exact bytes that
+    # were imported, so a refresh that moves rows cannot make an old citation point at a different record.
+    dataset_version: Optional[str] = None
 
     @property
     def ref_id(self) -> str:
-        """Stable, human-readable key, e.g. ``ds:rules_wb/Rules!R12``."""
+        """Stable, human-readable key, e.g. ``ds:rules_wb@1a2b3c4d5e6f/Rules!R12``.
+
+        References without ``@version`` predate version binding; they are not resolved (see
+        ``RetrievalService.get_source_record``)."""
         if self.location_kind == "sheet_row":
             loc = f"{self.sheet}!R{self.row}"
         elif self.location_kind == "line_range":
@@ -41,7 +50,8 @@ class SourceRef(BaseModel):
             loc = f"{self.json_path}"
         else:
             loc = "file"
-        return f"ds:{self.dataset_id}/{loc}"
+        ver = f"@{self.dataset_version}" if self.dataset_version else ""
+        return f"ds:{self.dataset_id}{ver}/{loc}"
 
     def describe(self) -> str:
         if self.location_kind == "sheet_row":

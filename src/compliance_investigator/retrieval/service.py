@@ -11,6 +11,7 @@ These functions are the tool surface offered to the AI layer; see
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Any, Optional
 
 from ..expressions.dependencies import (
@@ -21,8 +22,9 @@ from ..expressions.dependencies import (
     rule_shape,
 )
 from ..expressions.parser import parse
-from ..models.records import ComplianceRule, TestingStatus, TestOutcome
+from ..models.records import VERSION_CHARS, ComplianceRule, TestingStatus, TestOutcome
 from ..storage.database import Store
+from ..storage.files import sha256_file
 from .applicability import assess_tests
 
 MAX_LIMIT = 50
@@ -32,6 +34,7 @@ RULE_CONFIG_FIELDS = (
     "threshold", "threshold_unit", "aggregation", "grouping", "portfolios",
 )
 _WORD = re.compile(r"[A-Za-z0-9_]+")
+_SOURCE_REF = re.compile(r"^ds:(?P<dataset>[A-Za-z0-9_\-]{1,80})(?:@(?P<version>[0-9a-f]{%d}))?/(?P<loc>\S{1,200})$" % VERSION_CHARS)
 _STOP = {"the", "a", "an", "of", "to", "in", "and", "or", "for", "on", "by", "any", "must", "not", "be", "is",
          "than", "with", "no", "more", "less", "at", "per", "each", "single", "may", "should", "limit"}
 
@@ -225,10 +228,42 @@ class RetrievalService:
         return {"definition_id": definition_id, "rules": users[:lim], "total": len(users), "truncated": len(users) > lim}
 
     def get_source_record(self, source_ref: str) -> dict[str, Any]:
+        """Resolve a citation to the row it cited, as imported. Never substitutes a different row.
+
+        A reference names a dataset content version (``ds:<dataset>@<version>/<location>``). It resolves to
+        that version's original row even after the dataset was refreshed, and says whether that version is
+        still current. A reference without a version predates version binding: the row now at that position
+        may be a different record, so it is reported UNAVAILABLE instead of being resolved.
+        """
+        m = _SOURCE_REF.match(source_ref)
+        if not m:
+            return {"found": False, "status": "INVALID", "source_ref": source_ref,
+                    "reason": "not a source reference of the form ds:<dataset>@<version>/<location>"}
+        dataset_id, version = m.group("dataset"), m.group("version")
+        if version is None:
+            return {"found": False, "status": "UNAVAILABLE", "source_ref": source_ref,
+                    "reason": "This citation predates version binding: it names a row position but not the imported "
+                              "version of the file. The dataset may have been refreshed since, so the row now at that "
+                              "position may be a different record. It is not resolved; re-run the investigation to get "
+                              "versioned citations."}
         row = self.store.get_source_row(source_ref)
-        if row is None:
-            return {"found": False, "source_ref": source_ref}
-        return {"found": True, **row}
+        ver = self.store.get_dataset_version(dataset_id, version)
+        if row is None or ver is None:
+            return {"found": False, "status": "UNAVAILABLE", "source_ref": source_ref,
+                    "reason": f"version {version} of dataset {dataset_id} has no row at this location in this workspace"}
+        current = self.store.get_dataset(dataset_id)
+        is_current = current is not None and current["content_hash"] == ver["content_hash"]
+        original = Path(ver["original_path"]) if ver["original_path"] else None
+        out = {"found": True, "status": "RESOLVED", **row, "dataset_version": version, "content_hash": ver["content_hash"],
+               "original_file": ver["original_path"],
+               "original_file_verified": bool(original and original.is_file() and sha256_file(original) == ver["content_hash"]),
+               "is_current_version": is_current}
+        if current is None:
+            out["note"] = f"dataset {dataset_id} is no longer loaded; this is the row as originally imported"
+        elif not is_current:
+            out["note"] = (f"dataset {dataset_id} has been refreshed since this citation was made (current version "
+                           f"{current['content_hash'][:VERSION_CHARS]}); this is the row as originally imported")
+        return out
 
     def list_rules(self, status: Optional[str] = None, category: Optional[str] = None, limit: Optional[int] = None) -> list[dict[str, Any]]:
         lim = _bounded(limit or MAX_LIMIT)

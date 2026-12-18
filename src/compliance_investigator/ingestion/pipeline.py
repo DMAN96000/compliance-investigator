@@ -21,7 +21,7 @@ from typing import Any, Callable, Optional
 from pydantic import BaseModel, Field
 
 from ..expressions.dependencies import rebuild_relationships
-from ..models.records import DocumentChunk, SourceRef
+from ..models.records import VERSION_CHARS, DocumentChunk, SourceRef
 from ..storage.database import Store
 from ..storage.files import (
     StorageLayout,
@@ -175,11 +175,12 @@ class Ingestor:
 
         records: list[Any] = []
         source_rows: list[tuple[SourceRef, dict[str, Any]]] = []
+        version = content_hash[:VERSION_CHARS]
         if isinstance(result, RawDocument):
             tr = TableReport(table=result.name, record_type="document_chunk", record_type_reason="text document")
             for idx, (heading, text, ls, le) in enumerate(result.chunks):
                 ref = SourceRef(dataset_id=dataset_id, source_file=path.name, location_kind="line_range",
-                                line_start=ls, line_end=le, ingested_at=now)
+                                line_start=ls, line_end=le, ingested_at=now, dataset_version=version)
                 records.append(DocumentChunk(source=ref, document_id=dataset_id, chunk_index=idx, heading=heading, text=text))
                 source_rows.append((ref, {"heading": heading, "text": text}))
             tr.rows_read = tr.imported = len(result.chunks)
@@ -187,7 +188,7 @@ class Ingestor:
             report.tables.append(tr)
         else:
             for table in result:
-                tr = self._map_table(table, dataset_id, path.name, now, mapping, record_type, records, source_rows)
+                tr = self._map_table(table, dataset_id, path.name, now, mapping, record_type, records, source_rows, version)
                 report.tables.append(tr)
 
         # cross-dataset duplicate identifiers (reported, not merged)
@@ -222,7 +223,7 @@ class Ingestor:
     def _map_table(
         self, table: RawTable, dataset_id: str, filename: str, now: str,
         mapping: Optional[MappingConfig], record_type: Optional[str],
-        records: list[Any], source_rows: list[tuple[SourceRef, dict[str, Any]]],
+        records: list[Any], source_rows: list[tuple[SourceRef, dict[str, Any]]], version: Optional[str] = None,
     ) -> TableReport:
         explicit = mapping.for_table(table.name) if mapping else None
         if explicit:
@@ -240,7 +241,7 @@ class Ingestor:
             for row in table.rows:
                 if row.blank:
                     continue
-                source_rows.append((self._ref(table, row, dataset_id, filename, now)[0], row.values))
+                source_rows.append((self._ref(table, row, dataset_id, filename, now, version)[0], row.values))
             return tr
         expl = build_mapping(table.headers, rtype, explicit.fields if explicit else None)
         tr.mapping = expl
@@ -255,7 +256,7 @@ class Ingestor:
         for row in table.rows:
             if row.blank:
                 continue
-            ref, loc = self._ref(table, row, dataset_id, filename, now)
+            ref, loc = self._ref(table, row, dataset_id, filename, now, version)
             rec, warns, rejection = normalize_row(rtype, expl.mapped, row.values, ref)
             tr.warnings.extend(f"{loc}: {w}" for w in warns)
             if rec is None:
@@ -269,13 +270,14 @@ class Ingestor:
         return tr
 
     @staticmethod
-    def _ref(table: RawTable, row: Any, dataset_id: str, filename: str, now: str) -> tuple[SourceRef, str]:
+    def _ref(table: RawTable, row: Any, dataset_id: str, filename: str, now: str,
+             version: Optional[str] = None) -> tuple[SourceRef, str]:
         if table.location_kind == "json_path":
             ref = SourceRef(dataset_id=dataset_id, source_file=filename, location_kind="json_path",
-                            json_path=row.location, ingested_at=now)
+                            json_path=row.location, ingested_at=now, dataset_version=version)
             return ref, row.location
         ref = SourceRef(dataset_id=dataset_id, source_file=filename, location_kind="sheet_row",
-                        sheet=table.name, row=row.number, ingested_at=now)
+                        sheet=table.name, row=row.number, ingested_at=now, dataset_version=version)
         return ref, f"{table.name}!R{row.number}"
 
 

@@ -5,9 +5,19 @@ All models are pydantic v2 classes in `src/compliance_investigator/models/`.
 ## Source references
 
 Every record has a `SourceRef`: `dataset_id`, `source_file`, `location_kind`
-(`sheet_row` | `json_path` | `line_range`), the location itself, and `ingested_at`. `ref_id` renders it
-as `ds:<dataset>/<Sheet>!R<row>`, `ds:<dataset>/$.notes[3]`, or `ds:<dataset>/L10-24`. This string is
-how the CLI, agent tools and reports point back to the original row (`get_source_record`).
+(`sheet_row` | `json_path` | `line_range`), the location itself, `ingested_at` and `dataset_version`
+(the first 12 hex digits of the imported file's SHA-256). `ref_id` renders it as
+`ds:<dataset>@<version>/<Sheet>!R<row>`, `ds:<dataset>@<version>/$.notes[3]`, or
+`ds:<dataset>@<version>/L10-24`. This string is how the CLI, agent tools and reports point back to the
+original row (`get_source_record`).
+
+A citation is bound to the bytes that were imported, not to a row position. When a dataset is
+refreshed, its records are replaced, but the source rows of earlier versions are kept under their own
+references, and `dataset_versions` records each version's full hash and read-only original file. A
+saved report's citation therefore keeps resolving to the row it cited, with `is_current_version: false`
+and a note once the dataset has changed. `original_file_verified` says whether the stored original
+still has that hash. A reference without `@<version>` predates version binding. It is reported
+`UNAVAILABLE` and is never resolved, because the row now at that position may be a different record.
 
 Every record also keeps:
 - `extra`: source columns that were not mapped (nothing is discarded);

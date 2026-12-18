@@ -24,7 +24,9 @@ def test_xlsx_multiple_worksheets_with_provenance(fresh_ws, synthetic_dir):
     assert rule.source.sheet == "Rules" and rule.source.row == 26
     assert rule.source.source_file == "fictional_compliance_workbook.xlsx"
     # unmapped sheets keep their original rows addressable by source reference
-    assert fresh_ws.store.get_source_row("ds:wb/Portfolios!R2") is not None
+    ver = fresh_ws.store.get_dataset("wb")["content_hash"][:12]
+    assert rule.source.ref_id == f"ds:wb@{ver}/Rules!R26"
+    assert fresh_ws.store.get_source_row(f"ds:wb@{ver}/Portfolios!R2") is not None
 
 
 def test_csv_ingestion_keeps_values_as_text(fresh_ws, synthetic_dir):

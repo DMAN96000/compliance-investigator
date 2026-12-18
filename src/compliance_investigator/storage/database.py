@@ -6,7 +6,11 @@ Design notes
   JSON plus indexed key columns (``record_type``, ``record_id``). This keeps the
   schema flexible across sources while identifier lookups stay exact and indexed.
 * ``source_rows`` keeps the original row/passage values keyed by source reference
-  so any evidence can be traced back to what the file actually contained.
+  so any evidence can be traced back to what the file actually contained. Source
+  references carry the dataset's content version, and rows of earlier versions are
+  kept when a dataset is refreshed, so a saved citation keeps resolving to the row
+  it cited. ``dataset_versions`` lists every imported version and its read-only
+  original file.
 * ``relationships`` is a plain relational edge table (no graph database).
 * ``text_index`` is an FTS5 table for keyword search over descriptions, notes and
   documents.
@@ -22,7 +26,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Optional
 
-from ..models.records import RECORD_CLASSES, SourceRef
+from ..models.records import RECORD_CLASSES, VERSION_CHARS, SourceRef
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS datasets (
@@ -35,6 +39,15 @@ CREATE TABLE IF NOT EXISTS datasets (
     ingested_at    TEXT NOT NULL,
     status         TEXT NOT NULL,
     report_json    TEXT
+);
+CREATE TABLE IF NOT EXISTS dataset_versions (
+    dataset_id     TEXT NOT NULL,
+    version        TEXT NOT NULL,
+    content_hash   TEXT NOT NULL,
+    source_file    TEXT NOT NULL,
+    original_path  TEXT,
+    ingested_at    TEXT NOT NULL,
+    PRIMARY KEY (dataset_id, version)
 );
 CREATE TABLE IF NOT EXISTS records (
     pk          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -119,6 +132,11 @@ class Store:
         row = self.conn.execute("SELECT * FROM datasets WHERE dataset_id = ?", (dataset_id,)).fetchone()
         return dict(row) if row else None
 
+    def get_dataset_version(self, dataset_id: str, version: str) -> Optional[dict[str, Any]]:
+        row = self.conn.execute("SELECT * FROM dataset_versions WHERE dataset_id = ? AND version = ?",
+                                (dataset_id, version)).fetchone()
+        return dict(row) if row else None
+
     def find_dataset_by_hash(self, content_hash: str) -> list[dict[str, Any]]:
         rows = self.conn.execute("SELECT * FROM datasets WHERE content_hash = ?", (content_hash,)).fetchall()
         return [dict(r) for r in rows]
@@ -144,8 +162,17 @@ class Store:
         status: str,
         report: Any,
     ) -> None:
-        """Delete any previous content of ``dataset_id`` and register it afresh (within ``conn``'s transaction)."""
+        """Replace the current content of ``dataset_id`` (within ``conn``'s transaction).
+
+        Records and search entries of the previous version are removed; its source rows are kept,
+        under their own versioned references, so earlier citations still resolve to what they cited.
+        """
         self._delete_dataset_rows(conn, dataset_id)
+        conn.execute(
+            """INSERT OR IGNORE INTO dataset_versions (dataset_id, version, content_hash, source_file, original_path,
+                   ingested_at) VALUES (?, ?, ?, ?, ?, ?)""",
+            (dataset_id, content_hash[:VERSION_CHARS], content_hash, source_file, original_path, ingested_at),
+        )
         conn.execute(
             """INSERT INTO datasets (dataset_id, name, source_file, original_path, content_hash,
                    mapping_json, ingested_at, status, report_json)
@@ -166,7 +193,7 @@ class Store:
     def _delete_dataset_rows(self, conn: sqlite3.Connection, dataset_id: str) -> None:
         refs = [r[0] for r in conn.execute("SELECT source_ref FROM records WHERE dataset_id = ?", (dataset_id,))]
         conn.execute("DELETE FROM records WHERE dataset_id = ?", (dataset_id,))
-        conn.execute("DELETE FROM source_rows WHERE dataset_id = ?", (dataset_id,))
+        # Source rows are versioned by content and kept: see replace_dataset.
         for ref in refs:
             conn.execute("DELETE FROM text_index WHERE source_ref = ?", (ref,))
         conn.execute("DELETE FROM datasets WHERE dataset_id = ?", (dataset_id,))

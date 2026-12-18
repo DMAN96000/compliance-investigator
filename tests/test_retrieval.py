@@ -1,10 +1,14 @@
 from compliance_investigator.retrieval.service import MAX_LIMIT, fts_query
 
 
+def _ver(ws, dataset):
+    return ws.store.get_dataset(dataset)["content_hash"][:12]
+
+
 def test_exact_rule_lookup(loaded_ws):
     got = loaded_ws.retrieval.get_rule("RULE_01025")
     assert got["found"] and got["rule"]["rule_id"] == "RULE_01025"
-    assert got["source_ref"] == "ds:fictional_workbook/Rules!R26"
+    assert got["source_ref"] == f"ds:fictional_workbook@{_ver(loaded_ws, 'fictional_workbook')}/Rules!R26"
     assert not loaded_ws.retrieval.get_rule("RULE_0102")["found"]  # no prefix matching
     assert not loaded_ws.retrieval.get_rule("rule_01025")["found"]  # identifiers are exact
 
@@ -20,7 +24,8 @@ def test_definition_lookup(loaded_ws):
 def test_note_retrieval_by_exact_rule_id(loaded_ws):
     notes = loaded_ws.retrieval.get_rule_notes("RULE_01025")["notes"]
     assert {n["note_id"] for n in notes} == {"NOTE_00039", "NOTE_00040", "NOTE_00041"}
-    assert all(n["rule_id"] == "RULE_01025" and n["source_ref"].startswith("ds:rule_notes/$.notes[") for n in notes)
+    assert all(n["rule_id"] == "RULE_01025" and n["source_ref"].startswith(f"ds:rule_notes@{_ver(loaded_ws, 'rule_notes')}/$.notes[")
+               for n in notes)
 
 
 def test_testing_status_separate_from_workflow_status(loaded_ws):
@@ -36,8 +41,8 @@ def test_cross_dataset_relationships(loaded_ws):
     edges = loaded_ws.store.relationships_to("RULE_01025")
     kinds = {(e["from_type"], e["kind"]) for e in edges}
     assert ("note", "NOTE_FOR") in kinds and ("test_result", "TESTS") in kinds
-    assert any(e["source_ref"].startswith("ds:rule_notes/") for e in edges)
-    assert any(e["source_ref"].startswith("ds:test_results/") for e in edges)
+    assert any(e["source_ref"].startswith("ds:rule_notes@") for e in edges)
+    assert any(e["source_ref"].startswith("ds:test_results@") for e in edges)
 
 
 def test_similar_rules_explain_why_and_carry_caveat(loaded_ws):
@@ -57,10 +62,11 @@ def test_compare_rules(loaded_ws):
 
 
 def test_source_record_returns_original_values(loaded_ws):
-    row = loaded_ws.retrieval.get_source_record("ds:fictional_workbook/Rules!R26")
+    ver = _ver(loaded_ws, "fictional_workbook")
+    row = loaded_ws.retrieval.get_source_record(f"ds:fictional_workbook@{ver}/Rules!R26")
     assert row["found"]
     assert "RULE_01025" in str(row)
-    assert not loaded_ws.retrieval.get_source_record("ds:fictional_workbook/Rules!R9999")["found"]
+    assert not loaded_ws.retrieval.get_source_record(f"ds:fictional_workbook@{ver}/Rules!R9999")["found"]
 
 
 def test_search_results_are_bounded_and_explained(loaded_ws):
