@@ -1,0 +1,895 @@
+{
+  "schema_version": "1.0",
+  "investigation_id": "INV-RULE_01100-example03",
+  "rule_id": "RULE_01100",
+  "created_at": "2026-01-15T09:00:00+00:00",
+  "status": "NEEDS_INFORMATION",
+  "status_rationale": "Blocking information is missing or conflicting: CONFLICTING_EVIDENCE. No change is recommended until it is resolved.",
+  "summary": "RULE_01100 ('Derivative leverage limit'). Main finding: Sources disagree on the basis: GROSS per E3; NET per E4. A later note is not assumed to supersede an earlier one. Unable to recommend a specific change until 1 open question(s) are answered.",
+  "identified_blocker_types": [
+    "CONFLICTING_EVIDENCE"
+  ],
+  "analyst_context": null,
+  "target_configuration": {
+    "status": "BLOCKED",
+    "category": "EXPOSURE",
+    "rule_type": "LIMIT",
+    "expression": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV <= 100",
+    "security_filter": "FILTER_DERIVATIVES",
+    "calculation_field": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+    "threshold": 100.0,
+    "threshold_unit": "PERCENT",
+    "aggregation": "SUM",
+    "grouping": "PORTFOLIO",
+    "portfolios": [
+      "PF_DUNE_MACRO"
+    ],
+    "description": "Total derivative leverage must not exceed 100% of NAV.",
+    "source_ref": "ds:fictional_workbook/Rules!R102"
+  },
+  "requirement_signals": [
+    {
+      "attribute": "threshold",
+      "value": {
+        "value": 100.0,
+        "unit": "PERCENT"
+      },
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "must not exceed 100%",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "bound_direction",
+      "value": "UPPER",
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "must not exceed",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "measure",
+      "value": "RELATIVE",
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "% of NAV",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "denominator",
+      "value": "NAV",
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "% of NAV",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "scope",
+      "value": {
+        "field": "FIELD_ASSET_CLASS",
+        "value": "DERIVATIVE",
+        "term": "derivative"
+      },
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "derivative",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "basis",
+      "value": "GROSS",
+      "origin": "NOTE",
+      "explicit": false,
+      "passage": "gross",
+      "evidence_ref": "E3"
+    },
+    {
+      "attribute": "basis",
+      "value": "NET",
+      "origin": "NOTE",
+      "explicit": false,
+      "passage": "net",
+      "evidence_ref": "E4"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F1",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "RULE_01100 ('Derivative leverage limit') loaded from fictional_compliance_workbook.xlsx, sheet 'Rules', row 102; workflow status BLOCKED (source label 'Blocked').",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E1"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F2",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Calculation CALC_GROSS_DERIV_EXPOSURE_PCT_NAV is defined as 'CALC_GROSS_DERIV_EXPOSURE / FIELD_PORTFOLIO_NAV * 100' with unit PERCENT.",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E5",
+        "E6"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F3",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONFLICTING_EVIDENCE",
+      "statement": "Sources disagree on the basis: GROSS per E3; NET per E4. A later note is not assumed to supersede an earlier one.",
+      "severity": "BLOCKER",
+      "evidence_refs": [
+        "E3",
+        "E4"
+      ],
+      "check": "note_conflicts"
+    },
+    {
+      "finding_id": "F4",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Testing status from test records: TESTING_FAILED.",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E17",
+        "E16"
+      ],
+      "check": "testing_evidence"
+    },
+    {
+      "finding_id": "F5",
+      "kind": "DETERMINISTIC_FINDING",
+      "blocker_type": "CONTEXT",
+      "statement": "Re-evaluating the recorded configuration on TEST_0109's inputs reproduces the observed result (BREACH [PORTFOLIO=110 BREACH] (2 position(s) in scope)), so the configuration explains the failure. (Supported-subset evaluator; not the target engine.)",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E18",
+        "E19"
+      ],
+      "check": "test_reproduction"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule record RULE_01100",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 102",
+      "record_type": "rule",
+      "record_id": "RULE_01100",
+      "field": "rule_id",
+      "excerpt": "RULE_01100",
+      "source_ref": "ds:fictional_workbook/Rules!R102",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E2",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule description (explicit requirement wording)",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 102",
+      "record_type": "rule",
+      "record_id": "RULE_01100",
+      "field": "description",
+      "excerpt": "Total derivative leverage must not exceed 100% of NAV.",
+      "source_ref": "ds:fictional_workbook/Rules!R102",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E3",
+      "evidence_type": "NOTE",
+      "summary": "Historical note by client_liaison_01 (2026-03-02T10:30:00)",
+      "dataset_id": "rule_notes",
+      "source_file": "rule_notes.json",
+      "location": "rule_notes.json, $.notes[147]",
+      "record_type": "note",
+      "record_id": "NOTE_00148",
+      "field": "text",
+      "excerpt": "Client confirmed the leverage limit applies to gross derivative exposure.",
+      "source_ref": "ds:rule_notes/$.notes[147]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E4",
+      "evidence_type": "NOTE",
+      "summary": "Historical note by analyst_02 (2026-04-10T16:05:00)",
+      "dataset_id": "rule_notes",
+      "source_file": "rule_notes.json",
+      "location": "rule_notes.json, $.notes[148]",
+      "record_type": "note",
+      "record_id": "NOTE_00149",
+      "field": "text",
+      "excerpt": "Per call with the client, leverage should be measured on a net basis, with longs offsetting shorts.",
+      "source_ref": "ds:rule_notes/$.notes[148]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E5",
+      "evidence_type": "DEFINITION",
+      "summary": "Definition of CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Calculations', row 9",
+      "record_type": "calculation",
+      "record_id": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+      "field": "expression",
+      "excerpt": "CALC_GROSS_DERIV_EXPOSURE / FIELD_PORTFOLIO_NAV * 100",
+      "source_ref": "ds:fictional_workbook/Calculations!R9",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E6",
+      "evidence_type": "DEFINITION",
+      "summary": "Unit of CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Calculations', row 9",
+      "record_type": "calculation",
+      "record_id": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+      "field": "unit",
+      "excerpt": "PERCENT",
+      "source_ref": "ds:fictional_workbook/Calculations!R9",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E7",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01022 (same calculation field CALC_GROSS_DERIV_EXPOSURE_PCT_NAV; same security filter FILTER_DERIVATIVES; same rule type LIMIT; same category EXPOSURE; same aggregation SUM; same grouping PORTFOLIO; similar threshold (100 vs 100 PERCENT); similar description (50% word overlap); similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 23",
+      "record_type": "rule",
+      "record_id": "RULE_01022",
+      "field": null,
+      "excerpt": "RULE_01022: Gross derivative exposure must not exceed 100% of NAV.",
+      "source_ref": "ds:fictional_workbook/Rules!R23",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E8",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01089 (same calculation field CALC_GROSS_DERIV_EXPOSURE_PCT_NAV; same security filter FILTER_DERIVATIVES; same rule type LIMIT; same category EXPOSURE; same aggregation SUM; same grouping PORTFOLIO; similar threshold (100 vs 100 PERCENT); similar description (50% word overlap); similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 91",
+      "record_type": "rule",
+      "record_id": "RULE_01089",
+      "field": null,
+      "excerpt": "RULE_01089: Gross derivative exposure must not exceed 100% of NAV.",
+      "source_ref": "ds:fictional_workbook/Rules!R91",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E9",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01004 (same calculation field CALC_GROSS_DERIV_EXPOSURE_PCT_NAV; same security filter FILTER_DERIVATIVES; same rule type LIMIT; same category EXPOSURE; same aggregation SUM; same grouping PORTFOLIO; similar threshold (50 vs 100 PERCENT); similar description (33% word overlap); similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 5",
+      "record_type": "rule",
+      "record_id": "RULE_01004",
+      "field": null,
+      "excerpt": "RULE_01004: Gross derivative exposure must not exceed 50% of NAV.",
+      "source_ref": "ds:fictional_workbook/Rules!R5",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E10",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01047 (same calculation field CALC_GROSS_DERIV_EXPOSURE_PCT_NAV; same security filter FILTER_DERIVATIVES; same rule type LIMIT; same category EXPOSURE; same aggregation SUM; same grouping PORTFOLIO; similar threshold (150 vs 100 PERCENT); similar description (33% word overlap); similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 49",
+      "record_type": "rule",
+      "record_id": "RULE_01047",
+      "field": null,
+      "excerpt": "RULE_01047: Gross derivative exposure must not exceed 150% of NAV.",
+      "source_ref": "ds:fictional_workbook/Rules!R49",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E11",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01068 (same calculation field CALC_GROSS_DERIV_EXPOSURE_PCT_NAV; same security filter FILTER_DERIVATIVES; same rule type LIMIT; same category EXPOSURE; same aggregation SUM; same grouping PORTFOLIO; similar threshold (50 vs 100 PERCENT); similar description (33% word overlap); similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 70",
+      "record_type": "rule",
+      "record_id": "RULE_01068",
+      "field": null,
+      "excerpt": "RULE_01068: Gross derivative exposure must not exceed 50% of NAV.",
+      "source_ref": "ds:fictional_workbook/Rules!R70",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E12",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Scope terms in the description vs constraints of FILTER_DERIVATIVES",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "scope_match",
+      "excerpt": "all scope terms are reflected in the filter",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E13",
+      "evidence_type": "DEFINITION",
+      "summary": "Description of CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Calculations', row 9",
+      "record_type": "calculation",
+      "record_id": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+      "field": "description",
+      "excerpt": "Gross derivative exposure as a percentage of NAV.",
+      "source_ref": "ds:fictional_workbook/Calculations!R9",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E14",
+      "evidence_type": "DEFINITION",
+      "summary": "Description of candidate CALC_NET_DERIV_EXPOSURE_PCT_NAV",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Calculations', row 10",
+      "record_type": "calculation",
+      "record_id": "CALC_NET_DERIV_EXPOSURE_PCT_NAV",
+      "field": "description",
+      "excerpt": "Net derivative exposure as a percentage of NAV.",
+      "source_ref": "ds:fictional_workbook/Calculations!R10",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E15",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Workflow status",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 102",
+      "record_type": "rule",
+      "record_id": "RULE_01100",
+      "field": "status",
+      "excerpt": "BLOCKED",
+      "source_ref": "ds:fictional_workbook/Rules!R102",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E16",
+      "evidence_type": "TEST_RESULT",
+      "summary": "Test TEST_0109 (2026-04-12): FAIL",
+      "dataset_id": "test_results",
+      "source_file": "test_results.csv",
+      "location": "test_results.csv, sheet 'test_results', row 11",
+      "record_type": "test_result",
+      "record_id": "TEST_0109",
+      "field": "outcome",
+      "excerpt": "FAIL",
+      "source_ref": "ds:test_results/test_results!R11",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E17",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Testing status derived from test records: TESTING_FAILED",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "testing_status",
+      "excerpt": "1 test record(s); latest outcome decides; workflow status not used",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E18",
+      "evidence_type": "TEST_RESULT",
+      "summary": "Failed test TEST_0109: expected 'PASS', actual 'BREACH (calculated value 110)'",
+      "dataset_id": "test_results",
+      "source_file": "test_results.csv",
+      "location": "test_results.csv, sheet 'test_results', row 11",
+      "record_type": "test_result",
+      "record_id": "TEST_0109",
+      "field": "scenario_inputs",
+      "excerpt": "Long 700m / short 400m derivative book, NAV 1bn",
+      "source_ref": "ds:test_results/test_results!R11",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E19",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Current configuration on TEST_0109 inputs: BREACH",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "reproduce:TEST_0109",
+      "excerpt": "BREACH [PORTFOLIO=110 BREACH] (2 position(s) in scope)",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E20",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Candidate calc:CALC_NET_DERIV_EXPOSURE_PCT_NAV on TEST_0109 inputs: PASS (expected PASS)",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "reproduce:TEST_0109:calc:CALC_NET_DERIV_EXPOSURE_PCT_NAV",
+      "excerpt": "PASS [PORTFOLIO=30 ok] (2 position(s) in scope)",
+      "source_ref": null,
+      "untrusted_text": false
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "H1",
+      "statement": "The requirement intends net exposure (per E4).",
+      "blocker_type": "CONFLICTING_EVIDENCE",
+      "assessment": "CONTESTED",
+      "supporting_evidence": [
+        "E4",
+        "E20"
+      ],
+      "contradicting_evidence": [
+        "E3"
+      ],
+      "origin": "DETERMINISTIC_ENGINE",
+      "validation_test_ids": [
+        "VT1",
+        "VT2"
+      ]
+    }
+  ],
+  "proposed_corrections": [
+    {
+      "correction_id": "C1",
+      "hypothesis_id": "H1",
+      "target_record_type": "rule",
+      "target_record_id": "RULE_01100",
+      "changes": [
+        {
+          "field": "calculation_field",
+          "current": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+          "proposed": "CALC_NET_DERIV_EXPOSURE_PCT_NAV"
+        },
+        {
+          "field": "expression",
+          "current": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV <= 100",
+          "proposed": "CALC_NET_DERIV_EXPOSURE_PCT_NAV <= 100"
+        }
+      ],
+      "support": "CONTESTED",
+      "recommended": false,
+      "reason": "CALC_NET_DERIV_EXPOSURE_PCT_NAV has the same unit (PERCENT) and denominator and measures net exposure.",
+      "supporting_evidence": [
+        "E4",
+        "E14",
+        "E20"
+      ],
+      "contradicting_evidence": [
+        "E3"
+      ],
+      "behavioral_impact": "Only the calculation field of RULE_01100 changes; filter, threshold, aggregation and grouping are unchanged.",
+      "affected_rules": [
+        "RULE_01100"
+      ],
+      "required_validation": "Use a book with offsetting long and short positions; gross and net results differ. See VT1, VT2.",
+      "remaining_uncertainty": "Depends on confirming the intended basis."
+    }
+  ],
+  "configuration_differences": [
+    {
+      "compared_rule_id": "RULE_01022",
+      "similarity_reasons": [
+        "same calculation field CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+        "same security filter FILTER_DERIVATIVES",
+        "same rule type LIMIT",
+        "same category EXPOSURE",
+        "same aggregation SUM",
+        "same grouping PORTFOLIO",
+        "similar threshold (100 vs 100 PERCENT)",
+        "similar description (50% word overlap)",
+        "similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV'])"
+      ],
+      "differences": [
+        {
+          "field": "portfolios",
+          "RULE_01100": [
+            "PF_DUNE_MACRO"
+          ],
+          "RULE_01022": [
+            "PF_BOREAL_INCOME",
+            "PF_CEDAR_BALANCED"
+          ]
+        }
+      ],
+      "compared_workflow_status": "ACTIVE",
+      "compared_testing_status": "TESTED_SUCCESSFULLY",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E7"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    },
+    {
+      "compared_rule_id": "RULE_01089",
+      "similarity_reasons": [
+        "same calculation field CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+        "same security filter FILTER_DERIVATIVES",
+        "same rule type LIMIT",
+        "same category EXPOSURE",
+        "same aggregation SUM",
+        "same grouping PORTFOLIO",
+        "similar threshold (100 vs 100 PERCENT)",
+        "similar description (50% word overlap)",
+        "similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV'])"
+      ],
+      "differences": [
+        {
+          "field": "portfolios",
+          "RULE_01100": [
+            "PF_DUNE_MACRO"
+          ],
+          "RULE_01089": [
+            "PF_CEDAR_BALANCED"
+          ]
+        }
+      ],
+      "compared_workflow_status": "ACTIVE",
+      "compared_testing_status": "UNKNOWN",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E8"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    },
+    {
+      "compared_rule_id": "RULE_01004",
+      "similarity_reasons": [
+        "same calculation field CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+        "same security filter FILTER_DERIVATIVES",
+        "same rule type LIMIT",
+        "same category EXPOSURE",
+        "same aggregation SUM",
+        "same grouping PORTFOLIO",
+        "similar threshold (50 vs 100 PERCENT)",
+        "similar description (33% word overlap)",
+        "similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV'])"
+      ],
+      "differences": [
+        {
+          "field": "expression",
+          "RULE_01100": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV <= 100",
+          "RULE_01004": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV <= 50"
+        },
+        {
+          "field": "threshold",
+          "RULE_01100": 100.0,
+          "RULE_01004": 50.0
+        },
+        {
+          "field": "portfolios",
+          "RULE_01100": [
+            "PF_DUNE_MACRO"
+          ],
+          "RULE_01004": [
+            "PF_CEDAR_BALANCED"
+          ]
+        }
+      ],
+      "compared_workflow_status": "ACTIVE",
+      "compared_testing_status": "TESTED_SUCCESSFULLY",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E9"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    },
+    {
+      "compared_rule_id": "RULE_01047",
+      "similarity_reasons": [
+        "same calculation field CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+        "same security filter FILTER_DERIVATIVES",
+        "same rule type LIMIT",
+        "same category EXPOSURE",
+        "same aggregation SUM",
+        "same grouping PORTFOLIO",
+        "similar threshold (150 vs 100 PERCENT)",
+        "similar description (33% word overlap)",
+        "similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV'])"
+      ],
+      "differences": [
+        {
+          "field": "expression",
+          "RULE_01100": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV <= 100",
+          "RULE_01047": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV <= 150"
+        },
+        {
+          "field": "threshold",
+          "RULE_01100": 100.0,
+          "RULE_01047": 150.0
+        },
+        {
+          "field": "portfolios",
+          "RULE_01100": [
+            "PF_DUNE_MACRO"
+          ],
+          "RULE_01047": [
+            "PF_ATLAS_GROWTH",
+            "PF_BOREAL_INCOME",
+            "PF_ELM_CREDIT"
+          ]
+        }
+      ],
+      "compared_workflow_status": "ACTIVE",
+      "compared_testing_status": "TESTED_SUCCESSFULLY",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E10"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    },
+    {
+      "compared_rule_id": "RULE_01068",
+      "similarity_reasons": [
+        "same calculation field CALC_GROSS_DERIV_EXPOSURE_PCT_NAV",
+        "same security filter FILTER_DERIVATIVES",
+        "same rule type LIMIT",
+        "same category EXPOSURE",
+        "same aggregation SUM",
+        "same grouping PORTFOLIO",
+        "similar threshold (50 vs 100 PERCENT)",
+        "similar description (33% word overlap)",
+        "similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV'])"
+      ],
+      "differences": [
+        {
+          "field": "expression",
+          "RULE_01100": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV <= 100",
+          "RULE_01068": "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV <= 50"
+        },
+        {
+          "field": "threshold",
+          "RULE_01100": 100.0,
+          "RULE_01068": 50.0
+        },
+        {
+          "field": "portfolios",
+          "RULE_01100": [
+            "PF_DUNE_MACRO"
+          ],
+          "RULE_01068": [
+            "PF_ATLAS_GROWTH"
+          ]
+        }
+      ],
+      "compared_workflow_status": "CONFIGURED",
+      "compared_testing_status": "UNKNOWN",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E11"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    }
+  ],
+  "missing_information": [
+    {
+      "question_id": "Q1",
+      "question": "Which statement about the basis is authoritative (GROSS vs NET)?",
+      "why_it_matters": "The historical record contains conflicting requirement statements; no correction can be supported until resolved.",
+      "evidence_refs": [
+        "E3",
+        "E4"
+      ],
+      "suggested_owner": "requirement owner / client"
+    }
+  ],
+  "validation_tests": [
+    {
+      "test_id": "VT1",
+      "purpose": "Re-run recorded test TEST_0109 against each configuration",
+      "basis": "recorded test inputs (TEST_0109)",
+      "distinguishes": [
+        "current",
+        "C1"
+      ],
+      "scenario": {
+        "portfolio": {
+          "FIELD_PORTFOLIO_NAV": 1000000000,
+          "FIELD_PORTFOLIO_TOTAL_MV": 1250000000
+        },
+        "positions": [
+          {
+            "FIELD_ASSET_CLASS": "DERIVATIVE",
+            "FIELD_ISSUER_ID": "ISS_0901",
+            "FIELD_NOTIONAL": 700000000,
+            "FIELD_POSITION_VALUE": 9000000,
+            "position_id": "D1"
+          },
+          {
+            "FIELD_ASSET_CLASS": "DERIVATIVE",
+            "FIELD_ISSUER_ID": "ISS_0902",
+            "FIELD_NOTIONAL": -400000000,
+            "FIELD_POSITION_VALUE": -5000000,
+            "position_id": "D2"
+          }
+        ]
+      },
+      "results": [
+        {
+          "label": "current",
+          "configuration": "current configuration of RULE_01100",
+          "outcome": "BREACH",
+          "detail": "BREACH [PORTFOLIO=110 BREACH] (2 position(s) in scope)"
+        },
+        {
+          "label": "C1",
+          "configuration": "calculation_field: CALC_GROSS_DERIV_EXPOSURE_PCT_NAV -> CALC_NET_DERIV_EXPOSURE_PCT_NAV",
+          "outcome": "PASS",
+          "detail": "PASS [PORTFOLIO=30 ok] (2 position(s) in scope)"
+        }
+      ],
+      "discriminating": true,
+      "interpretation": [
+        "Recorded expectation for TEST_0109: 'PASS'; observed: 'BREACH (calculated value 110)'.",
+        "current yields BREACH, matching the observed result.",
+        "C1 yields PASS, matching the recorded expectation."
+      ],
+      "disclaimer": "Computed by the supported-subset evaluator on synthetic inputs. It is not equivalent to a real compliance calculation engine; run the scenario in the target engine to validate."
+    },
+    {
+      "test_id": "VT2",
+      "purpose": "Synthetic scenario chosen to separate the current configuration from each candidate",
+      "basis": "generated synthetic scenario (bounded search over position sizes)",
+      "distinguishes": [
+        "current",
+        "C1"
+      ],
+      "scenario": {
+        "portfolio": {
+          "FIELD_PORTFOLIO_NAV": 1000000000.0,
+          "FIELD_PORTFOLIO_TOTAL_MV": 1250000000.0
+        },
+        "positions": [
+          {
+            "FIELD_ASSET_CLASS": "DERIVATIVE",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_RATING_BUCKET": "IG",
+            "FIELD_REGION": "NA",
+            "FIELD_SECTOR": "INDUST",
+            "FIELD_COUNTRY": "US",
+            "FIELD_DELTA": 1.0,
+            "FIELD_DAYS_TO_LIQUIDATE": 2.0,
+            "FIELD_SHARES_OUTSTANDING": 100000000.0,
+            "FIELD_ISSUER_ID": "ISS_A",
+            "position_id": "P1",
+            "FIELD_POSITION_VALUE": 600000000.0,
+            "FIELD_NOTIONAL": 800000000.0,
+            "FIELD_SHARES_HELD": 6000000.0
+          },
+          {
+            "FIELD_ASSET_CLASS": "DERIVATIVE",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_RATING_BUCKET": "IG",
+            "FIELD_REGION": "NA",
+            "FIELD_SECTOR": "INDUST",
+            "FIELD_COUNTRY": "US",
+            "FIELD_DELTA": 1.0,
+            "FIELD_DAYS_TO_LIQUIDATE": 2.0,
+            "FIELD_SHARES_OUTSTANDING": 100000000.0,
+            "FIELD_ISSUER_ID": "ISS_A",
+            "position_id": "P2",
+            "FIELD_POSITION_VALUE": 600000000.0,
+            "FIELD_NOTIONAL": -400000000.0,
+            "FIELD_SHARES_HELD": 6000000.0
+          },
+          {
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_RATING_BUCKET": "IG",
+            "FIELD_REGION": "NA",
+            "FIELD_SECTOR": "INDUST",
+            "FIELD_COUNTRY": "US",
+            "FIELD_DELTA": 1.0,
+            "FIELD_DAYS_TO_LIQUIDATE": 2.0,
+            "FIELD_SHARES_OUTSTANDING": 100000000.0,
+            "FIELD_ISSUER_ID": "ISS_C",
+            "position_id": "P3",
+            "FIELD_POSITION_VALUE": 500000000.0,
+            "FIELD_NOTIONAL": 500000000.0,
+            "FIELD_SHARES_HELD": 6000000.0
+          }
+        ]
+      },
+      "results": [
+        {
+          "label": "current",
+          "configuration": "current configuration of RULE_01100",
+          "outcome": "BREACH",
+          "detail": "BREACH [PORTFOLIO=120 BREACH] (2 position(s) in scope)"
+        },
+        {
+          "label": "C1",
+          "configuration": "calculation_field: CALC_GROSS_DERIV_EXPOSURE_PCT_NAV -> CALC_NET_DERIV_EXPOSURE_PCT_NAV",
+          "outcome": "PASS",
+          "detail": "PASS [PORTFOLIO=40 ok] (2 position(s) in scope)"
+        }
+      ],
+      "discriminating": true,
+      "interpretation": [
+        "If the target engine reports BREACH [PORTFOLIO=120 BREACH] (2 position(s) in scope), that is consistent with 'current'.",
+        "If the target engine reports PASS [PORTFOLIO=40 ok] (2 position(s) in scope), that is consistent with 'C1'."
+      ],
+      "disclaimer": "Computed by the supported-subset evaluator on synthetic inputs. It is not equivalent to a real compliance calculation engine; run the scenario in the target engine to validate."
+    }
+  ],
+  "suggested_analyst_note": "Investigation of RULE_01100: status NEEDS_INFORMATION.\n- Sources disagree on the basis: GROSS per E3; NET per E4. A later note is not assumed to supersede an earlier one.\n- Open question: Which statement about the basis is authoritative (GROSS vs NET)?\nNo configuration was changed by this investigation.",
+  "steps": [
+    {
+      "step": "1. Load rule",
+      "detail": "exact lookup found 1 occurrence(s); 3 note(s) and 1 test record(s) linked by rule_id"
+    },
+    {
+      "step": "2. Understand requirement",
+      "detail": "explicit signals from description: threshold={'value': 100.0, 'unit': 'PERCENT'}, bound_direction=UPPER, measure=RELATIVE, denominator=NAV, scope={'field': 'FIELD_ASSET_CLASS', 'value': 'DERIVATIVE', 'term': 'derivative'}; claims extracted from 2 note(s)"
+    },
+    {
+      "step": "3. Inspect configuration",
+      "detail": "status=BLOCKED; category=EXPOSURE; rule_type=LIMIT; expression=CALC_GROSS_DERIV_EXPOSURE_PCT_NAV <= 100; security_filter=FILTER_DERIVATIVES; calculation_field=CALC_GROSS_DERIV_EXPOSURE_PCT_NAV; threshold=100; threshold_unit=PERCENT; aggregation=SUM; grouping=PORTFOLIO; portfolios=['PF_DUNE_MACRO']"
+    },
+    {
+      "step": "4. Investigate dependencies",
+      "detail": "direct ['CALC_GROSS_DERIV_EXPOSURE_PCT_NAV', 'FILTER_DERIVATIVES'], indirect ['CALC_GROSS_DERIV_EXPOSURE', 'FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV'], missing [], cycles [], unsupported []"
+    },
+    {
+      "step": "5. Search comparable rules",
+      "detail": "5 comparable rule(s): RULE_01022 (1 difference(s)), RULE_01089 (1 difference(s)), RULE_01004 (3 difference(s)), RULE_01047 (3 difference(s)), RULE_01068 (3 difference(s))"
+    },
+    {
+      "step": "6. Identify possible blockers",
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, testing_evidence; 1 blocker-level finding(s)"
+    },
+    {
+      "step": "7. Develop hypotheses",
+      "detail": "1 hypothesis(es); re-evaluated failed tests ['TEST_0109']"
+    },
+    {
+      "step": "8. Evaluate potential corrections",
+      "detail": "calc:CALC_NET_DERIV_EXPOSURE_PCT_NAV: CONTESTED (2 field change(s))"
+    },
+    {
+      "step": "9. Identify validation requirements",
+      "detail": "2 validation test(s); discriminating: ['VT1', 'VT2']"
+    },
+    {
+      "step": "10. Generate report",
+      "detail": "status NEEDS_INFORMATION"
+    }
+  ],
+  "model": {
+    "adapter": "deterministic-engine",
+    "mode": "offline",
+    "model_used": false,
+    "succeeded": true,
+    "error": null,
+    "tool_calls": 0,
+    "rejected_model_claims": []
+  },
+  "narrative": null,
+  "disclaimer": "Synthetic proof of concept. Findings are evidence-linked analysis, not verification; no rule configuration was modified."
+}

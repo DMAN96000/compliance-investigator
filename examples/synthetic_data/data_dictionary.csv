@@ -1,0 +1,24 @@
+# SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.
+term,field,value,description
+equities,FIELD_ASSET_CLASS,EQUITY,Equity securities
+equity,FIELD_ASSET_CLASS,EQUITY,Equity securities
+bonds,FIELD_ASSET_CLASS,BOND,Debt securities
+bond,FIELD_ASSET_CLASS,BOND,Debt securities
+derivative,FIELD_ASSET_CLASS,DERIVATIVE,Derivative contracts
+derivatives,FIELD_ASSET_CLASS,DERIVATIVE,Derivative contracts
+cash,FIELD_ASSET_CLASS,CASH,Cash and cash equivalents
+other funds,FIELD_ASSET_CLASS,FUND,Collective investment funds
+corporate,FIELD_ISSUER_TYPE,CORPORATE,Corporate issuers
+government,FIELD_ISSUER_TYPE,GOVERNMENT,Government issuers
+investment grade,FIELD_RATING_BUCKET,IG,Rated investment grade
+investment-grade,FIELD_RATING_BUCKET,IG,Rated investment grade
+high yield,FIELD_RATING_BUCKET,HY,Rated below investment grade
+high-yield,FIELD_RATING_BUCKET,HY,Rated below investment grade
+emerging market,FIELD_REGION,EM,Emerging market issuers
+technology,FIELD_SECTOR,TECH,Technology sector
+energy,FIELD_SECTOR,ENERGY,Energy sector
+financial,FIELD_SECTOR,FIN,Financial sector
+utilities,FIELD_SECTOR,UTIL,Utilities sector
+US,FIELD_COUNTRY,US,United States (fictional issuer domicile code)
+Canada,FIELD_COUNTRY,CA,Canada (fictional issuer domicile code)
+non-US,FIELD_COUNTRY,!US,Any country except US

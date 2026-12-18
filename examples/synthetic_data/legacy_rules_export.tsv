@@ -1,0 +1,8 @@
+# SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.
+rule_name	title	rule_text	workflow_state	measure	security_filter	limit_value	limit_unit	aggregate	group_by	logic	assigned_portfolios
+RULE_02001	Legacy cash floor	Cash must be at least 1% of NAV.	Active	CALC_POSITION_WEIGHT_PCT_NAV	FILTER_CASH	1	percent	sum	portfolio	CALC_POSITION_WEIGHT_PCT_NAV >= 1	PF_ELM_CREDIT
+RULE_02002	Legacy EM cap	Emerging market securities must not exceed 30% of NAV.	Active	CALC_POSITION_WEIGHT_PCT_NAV	FILTER_EM_SECURITIES	30	percent	sum	portfolio	CALC_POSITION_WEIGHT_PCT_NAV <= 30	PF_FJORD_EM
+RULE_02003	Legacy tech cap	Technology equities must not exceed 40% of NAV.	Draft	CALC_POSITION_WEIGHT_PCT_NAV	FILTER_TECH_EQUITY	40	percent	sum	portfolio	CALC_POSITION_WEIGHT_PCT_NAV <= 40	PF_ATLAS_GROWTH
+RULE_02004	Legacy lending cap	Securities on loan must not exceed 25% of NAV.	Pending Review	CALC_ON_LOAN_PCT_NAV		25	percent	sum	portfolio	CALC_ON_LOAN_PCT_NAV <= 25	PF_BOREAL_INCOME
+RULE_02005	Legacy short cap	Short positions must not exceed 15% of NAV.	Active	CALC_SHORT_MV_PCT_NAV	FILTER_SHORT_POSITIONS	15	percent	sum	portfolio	CALC_SHORT_MV_PCT_NAV <= 15	PF_DUNE_MACRO
+RULE_01001	Issuer concentration 5%	No single issuer may exceed 5% of NAV.	Draft	CALC_POSITION_WEIGHT_PCT_NAV	FILTER_ALL_POSITIONS	5	percent	sum	issuer	CALC_POSITION_WEIGHT_PCT_NAV <= 5	PF_ATLAS_GROWTH

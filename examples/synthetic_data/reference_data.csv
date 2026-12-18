@@ -1,0 +1,7 @@
+# SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.
+list_id,value,description
+REF_SANCTIONED_ISSUERS,ISS_9001,Fictional sanctioned issuer
+REF_SANCTIONED_ISSUERS,ISS_9002,Fictional sanctioned issuer
+REF_SANCTIONED_ISSUERS,ISS_9003,Fictional sanctioned issuer
+REF_APPROVED_COUNTERPARTIES,CPTY_0001,Fictional approved counterparty
+REF_APPROVED_COUNTERPARTIES,CPTY_0002,Fictional approved counterparty

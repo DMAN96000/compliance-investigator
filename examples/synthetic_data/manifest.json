@@ -1,0 +1,148 @@
+{
+  "notice": "SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.",
+  "generator": "compliance_investigator.synthetic.generator (seed 20260101)",
+  "files": [
+    {
+      "file": "fictional_compliance_workbook.xlsx",
+      "format": "xlsx",
+      "contents": "Sheets: About (notice, not imported), Rules (110 rules), Calculations (30), Filters (22), Portfolios (account numbers with leading zeros; not a modeled record type)",
+      "ingest": {
+        "dataset": "fictional_workbook"
+      }
+    },
+    {
+      "file": "rule_notes.json",
+      "format": "json",
+      "contents": "163 historical notes",
+      "ingest": {
+        "dataset": "rule_notes",
+        "record_type": "note"
+      }
+    },
+    {
+      "file": "test_results.csv",
+      "format": "csv",
+      "contents": "41 test results; some carry structured synthetic scenario inputs",
+      "ingest": {
+        "dataset": "test_results",
+        "record_type": "test_result"
+      }
+    },
+    {
+      "file": "reference_data.csv",
+      "format": "csv",
+      "contents": "Reference lists (no restricted issuer list)",
+      "ingest": {
+        "dataset": "reference_data",
+        "record_type": "reference_entry"
+      }
+    },
+    {
+      "file": "data_dictionary.csv",
+      "format": "csv",
+      "contents": "Business terms mapped to field constraints",
+      "ingest": {
+        "dataset": "data_dictionary",
+        "record_type": "dictionary_term"
+      }
+    },
+    {
+      "file": "legacy_rules_export.tsv",
+      "format": "tsv",
+      "contents": "Differently shaped rule export (6 rules, one duplicates a workbook rule with a different status); requires the explicit mapping file",
+      "ingest": {
+        "dataset": "legacy_rules",
+        "mapping": "legacy_rules_export.mapping.json"
+      }
+    },
+    {
+      "file": "methodology.md",
+      "format": "markdown",
+      "contents": "Fictional methodology; contains a deliberate prompt-injection test string",
+      "ingest": {
+        "dataset": "methodology"
+      }
+    },
+    {
+      "file": "analyst_handbook.txt",
+      "format": "text",
+      "contents": "Fictional analyst guidance",
+      "ingest": {
+        "dataset": "analyst_handbook"
+      }
+    }
+  ],
+  "counts": {
+    "rules": 116,
+    "calculations": 30,
+    "filters": 22,
+    "notes": 163,
+    "tests": 41
+  },
+  "scenarios": {
+    "A": {
+      "rule_id": "RULE_01025",
+      "description": "Percentage versus absolute-value calculation mismatch"
+    },
+    "B": {
+      "rule_id": "RULE_01041",
+      "description": "Incorrect logical operator (AND instead of OR in the reusable filter)"
+    },
+    "B2": {
+      "rule_id": "RULE_01042",
+      "description": "Incorrect comparison operator direction (minimum configured as maximum)"
+    },
+    "C": {
+      "rule_id": "RULE_01050",
+      "description": "Incorrect threshold scaling (0.05 entered for 5 percent)"
+    },
+    "D": {
+      "rule_id": "RULE_01060",
+      "description": "Missing calculation definition"
+    },
+    "E": {
+      "rule_id": "RULE_01061",
+      "description": "Missing reusable filter (similarly named filter exists)"
+    },
+    "F": {
+      "rule_id": "RULE_01070",
+      "description": "Ambiguous gross versus net requirement"
+    },
+    "G": {
+      "rule_id": "RULE_01080",
+      "description": "Incorrect security scope"
+    },
+    "H": {
+      "rule_id": "RULE_01085",
+      "description": "Incorrect aggregation method"
+    },
+    "I": {
+      "rule_id": "RULE_01090",
+      "description": "Missing reference data"
+    },
+    "J": {
+      "rule_id": "RULE_01032",
+      "description": "Similar rules with different configurations (RULE_01030/01031/01032)"
+    },
+    "K": {
+      "rule_id": "RULE_01095",
+      "description": "Status appears tested but no successful test evidence"
+    },
+    "L": {
+      "rule_id": "RULE_01099",
+      "description": "No defensible correction can be proposed"
+    },
+    "M": {
+      "rule_id": "RULE_01100",
+      "description": "Conflicting historical notes"
+    },
+    "N": {
+      "rule_id": "RULE_01105",
+      "description": "Circular definition dependencies"
+    },
+    "O": {
+      "rule_id": "RULE_01110",
+      "description": "Multiple plausible corrections requiring a discriminating test"
+    }
+  }
+}

@@ -1,0 +1,566 @@
+{
+  "schema_version": "1.0",
+  "investigation_id": "INV-RULE_01090-example02",
+  "rule_id": "RULE_01090",
+  "created_at": "2026-01-15T09:00:00+00:00",
+  "status": "NEEDS_INFORMATION",
+  "status_rationale": "Blocking information is missing or conflicting: MISSING_REFERENCE_DATA. No change is recommended until it is resolved.",
+  "summary": "RULE_01090 ('Restricted issuer prohibition'). Main finding: Reference list REF_RESTRICTED_ISSUERS (used by FILTER_RESTRICTED_ISSUERS) has no entries in the ingested reference data. Unable to recommend a specific change until 1 open question(s) are answered.",
+  "identified_blocker_types": [
+    "MISSING_REFERENCE_DATA"
+  ],
+  "analyst_context": null,
+  "target_configuration": {
+    "status": "PENDING",
+    "category": "ELIGIBILITY",
+    "rule_type": "PROHIBITION",
+    "expression": "CALC_POSITION_COUNT <= 0",
+    "security_filter": "FILTER_RESTRICTED_ISSUERS",
+    "calculation_field": "CALC_POSITION_COUNT",
+    "threshold": 0.0,
+    "threshold_unit": "COUNT",
+    "aggregation": "SUM",
+    "grouping": "PORTFOLIO",
+    "portfolios": [
+      "PF_ATLAS_GROWTH",
+      "PF_BOREAL_INCOME",
+      "PF_CEDAR_BALANCED",
+      "PF_DUNE_MACRO",
+      "PF_ELM_CREDIT",
+      "PF_FJORD_EM"
+    ],
+    "description": "Holdings in restricted issuers are prohibited.",
+    "source_ref": "ds:fictional_workbook/Rules!R92"
+  },
+  "requirement_signals": [
+    {
+      "attribute": "threshold",
+      "value": {
+        "value": 0.0,
+        "unit": null
+      },
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "are prohibited",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "bound_direction",
+      "value": "UPPER",
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "are prohibited",
+      "evidence_ref": "E2"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F1",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "RULE_01090 ('Restricted issuer prohibition') loaded from fictional_compliance_workbook.xlsx, sheet 'Rules', row 92; workflow status PENDING (source label 'Pending').",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E1"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F2",
+      "kind": "DETERMINISTIC_FINDING",
+      "blocker_type": "MISSING_REFERENCE_DATA",
+      "statement": "Reference list REF_RESTRICTED_ISSUERS (used by FILTER_RESTRICTED_ISSUERS) has no entries in the ingested reference data.",
+      "severity": "BLOCKER",
+      "evidence_refs": [
+        "E4",
+        "E3"
+      ],
+      "check": "missing_definitions"
+    },
+    {
+      "finding_id": "F3",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Calculation CALC_POSITION_COUNT is defined as '1' with unit COUNT.",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E5",
+        "E6"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F4",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Testing status from test records: UNKNOWN.",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E13"
+      ],
+      "check": "testing_evidence"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule record RULE_01090",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 92",
+      "record_type": "rule",
+      "record_id": "RULE_01090",
+      "field": "rule_id",
+      "excerpt": "RULE_01090",
+      "source_ref": "ds:fictional_workbook/Rules!R92",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E2",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule description (explicit requirement wording)",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 92",
+      "record_type": "rule",
+      "record_id": "RULE_01090",
+      "field": "description",
+      "excerpt": "Holdings in restricted issuers are prohibited.",
+      "source_ref": "ds:fictional_workbook/Rules!R92",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E3",
+      "evidence_type": "ABSENCE",
+      "summary": "No reference data rows exist for list REF_RESTRICTED_ISSUERS",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": "reference_list",
+      "record_id": "REF_RESTRICTED_ISSUERS",
+      "field": null,
+      "excerpt": null,
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E4",
+      "evidence_type": "DEFINITION",
+      "summary": "Filter FILTER_RESTRICTED_ISSUERS referencing REF_RESTRICTED_ISSUERS",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Filters', row 17",
+      "record_type": "filter",
+      "record_id": "FILTER_RESTRICTED_ISSUERS",
+      "field": "expression",
+      "excerpt": "FIELD_ISSUER_ID IN REF_RESTRICTED_ISSUERS",
+      "source_ref": "ds:fictional_workbook/Filters!R17",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E5",
+      "evidence_type": "DEFINITION",
+      "summary": "Definition of CALC_POSITION_COUNT",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Calculations', row 13",
+      "record_type": "calculation",
+      "record_id": "CALC_POSITION_COUNT",
+      "field": "expression",
+      "excerpt": "1",
+      "source_ref": "ds:fictional_workbook/Calculations!R13",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E6",
+      "evidence_type": "DEFINITION",
+      "summary": "Unit of CALC_POSITION_COUNT",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Calculations', row 13",
+      "record_type": "calculation",
+      "record_id": "CALC_POSITION_COUNT",
+      "field": "unit",
+      "excerpt": "COUNT",
+      "source_ref": "ds:fictional_workbook/Calculations!R13",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E7",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01009 (same calculation field CALC_POSITION_COUNT; same rule type PROHIBITION; same category ELIGIBILITY; same aggregation SUM; same grouping PORTFOLIO; similar description (67% word overlap); similar dependency structure (shares ['FIELD_ISSUER_ID']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 10",
+      "record_type": "rule",
+      "record_id": "RULE_01009",
+      "field": null,
+      "excerpt": "RULE_01009: Holdings in sanctioned issuers are prohibited.",
+      "source_ref": "ds:fictional_workbook/Rules!R10",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E8",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01028 (same calculation field CALC_POSITION_COUNT; same rule type PROHIBITION; same category ELIGIBILITY; same aggregation SUM; same grouping PORTFOLIO; similar description (67% word overlap); similar dependency structure (shares ['FIELD_ISSUER_ID']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 29",
+      "record_type": "rule",
+      "record_id": "RULE_01028",
+      "field": null,
+      "excerpt": "RULE_01028: Holdings in sanctioned issuers are prohibited.",
+      "source_ref": "ds:fictional_workbook/Rules!R29",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E9",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01053 (same calculation field CALC_POSITION_COUNT; same rule type PROHIBITION; same category ELIGIBILITY; same aggregation SUM; same grouping PORTFOLIO; similar description (67% word overlap); similar dependency structure (shares ['FIELD_ISSUER_ID']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 55",
+      "record_type": "rule",
+      "record_id": "RULE_01053",
+      "field": null,
+      "excerpt": "RULE_01053: Holdings in sanctioned issuers are prohibited.",
+      "source_ref": "ds:fictional_workbook/Rules!R55",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E10",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01074 (same calculation field CALC_POSITION_COUNT; same rule type PROHIBITION; same category ELIGIBILITY; same aggregation SUM; same grouping PORTFOLIO; similar description (67% word overlap); similar dependency structure (shares ['FIELD_ISSUER_ID']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 76",
+      "record_type": "rule",
+      "record_id": "RULE_01074",
+      "field": null,
+      "excerpt": "RULE_01074: Holdings in sanctioned issuers are prohibited.",
+      "source_ref": "ds:fictional_workbook/Rules!R76",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E11",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01096 (same calculation field CALC_POSITION_COUNT; same rule type PROHIBITION; same category ELIGIBILITY; same aggregation SUM; same grouping PORTFOLIO; similar description (67% word overlap); similar dependency structure (shares ['FIELD_ISSUER_ID']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 98",
+      "record_type": "rule",
+      "record_id": "RULE_01096",
+      "field": null,
+      "excerpt": "RULE_01096: Holdings in sanctioned issuers are prohibited.",
+      "source_ref": "ds:fictional_workbook/Rules!R98",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E12",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Workflow status",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 92",
+      "record_type": "rule",
+      "record_id": "RULE_01090",
+      "field": "status",
+      "excerpt": "PENDING",
+      "source_ref": "ds:fictional_workbook/Rules!R92",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E13",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Testing status derived from test records: UNKNOWN",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "testing_status",
+      "excerpt": "0 test record(s); latest outcome decides; workflow status not used",
+      "source_ref": null,
+      "untrusted_text": false
+    }
+  ],
+  "hypotheses": [],
+  "proposed_corrections": [],
+  "configuration_differences": [
+    {
+      "compared_rule_id": "RULE_01009",
+      "similarity_reasons": [
+        "same calculation field CALC_POSITION_COUNT",
+        "same rule type PROHIBITION",
+        "same category ELIGIBILITY",
+        "same aggregation SUM",
+        "same grouping PORTFOLIO",
+        "similar description (67% word overlap)",
+        "similar dependency structure (shares ['FIELD_ISSUER_ID'])"
+      ],
+      "differences": [
+        {
+          "field": "security_filter",
+          "RULE_01090": "FILTER_RESTRICTED_ISSUERS",
+          "RULE_01009": "FILTER_SANCTIONED_ISSUERS"
+        },
+        {
+          "field": "portfolios",
+          "RULE_01090": [
+            "PF_ATLAS_GROWTH",
+            "PF_BOREAL_INCOME",
+            "PF_CEDAR_BALANCED",
+            "PF_DUNE_MACRO",
+            "PF_ELM_CREDIT",
+            "PF_FJORD_EM"
+          ],
+          "RULE_01009": [
+            "PF_DUNE_MACRO",
+            "PF_ELM_CREDIT",
+            "PF_FJORD_EM"
+          ]
+        }
+      ],
+      "compared_workflow_status": "DRAFT",
+      "compared_testing_status": "UNKNOWN",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E7"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    },
+    {
+      "compared_rule_id": "RULE_01028",
+      "similarity_reasons": [
+        "same calculation field CALC_POSITION_COUNT",
+        "same rule type PROHIBITION",
+        "same category ELIGIBILITY",
+        "same aggregation SUM",
+        "same grouping PORTFOLIO",
+        "similar description (67% word overlap)",
+        "similar dependency structure (shares ['FIELD_ISSUER_ID'])"
+      ],
+      "differences": [
+        {
+          "field": "security_filter",
+          "RULE_01090": "FILTER_RESTRICTED_ISSUERS",
+          "RULE_01028": "FILTER_SANCTIONED_ISSUERS"
+        },
+        {
+          "field": "portfolios",
+          "RULE_01090": [
+            "PF_ATLAS_GROWTH",
+            "PF_BOREAL_INCOME",
+            "PF_CEDAR_BALANCED",
+            "PF_DUNE_MACRO",
+            "PF_ELM_CREDIT",
+            "PF_FJORD_EM"
+          ],
+          "RULE_01028": [
+            "PF_ATLAS_GROWTH"
+          ]
+        }
+      ],
+      "compared_workflow_status": "ACTIVE",
+      "compared_testing_status": "TESTED_SUCCESSFULLY",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E8"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    },
+    {
+      "compared_rule_id": "RULE_01053",
+      "similarity_reasons": [
+        "same calculation field CALC_POSITION_COUNT",
+        "same rule type PROHIBITION",
+        "same category ELIGIBILITY",
+        "same aggregation SUM",
+        "same grouping PORTFOLIO",
+        "similar description (67% word overlap)",
+        "similar dependency structure (shares ['FIELD_ISSUER_ID'])"
+      ],
+      "differences": [
+        {
+          "field": "security_filter",
+          "RULE_01090": "FILTER_RESTRICTED_ISSUERS",
+          "RULE_01053": "FILTER_SANCTIONED_ISSUERS"
+        },
+        {
+          "field": "portfolios",
+          "RULE_01090": [
+            "PF_ATLAS_GROWTH",
+            "PF_BOREAL_INCOME",
+            "PF_CEDAR_BALANCED",
+            "PF_DUNE_MACRO",
+            "PF_ELM_CREDIT",
+            "PF_FJORD_EM"
+          ],
+          "RULE_01053": [
+            "PF_BOREAL_INCOME",
+            "PF_CEDAR_BALANCED",
+            "PF_DUNE_MACRO"
+          ]
+        }
+      ],
+      "compared_workflow_status": "DRAFT",
+      "compared_testing_status": "UNKNOWN",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E9"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    },
+    {
+      "compared_rule_id": "RULE_01074",
+      "similarity_reasons": [
+        "same calculation field CALC_POSITION_COUNT",
+        "same rule type PROHIBITION",
+        "same category ELIGIBILITY",
+        "same aggregation SUM",
+        "same grouping PORTFOLIO",
+        "similar description (67% word overlap)",
+        "similar dependency structure (shares ['FIELD_ISSUER_ID'])"
+      ],
+      "differences": [
+        {
+          "field": "security_filter",
+          "RULE_01090": "FILTER_RESTRICTED_ISSUERS",
+          "RULE_01074": "FILTER_SANCTIONED_ISSUERS"
+        },
+        {
+          "field": "portfolios",
+          "RULE_01090": [
+            "PF_ATLAS_GROWTH",
+            "PF_BOREAL_INCOME",
+            "PF_CEDAR_BALANCED",
+            "PF_DUNE_MACRO",
+            "PF_ELM_CREDIT",
+            "PF_FJORD_EM"
+          ],
+          "RULE_01074": [
+            "PF_CEDAR_BALANCED",
+            "PF_DUNE_MACRO",
+            "PF_ELM_CREDIT"
+          ]
+        }
+      ],
+      "compared_workflow_status": "PENDING",
+      "compared_testing_status": "UNKNOWN",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E10"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    },
+    {
+      "compared_rule_id": "RULE_01096",
+      "similarity_reasons": [
+        "same calculation field CALC_POSITION_COUNT",
+        "same rule type PROHIBITION",
+        "same category ELIGIBILITY",
+        "same aggregation SUM",
+        "same grouping PORTFOLIO",
+        "similar description (67% word overlap)",
+        "similar dependency structure (shares ['FIELD_ISSUER_ID'])"
+      ],
+      "differences": [
+        {
+          "field": "security_filter",
+          "RULE_01090": "FILTER_RESTRICTED_ISSUERS",
+          "RULE_01096": "FILTER_SANCTIONED_ISSUERS"
+        },
+        {
+          "field": "portfolios",
+          "RULE_01090": [
+            "PF_ATLAS_GROWTH",
+            "PF_BOREAL_INCOME",
+            "PF_CEDAR_BALANCED",
+            "PF_DUNE_MACRO",
+            "PF_ELM_CREDIT",
+            "PF_FJORD_EM"
+          ],
+          "RULE_01096": [
+            "PF_CEDAR_BALANCED",
+            "PF_ELM_CREDIT"
+          ]
+        }
+      ],
+      "compared_workflow_status": "CONFIGURED",
+      "compared_testing_status": "UNKNOWN",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E11"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    }
+  ],
+  "missing_information": [
+    {
+      "question_id": "Q1",
+      "question": "Supply the reference data for REF_RESTRICTED_ISSUERS (or confirm its source).",
+      "why_it_matters": "Membership tests against an absent list cannot be evaluated; no configuration change would fix missing data.",
+      "evidence_refs": [
+        "E4",
+        "E3"
+      ],
+      "suggested_owner": "reference data owner"
+    }
+  ],
+  "validation_tests": [],
+  "suggested_analyst_note": "Investigation of RULE_01090: status NEEDS_INFORMATION.\n- Reference list REF_RESTRICTED_ISSUERS (used by FILTER_RESTRICTED_ISSUERS) has no entries in the ingested reference data.\n- Open question: Supply the reference data for REF_RESTRICTED_ISSUERS (or confirm its source).\nNo configuration was changed by this investigation.",
+  "steps": [
+    {
+      "step": "1. Load rule",
+      "detail": "exact lookup found 1 occurrence(s); 1 note(s) and 0 test record(s) linked by rule_id"
+    },
+    {
+      "step": "2. Understand requirement",
+      "detail": "explicit signals from description: threshold={'value': 0.0, 'unit': None}, bound_direction=UPPER; claims extracted from 0 note(s)"
+    },
+    {
+      "step": "3. Inspect configuration",
+      "detail": "status=PENDING; category=ELIGIBILITY; rule_type=PROHIBITION; expression=CALC_POSITION_COUNT <= 0; security_filter=FILTER_RESTRICTED_ISSUERS; calculation_field=CALC_POSITION_COUNT; threshold=0; threshold_unit=COUNT; aggregation=SUM; grouping=PORTFOLIO; portfolios=['PF_ATLAS_GROWTH', 'PF_BOREAL_INCOME', 'PF_CEDAR_BALANCED', 'PF_DUNE_MACRO', 'PF_ELM_CREDIT', 'PF_FJORD_EM']"
+    },
+    {
+      "step": "4. Investigate dependencies",
+      "detail": "direct ['CALC_POSITION_COUNT', 'FILTER_RESTRICTED_ISSUERS'], indirect ['FIELD_ISSUER_ID', 'REF_RESTRICTED_ISSUERS'], missing ['REF_RESTRICTED_ISSUERS'], cycles [], unsupported []"
+    },
+    {
+      "step": "5. Search comparable rules",
+      "detail": "5 comparable rule(s): RULE_01009 (2 difference(s)), RULE_01028 (2 difference(s)), RULE_01053 (2 difference(s)), RULE_01074 (2 difference(s)), RULE_01096 (2 difference(s))"
+    },
+    {
+      "step": "6. Identify possible blockers",
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, testing_evidence; 1 blocker-level finding(s)"
+    },
+    {
+      "step": "7. Develop hypotheses",
+      "detail": "0 hypothesis(es); re-evaluated failed tests none (no structured inputs)"
+    },
+    {
+      "step": "8. Evaluate potential corrections",
+      "detail": "no candidates"
+    },
+    {
+      "step": "9. Identify validation requirements",
+      "detail": "no evaluable candidate configuration; validation depends on missing information"
+    },
+    {
+      "step": "10. Generate report",
+      "detail": "status NEEDS_INFORMATION"
+    }
+  ],
+  "model": {
+    "adapter": "deterministic-engine",
+    "mode": "offline",
+    "model_used": false,
+    "succeeded": true,
+    "error": null,
+    "tool_calls": 0,
+    "rejected_model_claims": []
+  },
+  "narrative": null,
+  "disclaimer": "Synthetic proof of concept. Findings are evidence-linked analysis, not verification; no rule configuration was modified."
+}

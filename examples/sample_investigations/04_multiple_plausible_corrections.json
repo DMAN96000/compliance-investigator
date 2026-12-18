@@ -1,0 +1,1171 @@
+{
+  "schema_version": "1.0",
+  "investigation_id": "INV-RULE_01110-example04",
+  "rule_id": "RULE_01110",
+  "created_at": "2026-01-15T09:00:00+00:00",
+  "status": "READY_FOR_VALIDATION",
+  "status_rationale": "A configuration defect is certain, but several corrections remain plausible. A discriminating test has been defined; its expected outcome must be confirmed with the requirement owner.",
+  "summary": "RULE_01110 ('Single issuer exposure 5% of portfolio'). Main finding: Unit mismatch: CALC_POSITION_MV produces CURRENCY values but the threshold 5 is in PERCENT. The comparison mixes incompatible measures. Competing corrections C1, C2 remain; run the discriminating test before choosing.",
+  "identified_blocker_types": [
+    "UNIT_MISMATCH"
+  ],
+  "analyst_context": null,
+  "target_configuration": {
+    "status": "BLOCKED",
+    "category": "CONCENTRATION",
+    "rule_type": "LIMIT",
+    "expression": "CALC_POSITION_MV <= 5",
+    "security_filter": "FILTER_ALL_POSITIONS",
+    "calculation_field": "CALC_POSITION_MV",
+    "threshold": 5.0,
+    "threshold_unit": "PERCENT",
+    "aggregation": "SUM",
+    "grouping": "ISSUER",
+    "portfolios": [
+      "PF_ELM_CREDIT"
+    ],
+    "description": "Single issuer exposure must not exceed 5% of the portfolio.",
+    "source_ref": "ds:fictional_workbook/Rules!R111"
+  },
+  "requirement_signals": [
+    {
+      "attribute": "threshold",
+      "value": {
+        "value": 5.0,
+        "unit": "PERCENT"
+      },
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "must not exceed 5%",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "bound_direction",
+      "value": "UPPER",
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "must not exceed",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "measure",
+      "value": "RELATIVE",
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "% of the portfolio",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "denominator",
+      "value": "AMBIGUOUS",
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "% of the portfolio",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "grouping",
+      "value": "ISSUER",
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "Single issuer",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "measure",
+      "value": "RELATIVE",
+      "origin": "NOTE",
+      "explicit": false,
+      "passage": "% of the portfolio",
+      "evidence_ref": "E3"
+    },
+    {
+      "attribute": "denominator",
+      "value": "AMBIGUOUS",
+      "origin": "NOTE",
+      "explicit": false,
+      "passage": "% of the portfolio",
+      "evidence_ref": "E3"
+    },
+    {
+      "attribute": "grouping",
+      "value": "ISSUER",
+      "origin": "NOTE",
+      "explicit": false,
+      "passage": "Every issuer",
+      "evidence_ref": "E3"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F1",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "RULE_01110 ('Single issuer exposure 5% of portfolio') loaded from fictional_compliance_workbook.xlsx, sheet 'Rules', row 111; workflow status BLOCKED (source label 'Blocked').",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E1"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F2",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Calculation CALC_POSITION_MV is defined as 'FIELD_POSITION_VALUE' with unit CURRENCY.",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E4",
+        "E5"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F3",
+      "kind": "DETERMINISTIC_FINDING",
+      "blocker_type": "UNIT_MISMATCH",
+      "statement": "Unit mismatch: CALC_POSITION_MV produces CURRENCY values but the threshold 5 is in PERCENT. The comparison mixes incompatible measures.",
+      "severity": "BLOCKER",
+      "evidence_refs": [
+        "E13",
+        "E14",
+        "E5",
+        "E15"
+      ],
+      "check": "unit_consistency"
+    },
+    {
+      "finding_id": "F4",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Testing status from test records: TESTING_FAILED.",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E27",
+        "E26"
+      ],
+      "check": "testing_evidence"
+    },
+    {
+      "finding_id": "F5",
+      "kind": "DETERMINISTIC_FINDING",
+      "blocker_type": "CONTEXT",
+      "statement": "Re-evaluating the recorded configuration on TEST_0110's inputs reproduces the observed result (BREACH [ISS_1001=30,000,000 BREACH; ISS_1002=20,000,000 BREACH] (2 position(s) in scope)), so the configuration explains the failure. (Supported-subset evaluator; not the target engine.)",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E28",
+        "E29"
+      ],
+      "check": "test_reproduction"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule record RULE_01110",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 111",
+      "record_type": "rule",
+      "record_id": "RULE_01110",
+      "field": "rule_id",
+      "excerpt": "RULE_01110",
+      "source_ref": "ds:fictional_workbook/Rules!R111",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E2",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule description (explicit requirement wording)",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 111",
+      "record_type": "rule",
+      "record_id": "RULE_01110",
+      "field": "description",
+      "excerpt": "Single issuer exposure must not exceed 5% of the portfolio.",
+      "source_ref": "ds:fictional_workbook/Rules!R111",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E3",
+      "evidence_type": "NOTE",
+      "summary": "Historical note by analyst_02 (2026-05-22T14:30:00)",
+      "dataset_id": "rule_notes",
+      "source_file": "rule_notes.json",
+      "location": "rule_notes.json, $.notes[162]",
+      "record_type": "note",
+      "record_id": "NOTE_00163",
+      "field": "text",
+      "excerpt": "Every issuer breaches. Requirement says 5% of the portfolio; calculation returns market value.",
+      "source_ref": "ds:rule_notes/$.notes[162]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E4",
+      "evidence_type": "DEFINITION",
+      "summary": "Definition of CALC_POSITION_MV",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Calculations', row 2",
+      "record_type": "calculation",
+      "record_id": "CALC_POSITION_MV",
+      "field": "expression",
+      "excerpt": "FIELD_POSITION_VALUE",
+      "source_ref": "ds:fictional_workbook/Calculations!R2",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E5",
+      "evidence_type": "DEFINITION",
+      "summary": "Unit of CALC_POSITION_MV",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Calculations', row 2",
+      "record_type": "calculation",
+      "record_id": "CALC_POSITION_MV",
+      "field": "unit",
+      "excerpt": "CURRENCY",
+      "source_ref": "ds:fictional_workbook/Calculations!R2",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E6",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01001 (same security filter FILTER_ALL_POSITIONS; same rule type LIMIT; same category CONCENTRATION; same aggregation SUM; same grouping ISSUER; similar threshold (5 vs 5 PERCENT); similar description (50% word overlap); similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_POSITION_VALUE']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 2",
+      "record_type": "rule",
+      "record_id": "RULE_01001",
+      "field": null,
+      "excerpt": "RULE_01001: No single issuer may exceed 5% of NAV.",
+      "source_ref": "ds:fictional_workbook/Rules!R2",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E7",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01065 (same security filter FILTER_ALL_POSITIONS; same rule type LIMIT; same category CONCENTRATION; same aggregation SUM; same grouping ISSUER; similar threshold (5 vs 5 PERCENT); similar description (50% word overlap); similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_POSITION_VALUE']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 67",
+      "record_type": "rule",
+      "record_id": "RULE_01065",
+      "field": null,
+      "excerpt": "RULE_01065: No single issuer may exceed 5% of NAV.",
+      "source_ref": "ds:fictional_workbook/Rules!R67",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E8",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01019 (same security filter FILTER_ALL_POSITIONS; same rule type LIMIT; same category CONCENTRATION; same aggregation SUM; same grouping ISSUER; similar threshold (8 vs 5 PERCENT); similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_POSITION_VALUE']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 20",
+      "record_type": "rule",
+      "record_id": "RULE_01019",
+      "field": null,
+      "excerpt": "RULE_01019: No single issuer may exceed 8% of NAV.",
+      "source_ref": "ds:fictional_workbook/Rules!R20",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E9",
+      "evidence_type": "NOTE",
+      "summary": "Note on RULE_01019 that may explain a difference",
+      "dataset_id": "rule_notes",
+      "source_file": "rule_notes.json",
+      "location": "rule_notes.json, $.notes[27]",
+      "record_type": "note",
+      "record_id": "NOTE_00028",
+      "field": "text",
+      "excerpt": "Threshold confirmed at 8% with the (fictional) mandate owner.",
+      "source_ref": "ds:rule_notes/$.notes[27]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E10",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01044 (same security filter FILTER_ALL_POSITIONS; same rule type LIMIT; same category CONCENTRATION; same aggregation SUM; same grouping ISSUER; similar threshold (10 vs 5 PERCENT); similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_POSITION_VALUE']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 46",
+      "record_type": "rule",
+      "record_id": "RULE_01044",
+      "field": null,
+      "excerpt": "RULE_01044: No single issuer may exceed 10% of NAV.",
+      "source_ref": "ds:fictional_workbook/Rules!R46",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E11",
+      "evidence_type": "PRECEDENT",
+      "summary": "Comparable rule RULE_01050 (same security filter FILTER_ALL_POSITIONS; same rule type LIMIT; same category CONCENTRATION; same aggregation SUM; same grouping ISSUER; similar description (50% word overlap); similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_POSITION_VALUE']))",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 52",
+      "record_type": "rule",
+      "record_id": "RULE_01050",
+      "field": null,
+      "excerpt": "RULE_01050: No single issuer may exceed 5% of NAV.",
+      "source_ref": "ds:fictional_workbook/Rules!R52",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E12",
+      "evidence_type": "NOTE",
+      "summary": "Note on RULE_01050 that may explain a difference",
+      "dataset_id": "rule_notes",
+      "source_file": "rule_notes.json",
+      "location": "rule_notes.json, $.notes[76]",
+      "record_type": "note",
+      "record_id": "NOTE_00077",
+      "field": "text",
+      "excerpt": "Every issuer above a tiny weight breaches. Threshold entered from the requirement sheet.",
+      "source_ref": "ds:rule_notes/$.notes[76]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E13",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured threshold unit",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 111",
+      "record_type": "rule",
+      "record_id": "RULE_01110",
+      "field": "threshold_unit",
+      "excerpt": "PERCENT",
+      "source_ref": "ds:fictional_workbook/Rules!R111",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E14",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured threshold",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 111",
+      "record_type": "rule",
+      "record_id": "RULE_01110",
+      "field": "threshold",
+      "excerpt": "5.0",
+      "source_ref": "ds:fictional_workbook/Rules!R111",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E15",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Calculation unit CURRENCY differs from threshold unit PERCENT",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "unit_consistency",
+      "excerpt": "CALC_POSITION_MV.unit=CURRENCY; RULE_01110.threshold_unit=PERCENT",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E16",
+      "evidence_type": "DEFINITION",
+      "summary": "Definition of candidate CALC_POSITION_WEIGHT_PCT_NAV",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Calculations', row 3",
+      "record_type": "calculation",
+      "record_id": "CALC_POSITION_WEIGHT_PCT_NAV",
+      "field": "expression",
+      "excerpt": "CALC_POSITION_MV / FIELD_PORTFOLIO_NAV * 100",
+      "source_ref": "ds:fictional_workbook/Calculations!R3",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E17",
+      "evidence_type": "DEFINITION",
+      "summary": "Unit of candidate CALC_POSITION_WEIGHT_PCT_NAV",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Calculations', row 3",
+      "record_type": "calculation",
+      "record_id": "CALC_POSITION_WEIGHT_PCT_NAV",
+      "field": "unit",
+      "excerpt": "PERCENT",
+      "source_ref": "ds:fictional_workbook/Calculations!R3",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E18",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "CALC_POSITION_WEIGHT_PCT_NAV denominator NAV vs requirement '% of the portfolio'",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "denominator_match",
+      "excerpt": "requirement denominator AMBIGUOUS; candidate denominator NAV",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E19",
+      "evidence_type": "PRECEDENT",
+      "summary": "Precedent: RULE_01001 uses calculation_field=CALC_POSITION_WEIGHT_PCT_NAV (workflow ACTIVE, testing TESTED_SUCCESSFULLY); precedent is not proof",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 2",
+      "record_type": "rule",
+      "record_id": "RULE_01001",
+      "field": null,
+      "excerpt": "RULE_01001: No single issuer may exceed 5% of NAV. [calculation_field=CALC_POSITION_WEIGHT_PCT_NAV, threshold 5 PERCENT]",
+      "source_ref": "ds:fictional_workbook/Rules!R2",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E20",
+      "evidence_type": "PRECEDENT",
+      "summary": "Precedent: RULE_01002 uses calculation_field=CALC_POSITION_WEIGHT_PCT_NAV (workflow CONFIGURED, testing UNKNOWN); precedent is not proof",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 3",
+      "record_type": "rule",
+      "record_id": "RULE_01002",
+      "field": null,
+      "excerpt": "RULE_01002: Technology equities must not exceed 25% of NAV. [calculation_field=CALC_POSITION_WEIGHT_PCT_NAV, threshold 25 PERCENT]",
+      "source_ref": "ds:fictional_workbook/Rules!R3",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E21",
+      "evidence_type": "PRECEDENT",
+      "summary": "Precedent: RULE_01003 uses calculation_field=CALC_POSITION_WEIGHT_PCT_NAV (workflow CONFIGURED, testing UNKNOWN); precedent is not proof",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 4",
+      "record_type": "rule",
+      "record_id": "RULE_01003",
+      "field": null,
+      "excerpt": "RULE_01003: Financial equities must not exceed 20% of NAV. [calculation_field=CALC_POSITION_WEIGHT_PCT_NAV, threshold 20 PERCENT]",
+      "source_ref": "ds:fictional_workbook/Rules!R4",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E22",
+      "evidence_type": "DEFINITION",
+      "summary": "Definition of candidate CALC_POSITION_WEIGHT_PCT_TMV",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Calculations', row 4",
+      "record_type": "calculation",
+      "record_id": "CALC_POSITION_WEIGHT_PCT_TMV",
+      "field": "expression",
+      "excerpt": "CALC_POSITION_MV / FIELD_PORTFOLIO_TOTAL_MV * 100",
+      "source_ref": "ds:fictional_workbook/Calculations!R4",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E23",
+      "evidence_type": "DEFINITION",
+      "summary": "Unit of candidate CALC_POSITION_WEIGHT_PCT_TMV",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Calculations', row 4",
+      "record_type": "calculation",
+      "record_id": "CALC_POSITION_WEIGHT_PCT_TMV",
+      "field": "unit",
+      "excerpt": "PERCENT",
+      "source_ref": "ds:fictional_workbook/Calculations!R4",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E24",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "CALC_POSITION_WEIGHT_PCT_TMV denominator TMV vs requirement '% of the portfolio'",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "denominator_match",
+      "excerpt": "requirement denominator AMBIGUOUS; candidate denominator TMV",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E25",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Workflow status",
+      "dataset_id": "fictional_workbook",
+      "source_file": "fictional_compliance_workbook.xlsx",
+      "location": "fictional_compliance_workbook.xlsx, sheet 'Rules', row 111",
+      "record_type": "rule",
+      "record_id": "RULE_01110",
+      "field": "status",
+      "excerpt": "BLOCKED",
+      "source_ref": "ds:fictional_workbook/Rules!R111",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E26",
+      "evidence_type": "TEST_RESULT",
+      "summary": "Test TEST_0110 (2026-05-22): FAIL",
+      "dataset_id": "test_results",
+      "source_file": "test_results.csv",
+      "location": "test_results.csv, sheet 'test_results', row 12",
+      "record_type": "test_result",
+      "record_id": "TEST_0110",
+      "field": "outcome",
+      "excerpt": "FAIL",
+      "source_ref": "ds:test_results/test_results!R12",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E27",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Testing status derived from test records: TESTING_FAILED",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "testing_status",
+      "excerpt": "1 test record(s); latest outcome decides; workflow status not used",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E28",
+      "evidence_type": "TEST_RESULT",
+      "summary": "Failed test TEST_0110: expected 'PASS', actual 'BREACH (calculated value 30,000,000)'",
+      "dataset_id": "test_results",
+      "source_file": "test_results.csv",
+      "location": "test_results.csv, sheet 'test_results', row 12",
+      "record_type": "test_result",
+      "record_id": "TEST_0110",
+      "field": "scenario_inputs",
+      "excerpt": "Largest issuer 3% of NAV",
+      "source_ref": "ds:test_results/test_results!R12",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E29",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Current configuration on TEST_0110 inputs: BREACH",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "reproduce:TEST_0110",
+      "excerpt": "BREACH [ISS_1001=30,000,000 BREACH; ISS_1002=20,000,000 BREACH] (2 position(s) in scope)",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E30",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Candidate calc:CALC_POSITION_WEIGHT_PCT_NAV on TEST_0110 inputs: PASS (expected PASS)",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "reproduce:TEST_0110:calc:CALC_POSITION_WEIGHT_PCT_NAV",
+      "excerpt": "PASS [ISS_1001=3 ok; ISS_1002=2 ok] (2 position(s) in scope)",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E31",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Candidate calc:CALC_POSITION_WEIGHT_PCT_TMV on TEST_0110 inputs: PASS (expected PASS)",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "reproduce:TEST_0110:calc:CALC_POSITION_WEIGHT_PCT_TMV",
+      "excerpt": "PASS [ISS_1001=2.4 ok; ISS_1002=1.6 ok] (2 position(s) in scope)",
+      "source_ref": null,
+      "untrusted_text": false
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "H1",
+      "statement": "The calculation field measures CURRENCY but the requirement and threshold are PERCENT; the calculation field (not the threshold) is wrong.",
+      "blocker_type": "CALCULATION_MISMATCH",
+      "assessment": "PLAUSIBLE",
+      "supporting_evidence": [
+        "E15",
+        "E2",
+        "E3",
+        "E30",
+        "E31"
+      ],
+      "contradicting_evidence": [],
+      "origin": "DETERMINISTIC_ENGINE",
+      "validation_test_ids": [
+        "VT1",
+        "VT2"
+      ]
+    }
+  ],
+  "proposed_corrections": [
+    {
+      "correction_id": "C1",
+      "hypothesis_id": "H1",
+      "target_record_type": "rule",
+      "target_record_id": "RULE_01110",
+      "changes": [
+        {
+          "field": "calculation_field",
+          "current": "CALC_POSITION_MV",
+          "proposed": "CALC_POSITION_WEIGHT_PCT_NAV"
+        },
+        {
+          "field": "expression",
+          "current": "CALC_POSITION_MV <= 5",
+          "proposed": "CALC_POSITION_WEIGHT_PCT_NAV <= 5"
+        }
+      ],
+      "support": "PLAUSIBLE",
+      "recommended": false,
+      "reason": "CALC_POSITION_WEIGHT_PCT_NAV is CALC_POSITION_MV divided by FIELD_PORTFOLIO_NAV (CALC_POSITION_MV / FIELD_PORTFOLIO_NAV * 100); denominator NAV; the description ('% of the portfolio') does not say which denominator.",
+      "supporting_evidence": [
+        "E16",
+        "E17",
+        "E2",
+        "E19",
+        "E20",
+        "E21",
+        "E30"
+      ],
+      "contradicting_evidence": [],
+      "behavioral_impact": "Only RULE_01110 changes: it would compare CALC_POSITION_WEIGHT_PCT_NAV (PERCENT) with the existing threshold 5 PERCENT. Security filter, aggregation, grouping and threshold are unchanged. CALC_POSITION_MV itself is not modified (also used by 0 other rule(s)).",
+      "affected_rules": [
+        "RULE_01110"
+      ],
+      "required_validation": "Run the discriminating scenario below in the target engine; the corrected rule should breach exactly where the requirement says it should. See VT1, VT2.",
+      "remaining_uncertainty": "Precedent rules are not proof of correctness. Other candidates remain plausible."
+    },
+    {
+      "correction_id": "C2",
+      "hypothesis_id": "H1",
+      "target_record_type": "rule",
+      "target_record_id": "RULE_01110",
+      "changes": [
+        {
+          "field": "calculation_field",
+          "current": "CALC_POSITION_MV",
+          "proposed": "CALC_POSITION_WEIGHT_PCT_TMV"
+        },
+        {
+          "field": "expression",
+          "current": "CALC_POSITION_MV <= 5",
+          "proposed": "CALC_POSITION_WEIGHT_PCT_TMV <= 5"
+        }
+      ],
+      "support": "PLAUSIBLE",
+      "recommended": false,
+      "reason": "CALC_POSITION_WEIGHT_PCT_TMV is CALC_POSITION_MV divided by FIELD_PORTFOLIO_TOTAL_MV (CALC_POSITION_MV / FIELD_PORTFOLIO_TOTAL_MV * 100); denominator TMV; the description ('% of the portfolio') does not say which denominator.",
+      "supporting_evidence": [
+        "E22",
+        "E23",
+        "E2",
+        "E31"
+      ],
+      "contradicting_evidence": [],
+      "behavioral_impact": "Only RULE_01110 changes: it would compare CALC_POSITION_WEIGHT_PCT_TMV (PERCENT) with the existing threshold 5 PERCENT. Security filter, aggregation, grouping and threshold are unchanged. CALC_POSITION_MV itself is not modified (also used by 0 other rule(s)).",
+      "affected_rules": [
+        "RULE_01110"
+      ],
+      "required_validation": "Run the discriminating scenario below in the target engine; the corrected rule should breach exactly where the requirement says it should. See VT1, VT2.",
+      "remaining_uncertainty": "Other candidates remain plausible."
+    }
+  ],
+  "configuration_differences": [
+    {
+      "compared_rule_id": "RULE_01001",
+      "similarity_reasons": [
+        "same security filter FILTER_ALL_POSITIONS",
+        "same rule type LIMIT",
+        "same category CONCENTRATION",
+        "same aggregation SUM",
+        "same grouping ISSUER",
+        "similar threshold (5 vs 5 PERCENT)",
+        "similar description (50% word overlap)",
+        "similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_POSITION_VALUE'])"
+      ],
+      "differences": [
+        {
+          "field": "expression",
+          "RULE_01110": "CALC_POSITION_MV <= 5",
+          "RULE_01001": "CALC_POSITION_WEIGHT_PCT_NAV <= 5"
+        },
+        {
+          "field": "calculation_field",
+          "RULE_01110": "CALC_POSITION_MV",
+          "RULE_01001": "CALC_POSITION_WEIGHT_PCT_NAV"
+        },
+        {
+          "field": "portfolios",
+          "RULE_01110": [
+            "PF_ELM_CREDIT"
+          ],
+          "RULE_01001": [
+            "PF_ATLAS_GROWTH"
+          ]
+        }
+      ],
+      "compared_workflow_status": "ACTIVE",
+      "compared_testing_status": "TESTED_SUCCESSFULLY",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E6"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    },
+    {
+      "compared_rule_id": "RULE_01065",
+      "similarity_reasons": [
+        "same security filter FILTER_ALL_POSITIONS",
+        "same rule type LIMIT",
+        "same category CONCENTRATION",
+        "same aggregation SUM",
+        "same grouping ISSUER",
+        "similar threshold (5 vs 5 PERCENT)",
+        "similar description (50% word overlap)",
+        "similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_POSITION_VALUE'])"
+      ],
+      "differences": [
+        {
+          "field": "expression",
+          "RULE_01110": "CALC_POSITION_MV <= 5",
+          "RULE_01065": "CALC_POSITION_WEIGHT_PCT_NAV <= 5"
+        },
+        {
+          "field": "calculation_field",
+          "RULE_01110": "CALC_POSITION_MV",
+          "RULE_01065": "CALC_POSITION_WEIGHT_PCT_NAV"
+        },
+        {
+          "field": "portfolios",
+          "RULE_01110": [
+            "PF_ELM_CREDIT"
+          ],
+          "RULE_01065": [
+            "PF_ATLAS_GROWTH",
+            "PF_ELM_CREDIT"
+          ]
+        }
+      ],
+      "compared_workflow_status": "DRAFT",
+      "compared_testing_status": "UNKNOWN",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E7"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    },
+    {
+      "compared_rule_id": "RULE_01019",
+      "similarity_reasons": [
+        "same security filter FILTER_ALL_POSITIONS",
+        "same rule type LIMIT",
+        "same category CONCENTRATION",
+        "same aggregation SUM",
+        "same grouping ISSUER",
+        "similar threshold (8 vs 5 PERCENT)",
+        "similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_POSITION_VALUE'])"
+      ],
+      "differences": [
+        {
+          "field": "expression",
+          "RULE_01110": "CALC_POSITION_MV <= 5",
+          "RULE_01019": "CALC_POSITION_WEIGHT_PCT_NAV <= 8"
+        },
+        {
+          "field": "calculation_field",
+          "RULE_01110": "CALC_POSITION_MV",
+          "RULE_01019": "CALC_POSITION_WEIGHT_PCT_NAV"
+        },
+        {
+          "field": "threshold",
+          "RULE_01110": 5.0,
+          "RULE_01019": 8.0
+        },
+        {
+          "field": "portfolios",
+          "RULE_01110": [
+            "PF_ELM_CREDIT"
+          ],
+          "RULE_01019": [
+            "PF_CEDAR_BALANCED"
+          ]
+        }
+      ],
+      "compared_workflow_status": "ACTIVE",
+      "compared_testing_status": "TESTED_SUCCESSFULLY",
+      "explaining_evidence": [
+        "E9"
+      ],
+      "evidence_refs": [
+        "E8"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    },
+    {
+      "compared_rule_id": "RULE_01044",
+      "similarity_reasons": [
+        "same security filter FILTER_ALL_POSITIONS",
+        "same rule type LIMIT",
+        "same category CONCENTRATION",
+        "same aggregation SUM",
+        "same grouping ISSUER",
+        "similar threshold (10 vs 5 PERCENT)",
+        "similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_POSITION_VALUE'])"
+      ],
+      "differences": [
+        {
+          "field": "expression",
+          "RULE_01110": "CALC_POSITION_MV <= 5",
+          "RULE_01044": "CALC_POSITION_WEIGHT_PCT_NAV <= 10"
+        },
+        {
+          "field": "calculation_field",
+          "RULE_01110": "CALC_POSITION_MV",
+          "RULE_01044": "CALC_POSITION_WEIGHT_PCT_NAV"
+        },
+        {
+          "field": "threshold",
+          "RULE_01110": 5.0,
+          "RULE_01044": 10.0
+        },
+        {
+          "field": "portfolios",
+          "RULE_01110": [
+            "PF_ELM_CREDIT"
+          ],
+          "RULE_01044": [
+            "PF_BOREAL_INCOME",
+            "PF_CEDAR_BALANCED",
+            "PF_DUNE_MACRO"
+          ]
+        }
+      ],
+      "compared_workflow_status": "CONFIGURED",
+      "compared_testing_status": "UNKNOWN",
+      "explaining_evidence": [],
+      "evidence_refs": [
+        "E10"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    },
+    {
+      "compared_rule_id": "RULE_01050",
+      "similarity_reasons": [
+        "same security filter FILTER_ALL_POSITIONS",
+        "same rule type LIMIT",
+        "same category CONCENTRATION",
+        "same aggregation SUM",
+        "same grouping ISSUER",
+        "similar description (50% word overlap)",
+        "similar dependency structure (shares ['FIELD_ASSET_CLASS', 'FIELD_POSITION_VALUE'])"
+      ],
+      "differences": [
+        {
+          "field": "expression",
+          "RULE_01110": "CALC_POSITION_MV <= 5",
+          "RULE_01050": "CALC_POSITION_WEIGHT_PCT_NAV <= 0.05"
+        },
+        {
+          "field": "calculation_field",
+          "RULE_01110": "CALC_POSITION_MV",
+          "RULE_01050": "CALC_POSITION_WEIGHT_PCT_NAV"
+        },
+        {
+          "field": "threshold",
+          "RULE_01110": 5.0,
+          "RULE_01050": 0.05
+        },
+        {
+          "field": "portfolios",
+          "RULE_01110": [
+            "PF_ELM_CREDIT"
+          ],
+          "RULE_01050": [
+            "PF_BOREAL_INCOME",
+            "PF_CEDAR_BALANCED"
+          ]
+        }
+      ],
+      "compared_workflow_status": "BLOCKED",
+      "compared_testing_status": "TESTING_FAILED",
+      "explaining_evidence": [
+        "E12"
+      ],
+      "evidence_refs": [
+        "E11"
+      ],
+      "caveat": "A similar configuration is precedent, not proof that either rule is correct or tested."
+    }
+  ],
+  "missing_information": [
+    {
+      "question_id": "Q1",
+      "question": "The description says '% of the portfolio'. Should the limit be measured against NAV or total market value?",
+      "why_it_matters": "Both candidate calculations fix the unit mismatch; they differ only in the denominator and give different results for leveraged portfolios.",
+      "evidence_refs": [
+        "E2"
+      ],
+      "suggested_owner": "requirement owner"
+    }
+  ],
+  "validation_tests": [
+    {
+      "test_id": "VT1",
+      "purpose": "Re-run recorded test TEST_0110 against each configuration",
+      "basis": "recorded test inputs (TEST_0110)",
+      "distinguishes": [
+        "current",
+        "C1",
+        "C2"
+      ],
+      "scenario": {
+        "portfolio": {
+          "FIELD_PORTFOLIO_NAV": 1000000000,
+          "FIELD_PORTFOLIO_TOTAL_MV": 1250000000
+        },
+        "positions": [
+          {
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_ISSUER_ID": "ISS_1001",
+            "FIELD_NOTIONAL": 0,
+            "FIELD_POSITION_VALUE": 30000000,
+            "position_id": "E1"
+          },
+          {
+            "FIELD_ASSET_CLASS": "BOND",
+            "FIELD_ISSUER_ID": "ISS_1002",
+            "FIELD_NOTIONAL": 0,
+            "FIELD_POSITION_VALUE": 20000000,
+            "position_id": "E2"
+          }
+        ]
+      },
+      "results": [
+        {
+          "label": "current",
+          "configuration": "current configuration of RULE_01110",
+          "outcome": "BREACH",
+          "detail": "BREACH [ISS_1001=30,000,000 BREACH; ISS_1002=20,000,000 BREACH] (2 position(s) in scope)"
+        },
+        {
+          "label": "C1",
+          "configuration": "calculation_field: CALC_POSITION_MV -> CALC_POSITION_WEIGHT_PCT_NAV",
+          "outcome": "PASS",
+          "detail": "PASS [ISS_1001=3 ok; ISS_1002=2 ok] (2 position(s) in scope)"
+        },
+        {
+          "label": "C2",
+          "configuration": "calculation_field: CALC_POSITION_MV -> CALC_POSITION_WEIGHT_PCT_TMV",
+          "outcome": "PASS",
+          "detail": "PASS [ISS_1001=2.4 ok; ISS_1002=1.6 ok] (2 position(s) in scope)"
+        }
+      ],
+      "discriminating": true,
+      "interpretation": [
+        "Recorded expectation for TEST_0110: 'PASS'; observed: 'BREACH (calculated value 30,000,000)'.",
+        "current yields BREACH, matching the observed result.",
+        "C1 yields PASS, matching the recorded expectation.",
+        "C2 yields PASS, matching the recorded expectation."
+      ],
+      "disclaimer": "Computed by the supported-subset evaluator on synthetic inputs. It is not equivalent to a real compliance calculation engine; run the scenario in the target engine to validate."
+    },
+    {
+      "test_id": "VT2",
+      "purpose": "Synthetic scenario chosen to separate the current configuration from each candidate",
+      "basis": "generated synthetic scenario (bounded search over position sizes)",
+      "distinguishes": [
+        "current",
+        "C1",
+        "C2"
+      ],
+      "scenario": {
+        "portfolio": {
+          "FIELD_PORTFOLIO_NAV": 1000000000.0,
+          "FIELD_PORTFOLIO_TOTAL_MV": 1250000000.0
+        },
+        "positions": [
+          {
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_RATING_BUCKET": "IG",
+            "FIELD_REGION": "NA",
+            "FIELD_SECTOR": "INDUST",
+            "FIELD_COUNTRY": "US",
+            "FIELD_DELTA": 1.0,
+            "FIELD_DAYS_TO_LIQUIDATE": 2.0,
+            "FIELD_SHARES_OUTSTANDING": 100000000.0,
+            "FIELD_ISSUER_ID": "ISS_A",
+            "position_id": "P1",
+            "FIELD_POSITION_VALUE": 30000000.0,
+            "FIELD_NOTIONAL": 40000000.0,
+            "FIELD_SHARES_HELD": 6000000.0
+          },
+          {
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_RATING_BUCKET": "IG",
+            "FIELD_REGION": "NA",
+            "FIELD_SECTOR": "INDUST",
+            "FIELD_COUNTRY": "US",
+            "FIELD_DELTA": 1.0,
+            "FIELD_DAYS_TO_LIQUIDATE": 2.0,
+            "FIELD_SHARES_OUTSTANDING": 100000000.0,
+            "FIELD_ISSUER_ID": "ISS_A",
+            "position_id": "P2",
+            "FIELD_POSITION_VALUE": 30000000.0,
+            "FIELD_NOTIONAL": -20000000.0,
+            "FIELD_SHARES_HELD": 6000000.0
+          },
+          {
+            "FIELD_ASSET_CLASS": "BOND",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_RATING_BUCKET": "IG",
+            "FIELD_REGION": "NA",
+            "FIELD_SECTOR": "INDUST",
+            "FIELD_COUNTRY": "US",
+            "FIELD_DELTA": 1.0,
+            "FIELD_DAYS_TO_LIQUIDATE": 2.0,
+            "FIELD_SHARES_OUTSTANDING": 100000000.0,
+            "FIELD_ISSUER_ID": "ISS_C",
+            "position_id": "P3",
+            "FIELD_POSITION_VALUE": 25000000.0,
+            "FIELD_NOTIONAL": 25000000.0,
+            "FIELD_SHARES_HELD": 6000000.0
+          },
+          {
+            "FIELD_ASSET_CLASS": "DERIVATIVE",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_RATING_BUCKET": "IG",
+            "FIELD_REGION": "NA",
+            "FIELD_SECTOR": "INDUST",
+            "FIELD_COUNTRY": "US",
+            "FIELD_DELTA": 1.0,
+            "FIELD_DAYS_TO_LIQUIDATE": 2.0,
+            "FIELD_SHARES_OUTSTANDING": 100000000.0,
+            "FIELD_ISSUER_ID": "ISS_D",
+            "position_id": "P4",
+            "FIELD_POSITION_VALUE": 25000000.0,
+            "FIELD_NOTIONAL": 25000000.0,
+            "FIELD_SHARES_HELD": 6000000.0
+          },
+          {
+            "FIELD_ASSET_CLASS": "CASH",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_RATING_BUCKET": "IG",
+            "FIELD_REGION": "NA",
+            "FIELD_SECTOR": "INDUST",
+            "FIELD_COUNTRY": "US",
+            "FIELD_DELTA": 1.0,
+            "FIELD_DAYS_TO_LIQUIDATE": 2.0,
+            "FIELD_SHARES_OUTSTANDING": 100000000.0,
+            "FIELD_ISSUER_ID": "ISS_E",
+            "position_id": "P5",
+            "FIELD_POSITION_VALUE": 25000000.0,
+            "FIELD_NOTIONAL": 25000000.0,
+            "FIELD_SHARES_HELD": 6000000.0
+          }
+        ]
+      },
+      "results": [
+        {
+          "label": "current",
+          "configuration": "current configuration of RULE_01110",
+          "outcome": "BREACH",
+          "detail": "BREACH [ISS_A=60,000,000 BREACH; ISS_C=25,000,000 BREACH; ISS_D=25,000,000 BREACH; ISS_E=25,000,000 BREACH] (5 position(s) in scope)"
+        },
+        {
+          "label": "C1",
+          "configuration": "calculation_field: CALC_POSITION_MV -> CALC_POSITION_WEIGHT_PCT_NAV",
+          "outcome": "BREACH",
+          "detail": "BREACH [ISS_A=6 BREACH; ISS_C=2.5 ok; ISS_D=2.5 ok; ISS_E=2.5 ok] (5 position(s) in scope)"
+        },
+        {
+          "label": "C2",
+          "configuration": "calculation_field: CALC_POSITION_MV -> CALC_POSITION_WEIGHT_PCT_TMV",
+          "outcome": "PASS",
+          "detail": "PASS [ISS_A=4.8 ok; ISS_C=2 ok; ISS_D=2 ok; ISS_E=2 ok] (5 position(s) in scope)"
+        }
+      ],
+      "discriminating": true,
+      "interpretation": [
+        "If the target engine reports BREACH [ISS_A=60,000,000 BREACH; ISS_C=25,000,000 BREACH; ISS_D=25,000,000 BREACH; ISS_E=25,000,000 BREACH] (5 position(s) in scope), that is consistent with 'current'.",
+        "If the target engine reports BREACH [ISS_A=6 BREACH; ISS_C=2.5 ok; ISS_D=2.5 ok; ISS_E=2.5 ok] (5 position(s) in scope), that is consistent with 'C1'.",
+        "If the target engine reports PASS [ISS_A=4.8 ok; ISS_C=2 ok; ISS_D=2 ok; ISS_E=2 ok] (5 position(s) in scope), that is consistent with 'C2'."
+      ],
+      "disclaimer": "Computed by the supported-subset evaluator on synthetic inputs. It is not equivalent to a real compliance calculation engine; run the scenario in the target engine to validate."
+    }
+  ],
+  "suggested_analyst_note": "Investigation of RULE_01110: status READY_FOR_VALIDATION.\n- Unit mismatch: CALC_POSITION_MV produces CURRENCY values but the threshold 5 is in PERCENT. The comparison mixes incompatible measures.\n- Open question: The description says '% of the portfolio'. Should the limit be measured against NAV or total market value?\nNo configuration was changed by this investigation.",
+  "steps": [
+    {
+      "step": "1. Load rule",
+      "detail": "exact lookup found 1 occurrence(s); 1 note(s) and 1 test record(s) linked by rule_id"
+    },
+    {
+      "step": "2. Understand requirement",
+      "detail": "explicit signals from description: threshold={'value': 5.0, 'unit': 'PERCENT'}, bound_direction=UPPER, measure=RELATIVE, denominator=AMBIGUOUS, grouping=ISSUER; claims extracted from 1 note(s)"
+    },
+    {
+      "step": "3. Inspect configuration",
+      "detail": "status=BLOCKED; category=CONCENTRATION; rule_type=LIMIT; expression=CALC_POSITION_MV <= 5; security_filter=FILTER_ALL_POSITIONS; calculation_field=CALC_POSITION_MV; threshold=5; threshold_unit=PERCENT; aggregation=SUM; grouping=ISSUER; portfolios=['PF_ELM_CREDIT']"
+    },
+    {
+      "step": "4. Investigate dependencies",
+      "detail": "direct ['CALC_POSITION_MV', 'FILTER_ALL_POSITIONS'], indirect ['FIELD_ASSET_CLASS', 'FIELD_POSITION_VALUE'], missing [], cycles [], unsupported []"
+    },
+    {
+      "step": "5. Search comparable rules",
+      "detail": "5 comparable rule(s): RULE_01001 (3 difference(s)), RULE_01065 (3 difference(s)), RULE_01019 (4 difference(s)), RULE_01044 (4 difference(s)), RULE_01050 (4 difference(s))"
+    },
+    {
+      "step": "6. Identify possible blockers",
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, testing_evidence; 1 blocker-level finding(s)"
+    },
+    {
+      "step": "7. Develop hypotheses",
+      "detail": "1 hypothesis(es); re-evaluated failed tests ['TEST_0110']"
+    },
+    {
+      "step": "8. Evaluate potential corrections",
+      "detail": "calc:CALC_POSITION_WEIGHT_PCT_NAV: PLAUSIBLE (2 field change(s)); calc:CALC_POSITION_WEIGHT_PCT_TMV: PLAUSIBLE (2 field change(s))"
+    },
+    {
+      "step": "9. Identify validation requirements",
+      "detail": "2 validation test(s); discriminating: ['VT1', 'VT2']"
+    },
+    {
+      "step": "10. Generate report",
+      "detail": "status READY_FOR_VALIDATION"
+    }
+  ],
+  "model": {
+    "adapter": "deterministic-engine",
+    "mode": "offline",
+    "model_used": false,
+    "succeeded": true,
+    "error": null,
+    "tool_calls": 0,
+    "rejected_model_claims": []
+  },
+  "narrative": null,
+  "disclaimer": "Synthetic proof of concept. Findings are evidence-linked analysis, not verification; no rule configuration was modified."
+}

@@ -1,0 +1,12 @@
+SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.
+
+Analyst handbook (fictional) - investigating blocked rules.
+
+Always confirm the unit of the calculation field against the unit of the threshold.
+A calculation measured as a percentage of NAV cannot enforce an absolute amount.
+
+Similar rules are useful precedent, but a similar configuration does not prove that
+the configuration was tested or that it is correct for a different mandate.
+
+Workflow status labels such as Active - Tested are set by people and do not replace
+test evidence.

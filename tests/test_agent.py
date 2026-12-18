@@ -188,3 +188,17 @@ def test_anthropic_errors_become_model_errors_with_diagnostics():
     with pytest.raises(ModelError) as ei:
         AnthropicAdapter(client=client).complete("s", [UserText("x")], [])
     assert ei.value.kind == "timeout" and "APITimeoutError" in ei.value.diagnostics
+
+
+def test_enterprise_stub_exposes_generic_shapes(loaded_ws):
+    from compliance_investigator.integrations.enterprise import (
+        EnterpriseModelAdapter, output_schema, tool_functions, tool_json_schemas,
+    )
+
+    assert {t["name"] for t in tool_json_schemas()} == set(TOOL_DEFINITIONS)
+    fns = tool_functions(loaded_ws)
+    assert UNTRUSTED_OPEN in fns["get_rule"](rule_id="RULE_01025")
+    assert fns["get_rule"](rule_id="../etc").startswith("Error")
+    assert output_schema()["title"] == "InvestigationResult"
+    with pytest.raises(NotImplementedError):
+        EnterpriseModelAdapter().complete("s", [], [])

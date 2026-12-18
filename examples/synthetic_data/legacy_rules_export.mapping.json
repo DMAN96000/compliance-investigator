@@ -1,0 +1,22 @@
+{
+  "description": "Explicit mapping for the legacy rules export, whose 'rule_name' column holds the rule identifier.",
+  "tables": {
+    "*": {
+      "record_type": "rule",
+      "fields": {
+        "rule_id": "rule_name",
+        "name": "title",
+        "description": "rule_text",
+        "status": "workflow_state",
+        "calculation_field": "measure",
+        "security_filter": "security_filter",
+        "threshold": "limit_value",
+        "threshold_unit": "limit_unit",
+        "aggregation": "aggregate",
+        "grouping": "group_by",
+        "expression": "logic",
+        "portfolios": "assigned_portfolios"
+      }
+    }
+  }
+}
