@@ -1,0 +1,74 @@
+# Data model
+
+All models are pydantic v2 classes in `src/compliance_investigator/models/`.
+
+## Source references
+
+Every record has a `SourceRef`: `dataset_id`, `source_file`, `location_kind`
+(`sheet_row` | `json_path` | `line_range`), the location itself, and `ingested_at`. `ref_id` renders it
+as `ds:<dataset>/<Sheet>!R<row>`, `ds:<dataset>/$.notes[3]`, or `ds:<dataset>/L10-24`. This string is
+how the CLI, agent tools and reports point back to the original row (`get_source_record`).
+
+Every record also keeps:
+- `extra`: source columns that were not mapped (nothing is discarded);
+- `original_values`: the raw value for any field that was normalized, such as "Active - Tested" →
+  `ACTIVE`, or "5%" that failed number parsing.
+
+## Records
+
+| Model | Key fields |
+|---|---|
+| `ComplianceRule` | `rule_id`, name, description, `status` (workflow), category, rule_type, expression, security_filter, calculation_field, threshold, threshold_unit, aggregation, grouping, portfolios |
+| `RuleNote` | `note_id`, rule_id, author, timestamp, text, category |
+| `CalculationDefinition` | `definition_id`, expression, unit, scale, declared_dependencies |
+| `ReusableFilter` | `filter_id`, expression, declared_references |
+| `TestResult` | `test_id`, rule_id, scenario, expected_result, actual_result, outcome, timestamp, `scenario_inputs` (structured positions, when available) |
+| `ReferenceListEntry` | `list_id` (REF_...), value |
+| `DictionaryTerm` | `term` → `field`, value (maps words such as "derivative" to `FIELD_ASSET_CLASS = DERIVATIVE`) |
+| `DocumentChunk` | text chunks of TXT/MD documents with line ranges |
+
+Units: `CURRENCY`, `PERCENT` (0–100), `RATIO`, `BPS`, `COUNT`, `DAYS`, `UNKNOWN`.
+
+**Workflow status vs testing status.** `ComplianceRule.status` is the workflow label as imported.
+Testing status (`TESTED_SUCCESSFULLY`, `TESTING_FAILED`, `UNKNOWN`) is derived only from `TestResult`
+records, where the latest PASS or FAIL decides. A rule labelled "Active - Tested" with no passing test
+record is reported as a testing-evidence gap.
+
+## Expression dialect (fictional)
+
+Identifier prefixes: `CALC_` (calculation), `FILTER_` (filter), `FIELD_` (position or portfolio field),
+`REF_` (reference list). Operators: `+ - * /`, comparisons `== != < <= > >=`, `AND`, `OR`, `NOT`,
+`IN ('a','b')`, `IN REF_LIST`, and the functions `ABS`, `MIN`, `MAX`. Rule expressions have the form
+`CALC_X <op> <number>`. Any other token is reported as unsupported syntax.
+
+## Investigation result
+
+`InvestigationResult` (JSON Schema: `compliance-investigator schema`):
+
+| Field | Content |
+|---|---|
+| `status`, `status_rationale`, `summary` | Outcome (see below) and why |
+| `requirement_signals` | Attribute, value, origin (description / note / analyst context), explicit flag, passage, evidence id |
+| `findings` | `kind` (`OBSERVED_FACT`, `DETERMINISTIC_FINDING`, `INFERENCE`); `blocker_type`; severity; evidence ids |
+| `hypotheses` | Statement, assessment (`SUPPORTED` / `PLAUSIBLE` / `CONTESTED` / `CONTRADICTED`), supporting and contradicting evidence, origin |
+| `proposed_corrections` | Target record, field-level `changes` (current → proposed), support, `recommended`, behavioral impact, affected rules, required validation, remaining uncertainty |
+| `configuration_differences` | Comparable rules, similarity reasons, differences, their workflow and testing status, precedent caveat |
+| `missing_information` | Open questions, why each matters, suggested owner |
+| `validation_tests` | Scenario, outcome per configuration, whether it discriminates, how to interpret results |
+| `evidence` | The ledger |
+| `model` | Adapter, mode, whether a model was used and succeeded, error diagnostics, tool calls, rejected model claims |
+| `narrative` | Optional model-written explanation, labelled as such in the report |
+
+Integrity rules enforced on validation:
+- all evidence, hypothesis and test references resolve;
+- only `SUPPORTED` corrections may be recommended, at most one per hypothesis;
+- `POSSIBLE_RESOLUTION` requires a recommendation, and no other status may carry one;
+- `READY_FOR_VALIDATION` requires a discriminating test;
+- `NO_SUPPORTED_RESOLUTION` cannot contain a `SUPPORTED` correction;
+- a failed model run must be `INVESTIGATING`.
+
+## Storage tables (SQLite, `normalized/investigator.sqlite`)
+
+`datasets` (hash, mapping, ingestion report), `records` (JSON per record), `source_rows` (original
+values), `relationships`, `text_index` (FTS5), `investigations` (full result JSON per run; history is
+kept).

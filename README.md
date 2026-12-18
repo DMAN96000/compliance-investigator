@@ -1,12 +1,154 @@
 # Compliance Rule Investigator
 
-Starter repository for a standalone, synthetic-data-only Python proof of concept. The application has not been implemented yet.
+A standalone Python proof of concept for investigating blocked compliance-rule configurations. It imports
+rules, notes, calculation and filter definitions, test results and reference data. It traces dependencies
+and checks a rule's configuration against the rule's own stated requirement. It then reports evidence-linked
+findings, the smallest supported correction (or the missing decision), and validation tests that separate
+competing explanations.
 
-- [Full build brief](BUILD_BRIEF.txt)
-- [Claude Code build instructions](CLAUDE.md)
+**All data in this repository is fictional and synthetic.** The project is isolated from any company
+system. See [CLAUDE.md](CLAUDE.md) and the [build brief](BUILD_BRIEF.txt).
 
-Open this folder in Claude Code and say:
+## What it does
 
-> Read CLAUDE.md and BUILD_BRIEF.txt in full. Implement the project in this repo. Start with the offline end-to-end demo, then continue through the full brief. Use local commits and report what you actually tested.
+- Ingests XLSX (all worksheets), CSV, TSV, JSON, TXT and Markdown. Every record keeps its source
+  reference: file, sheet and row, JSON path, or line range.
+- Applies explicit column mappings. Suggested mappings are reported for review and never applied
+  automatically.
+- Resolves direct and indirect dependencies. Reports missing definitions, circular references and
+  unknown syntax without guessing.
+- Retrieves records by exact identifier, by bounded keyword search (SQLite FTS5) and by similarity. Each
+  similar rule comes with the reasons it was matched.
+- Runs a deterministic 10-step investigation and produces a validated JSON result and a cited Markdown
+  report.
+- Optionally lets a model (Claude, through the official SDK) explain the result and raise further
+  questions. The model uses allowlisted read-only tools and cannot change the outcome.
 
-No credentials, external service, or source data are needed to start. Do not open the RockFlow repository for this project.
+## What it does not do
+
+- It never modifies rules or source files. Originals are stored read-only, and outputs never overwrite
+  existing files.
+- It does not verify fixes. Every correction is marked as needing validation in the target compliance
+  engine. There is no `RESOLVED` status.
+- It does not treat a workflow status such as "Active - Tested" as proof of testing. Testing status comes
+  only from test-result records.
+- It does not treat a similar rule as proof, and it does not let the newest note win a conflict.
+- It does not run model-generated SQL or code, and it never touches the network unless you choose
+  `--model anthropic`.
+
+## Requirements and installation
+
+Python 3.11 or newer. Runtime dependencies are pydantic 2 and openpyxl.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"                 # add ,anthropic for the optional Claude adapter
+```
+
+## Run offline (no credentials, no network)
+
+```bash
+compliance-investigator demo            # generate synthetic data, ingest it, investigate two rules
+compliance-investigator investigations  # list saved investigations
+compliance-investigator show <INVESTIGATION_ID>            # Markdown report
+compliance-investigator show <INVESTIGATION_ID> --format json
+```
+
+The workspace defaults to `./work-data`. Override it with `--home DIR` or `COMPLIANCE_INVESTIGATOR_HOME`.
+Each investigation is saved to `work-data/investigations/<id>/result.json` and `report.md`, and is
+indexed in SQLite.
+
+## Ingest datasets
+
+```bash
+compliance-investigator ingest examples/synthetic_data/manifest.json --manifest   # the full synthetic set
+compliance-investigator ingest rules.xlsx --dataset my_rules
+compliance-investigator ingest export.tsv --mapping examples/mappings/legacy_rules_export.mapping.json
+compliance-investigator mapping-suggest export.tsv --record-type rule             # review before mapping
+compliance-investigator convert workbook.xlsx                                     # per-sheet CSV with provenance
+compliance-investigator datasets
+```
+
+Re-importing identical content is a no-op (`UNCHANGED`). Changed content replaces that dataset in one
+transaction (`REFRESHED`). Identical content under a different dataset name is skipped unless you pass
+`--force`.
+
+## Investigate a rule
+
+```bash
+compliance-investigator investigate RULE_01025
+compliance-investigator investigate RULE_01070 --context "Blocked after the March review"
+compliance-investigator rules --status BLOCKED
+compliance-investigator show-rule RULE_01025
+compliance-investigator deps RULE_01025           # also accepts CALC_... / FILTER_... ids
+compliance-investigator similar RULE_01025
+compliance-investigator compare RULE_01025 RULE_01004
+compliance-investigator search "derivative absolute" --scope rules
+```
+
+Every result has one of these statuses:
+
+| Status | Meaning |
+|---|---|
+| `POSSIBLE_RESOLUTION` | One supported minimal correction per defect; still needs validation |
+| `READY_FOR_VALIDATION` | A defect is confirmed, but competing corrections remain; a discriminating test is attached |
+| `NEEDS_INFORMATION` | Missing or conflicting evidence; open questions are listed |
+| `NO_SUPPORTED_RESOLUTION` | The evidence supports no configuration change |
+| `INVESTIGATING` | The run did not finish (for example, a model call failed); no outcome is claimed |
+
+Sample reports are in [examples/sample_investigations](examples/sample_investigations): a likely
+correction, a case that needs information, conflicting evidence, and multiple plausible corrections.
+
+### Optional: model-assisted narrative (Claude)
+
+```bash
+pip install -e ".[anthropic]"
+ant auth login        # or set ANTHROPIC_API_KEY
+compliance-investigator investigate RULE_01025 --model anthropic   # default model id: claude-opus-5-5
+```
+
+This sends the investigation summary and retrieved synthetic records to the Anthropic API. Set
+`COMPLIANCE_INVESTIGATOR_MODEL` or pass `--model-name` to choose a model. The adapter is implemented
+against the official SDK and tested with a fake client. **It has not been run against the live API from
+this repository.** If the call fails, the result is saved as `INVESTIGATING` and records the cause.
+
+## Tests
+
+```bash
+python -m pytest                       # no network, no credentials
+python examples/generate_examples.py   # regenerate committed synthetic data and sample reports
+```
+
+## Repository layout
+
+```
+src/compliance_investigator/
+  models/        records (rules, notes, definitions, tests, ...) and the investigation result schema
+  storage/       workspace directories, safe paths, SQLite store with FTS5
+  ingestion/     readers, mappings, normalization, ingestion pipeline, XLSX->CSV conversion
+  expressions/   parser, safe evaluator for the supported subset, dependency resolution
+  retrieval/     bounded retrieval functions used by the engine, CLI and agent tools
+  investigation/ evidence ledger, requirement signals, validation scenarios, 10-step engine
+  reporting/     Markdown report and JSON export
+  agents/        model adapter interface, tool registry, bounded agent loop, Claude adapter
+  integrations/  enterprise platform seam (documented stub)
+  synthetic/     deterministic fictional dataset generator
+  service.py     Workspace: wires everything together;  cli.py: command line
+examples/        synthetic_data/, mappings/, sample_investigations/
+docs/            architecture, data model, investigation workflow, integration guide, deployment notes
+```
+
+## Known limitations
+
+- The expression language is a small fictional dialect. Anything else is reported as unsupported syntax,
+  not interpreted.
+- Requirement signals come from rule-based phrase matching on English descriptions and notes. Unusual
+  wording can be missed. When that happens the engine asks rather than guesses.
+- Validation scenarios are computed by a simplified evaluator. They show which configurations differ;
+  they are not a substitute for running the test in the real compliance engine.
+- Similarity is deterministic feature and keyword scoring. There are no embeddings or vector search.
+- Single-user, local SQLite. See [docs/deployment_notes.md](docs/deployment_notes.md).
+
+More: [architecture](docs/architecture.md), [data model](docs/data_model.md),
+[investigation workflow](docs/investigation_workflow.md), [integration guide](docs/integration_guide.md),
+[implementation summary](IMPLEMENTATION_SUMMARY.md).

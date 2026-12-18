@@ -17,7 +17,7 @@ from .storage.files import DEFAULT_ROOT_ENV, StorageLayout
 
 DEMO_RULES = (
     ("RULE_01025", "unit mismatch: percentage calculation compared with a currency limit"),
-    ("RULE_01070", "ambiguous requirement: 'of the portfolio' without a stated denominator"),
+    ("RULE_01070", "ambiguous requirement: the description does not say gross or net exposure"),
 )
 
 
