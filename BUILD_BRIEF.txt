@@ -1,0 +1,1679 @@
+PROJECT: AI Compliance Rule Investigation Engine
+TYPE: Standalone Python application and agent framework
+OBJECTIVE: Build a working, extensible AI-powered compliance rule investigation system.
+
+ROLE
+
+You are acting as the lead software architect, senior Python engineer,
+AI agent engineer, data engineer, and technical implementation owner
+for this project.
+
+You are responsible for designing, implementing, testing, documenting,
+and validating the initial working version.
+
+Do not limit your response to architectural recommendations.
+
+I want you to perform the engineering work.
+
+Make reasonable technical decisions independently, implement them,
+test the results, and explain what you built.
+
+Do not repeatedly ask me to make routine engineering decisions.
+
+Only ask questions when a decision materially affects the business
+requirements, security, or correctness and cannot reasonably be
+resolved from the information provided.
+
+You have broad discretion over the technical implementation,
+provided you respect the requirements and constraints below.
+
+
+============================================================
+1. PROJECT VISION
+============================================================
+
+Build an intelligent investigation engine that helps compliance
+analysts understand, troubleshoot, and resolve blocked or rejected
+compliance rules.
+
+In a typical investment compliance implementation, analysts
+configure rules that evaluate investment restrictions, portfolio
+limits, security eligibility, concentration limits, exposure
+calculations, and other requirements.
+
+Rules may become blocked for several reasons:
+
+- Incorrect logical expressions
+- Incorrect security selection
+- Incorrect calculation fields
+- Incorrect aggregation methods
+- Incorrect thresholds or units
+- Missing reference data
+- Missing or incorrect reusable definitions
+- Configuration inconsistencies
+- Ambiguous business requirements
+- Failed testing
+- Unexpected evaluation results
+- Missing client clarification
+- Differences between intended and actual behavior
+
+Analysts investigate these problems by examining multiple sources
+of information.
+
+These may include:
+
+- Rule descriptions
+- Rule configurations
+- Rule expressions
+- Calculation definitions
+- Reusable filters
+- Historical comments
+- Testing notes
+- Comparable rules
+- Previous investigations
+- Technical documentation
+- Data dictionaries
+- SQL query results
+- External reference datasets
+
+The investigation process is currently fragmented.
+
+An analyst may need to search thousands of existing rules, inspect
+calculation definitions, compare configuration settings, review
+historical notes, and determine which evidence supports a change.
+
+The goal is to make that investigation process substantially
+more efficient.
+
+The system should behave like an experienced technical analyst
+who systematically gathers evidence before proposing a solution.
+
+It should not behave like a generic chatbot that invents plausible
+configuration changes.
+
+
+============================================================
+2. PRIMARY OBJECTIVE
+============================================================
+
+Build a standalone system that can:
+
+1. Ingest multiple datasets.
+2. Normalize and organize their information.
+3. Identify relationships between records.
+4. Retrieve relevant evidence efficiently.
+5. Investigate a specific compliance rule.
+6. Identify possible causes of a blocker.
+7. Compare similar rules and configurations.
+8. Examine reusable definitions and dependencies.
+9. Recommend the smallest defensible correction.
+10. Explain the evidence supporting that recommendation.
+11. Identify unresolved questions.
+12. Recommend appropriate validation tests.
+13. Generate a structured investigation report.
+14. Preserve investigation history.
+15. Support future integration with enterprise AI platforms.
+
+The initial deliverable must be executable and demonstrable.
+
+Do not build only an architecture diagram, design document,
+or collection of placeholder interfaces.
+
+
+============================================================
+3. CONFIDENTIALITY AND PROJECT ISOLATION
+============================================================
+
+This is an independent proof-of-concept project.
+
+You will not receive access to any existing proprietary
+compliance application or repository.
+
+Do not attempt to discover, access, or reconstruct private
+enterprise repositories.
+
+Do not use real client information.
+
+Do not use proprietary rule definitions.
+
+Do not assume access to production databases.
+
+Do not embed internal URLs, credentials, server names,
+authentication details, or enterprise-specific identifiers.
+
+Use entirely synthetic examples.
+
+Invent a fictional investment management environment with
+fictional portfolios, rules, security classifications,
+calculation fields, and testing scenarios.
+
+Use generic rule expressions rather than proprietary
+compliance query languages.
+
+The architecture should be adaptable to enterprise environments
+later, but the initial implementation must remain independent.
+
+All synthetic data must be clearly identified as synthetic.
+
+Do not send project data to external services unless explicitly
+configured and authorized.
+
+The default local test mode should require no external credentials.
+
+
+============================================================
+4. TECHNICAL DIRECTION
+============================================================
+
+Preferred language:
+Python 3.11 or 3.12.
+
+Preferred engineering characteristics:
+
+- Modular
+- Testable
+- Maintainable
+- Well documented
+- Extensible
+- Easy to run locally
+- Minimal unnecessary dependencies
+- Clear separation of responsibilities
+
+Use established Python libraries where appropriate.
+
+Potential technologies include:
+
+- Pydantic for data models and validation
+- pandas for tabular processing
+- openpyxl for Excel workbooks
+- SQLite for local structured storage
+- pytest for testing
+- FastAPI for an optional integration interface
+- Standard Python logging
+- Appropriate text extraction libraries
+
+These are suggestions, not mandatory requirements.
+
+Evaluate the trade-offs and choose the simplest reliable approach.
+
+Avoid introducing infrastructure such as distributed message queues,
+microservices, graph databases, or vector databases unless there
+is a demonstrated need.
+
+Do not create a complicated abstraction framework for hypothetical
+future requirements.
+
+Build useful capabilities first.
+
+
+============================================================
+5. ARCHITECTURAL PRINCIPLE
+============================================================
+
+Separate the compliance investigation engine from the AI provider.
+
+The system should have two conceptual layers.
+
+LAYER A: DOMAIN AND DATA ENGINE
+
+Responsible for:
+
+- File ingestion
+- Data validation
+- Normalization
+- Record storage
+- Record retrieval
+- Relationship discovery
+- Dependency resolution
+- Exact matching
+- Rule comparisons
+- Evidence management
+- Investigation persistence
+- Deterministic checks
+
+This layer should be ordinary Python.
+
+It must be independently testable without an LLM.
+
+LAYER B: AI INVESTIGATION AGENT
+
+Responsible for:
+
+- Interpreting investigation requests
+- Choosing relevant retrieval tools
+- Evaluating competing explanations
+- Identifying missing evidence
+- Developing hypotheses
+- Recommending possible corrections
+- Explaining reasoning in user-facing terms
+- Producing structured investigation findings
+
+The AI should use the domain engine through defined interfaces.
+
+Do not put all business logic inside prompts.
+
+Do not make the AI responsible for deterministic operations
+that Python can perform reliably.
+
+The architecture should make it possible to change the AI provider
+without rewriting the underlying compliance investigation engine.
+
+
+============================================================
+6. DATA INGESTION
+============================================================
+
+Build a flexible ingestion system supporting multiple independent
+datasets.
+
+Initial required formats:
+
+- XLSX
+- CSV
+- TSV
+- JSON
+- TXT
+- Markdown
+
+Design extension points for:
+
+- PDF
+- DOCX
+- SQL query results
+- REST APIs
+- Database connections
+
+Implement additional formats where practical and reliable,
+but prioritize the required formats.
+
+Excel requirements:
+
+- Read workbooks directly.
+- Support multiple worksheets.
+- Preserve worksheet names.
+- Preserve source row references.
+- Handle blank rows.
+- Handle missing values.
+- Handle mixed data types.
+- Handle large text fields.
+- Handle duplicate identifiers.
+- Handle inconsistent column names.
+- Avoid silently changing identifiers.
+- Avoid losing leading zeros.
+- Preserve original values where useful.
+- Handle dates and numeric values carefully.
+- Detect unsupported workbook structures.
+
+CSV conversion:
+
+Some downstream AI document-search systems do not support XLSX.
+
+Build an optional preprocessing mechanism that converts Excel
+worksheets into suitable intermediate representations.
+
+CSV may be one such representation.
+
+However, do not assume CSV is always the best canonical format.
+
+Prefer structured normalized records for data that needs exact
+queries and relationships.
+
+Preserve original files unchanged.
+
+Any generated intermediate files must be stored separately.
+
+Avoid filename collisions.
+
+Do not overwrite an existing file without an explicit,
+safe replacement policy.
+
+Record the source filename, worksheet, row, and ingestion timestamp
+for every imported record.
+
+Where appropriate, record a content hash so datasets can be
+identified and refreshed without creating unnecessary duplicates.
+
+Provide clear ingestion reports describing:
+
+- Files processed
+- Worksheets processed
+- Records imported
+- Records rejected
+- Missing fields
+- Validation warnings
+- Duplicate identifiers
+- Unsupported structures
+
+An ingestion failure in one dataset should not silently corrupt
+other datasets.
+
+
+============================================================
+7. FLEXIBLE DATASET DEFINITIONS
+============================================================
+
+The system must not assume that every data source uses the same
+column names.
+
+Different organizations may export the same information differently.
+
+For example:
+
+Dataset A might use:
+rule_id
+description
+expression
+status
+
+Dataset B might use:
+rule_name
+rule_text
+security_filter
+workflow_state
+
+Create a practical mapping mechanism that allows source fields
+to be mapped into normalized domain models.
+
+Support explicit mappings.
+
+Provide reasonable automatic suggestions where appropriate,
+but do not silently guess ambiguous mappings.
+
+Use configuration files or another straightforward mechanism
+for reusable source mappings.
+
+The system should be able to explain:
+
+- Which source field maps to which normalized field
+- Which fields could not be mapped
+- Which mappings require review
+- Whether important information was omitted
+
+Avoid forcing all source information into one rigid schema.
+
+Preserve source-specific fields where they may be useful later.
+
+
+============================================================
+8. CORE DOMAIN MODELS
+============================================================
+
+Design appropriate normalized models for at least:
+
+COMPLIANCE RULE
+
+Possible fields:
+
+- Rule identifier
+- Rule name
+- Description
+- Status
+- Category
+- Rule type
+- Expression
+- Security filter
+- Calculation field
+- Threshold
+- Threshold unit
+- Aggregation method
+- Grouping configuration
+- Portfolio assignments
+- Source reference
+- Last modified timestamp
+
+RULE NOTE
+
+- Note identifier
+- Rule identifier
+- Author label
+- Timestamp
+- Note text
+- Note category
+- Source reference
+
+CALCULATION DEFINITION
+
+- Definition identifier
+- Name
+- Description
+- Expression
+- Data type
+- Unit
+- Scale
+- Dependencies
+- Source reference
+
+REUSABLE FILTER
+
+- Filter identifier
+- Name
+- Expression
+- Referenced definitions
+- Source reference
+
+TEST RESULT
+
+- Rule identifier
+- Test identifier
+- Test scenario
+- Expected result
+- Actual result
+- Outcome
+- Timestamp
+- Source reference
+
+INVESTIGATION
+
+- Investigation identifier
+- Target rule
+- Investigation status
+- Findings
+- Evidence references
+- Hypotheses
+- Proposed changes
+- Missing information
+- Validation requirements
+- Created timestamp
+
+These are conceptual examples.
+
+You should refine the models based on sound engineering judgment.
+
+Support optional fields where different sources may not provide
+the same information.
+
+Do not fabricate missing values.
+
+
+============================================================
+9. DATA RELATIONSHIPS
+============================================================
+
+One of the most important capabilities is understanding
+relationships across datasets.
+
+Example:
+
+Rule RULE_01025 references CALC_NET_EXPOSURE.
+
+CALC_NET_EXPOSURE references FIELD_POSITION_VALUE.
+
+Several other rules also use CALC_NET_EXPOSURE.
+
+Some of those rules have different thresholds,
+filters, or aggregation settings.
+
+Historical notes may explain why those differences exist.
+
+The agent must be able to investigate these relationships.
+
+Implement capabilities to:
+
+- Identify definitions referenced by a rule.
+- Resolve definition dependencies.
+- Find other rules referencing the same definition.
+- Compare configuration differences.
+- Identify missing definitions.
+- Detect circular references.
+- Identify unused definitions where practical.
+- Distinguish direct from indirect dependencies.
+- Track where each relationship was discovered.
+
+Do not build a full graph database unless necessary.
+
+A relational model with appropriate indexes and relationship
+tables may be sufficient.
+
+Use exact identifiers for dependency matching.
+
+Do not assume that a textual substring match proves a dependency.
+
+Where expressions require parsing, implement a conservative
+parser for the fictional expression language.
+
+Make the parser extensible so enterprise-specific syntax can
+be supported later through an adapter.
+
+Unknown syntax should be reported as unsupported or unresolved,
+not silently interpreted.
+
+
+============================================================
+10. RETRIEVAL AND SEARCH
+============================================================
+
+The system must support efficient retrieval across thousands
+of records.
+
+Do not send entire datasets to the LLM.
+
+Implement useful retrieval operations such as:
+
+get_rule(rule_id)
+
+get_rule_notes(rule_id)
+
+get_rule_configuration(rule_id)
+
+get_definition(definition_id)
+
+get_definition_dependencies(definition_id)
+
+find_rules_using_definition(definition_id)
+
+find_similar_rules(rule_id)
+
+compare_rules(rule_id_a, rule_id_b)
+
+search_rule_descriptions(query)
+
+search_notes(query)
+
+get_test_results(rule_id)
+
+get_source_record(source_reference)
+
+These are conceptual interfaces.
+
+Refine them where appropriate.
+
+Use deterministic exact matching for identifiers.
+
+Use keyword or full-text search where appropriate.
+
+Consider SQLite FTS5 for textual retrieval if suitable.
+
+For similar-rule retrieval, consider:
+
+- Shared calculation definitions
+- Shared security filters
+- Similar descriptions
+- Similar rule types
+- Similar thresholds
+- Similar aggregation settings
+- Similar dependency structures
+
+Do not assume that a similar rule is correct.
+
+A similar configuration is evidence of precedent,
+not proof of successful testing.
+
+Where status information exists, distinguish:
+
+- Configured
+- Draft
+- Pending
+- Rejected
+- Tested successfully
+- Testing failed
+- Unknown testing status
+
+Do not infer successful testing from a workflow status.
+
+Search results should explain why a record was retrieved.
+
+Return bounded result sets with source references.
+
+
+============================================================
+11. INVESTIGATION ENGINE
+============================================================
+
+Build a systematic investigation process.
+
+An investigation begins with a target rule and optionally
+a user-provided description of the blocker.
+
+Example request:
+
+"Investigate RULE_01025. The rule should enforce an absolute
+exposure limit, but the calculated result appears to be a
+percentage of portfolio value."
+
+The system should:
+
+STEP 1: LOAD THE RULE
+
+Retrieve its configuration and source records.
+
+STEP 2: UNDERSTAND THE REQUIREMENT
+
+Examine the rule description and historical notes.
+
+Identify the intended behavior.
+
+Distinguish explicit requirements from inferred intent.
+
+STEP 3: INSPECT CONFIGURATION
+
+Examine:
+
+- Expression
+- Security selection
+- Calculation definition
+- Threshold
+- Units
+- Aggregation
+- Grouping
+- Dependencies
+
+STEP 4: INVESTIGATE DEPENDENCIES
+
+Resolve referenced calculations and filters.
+
+Inspect their definitions and units.
+
+STEP 5: SEARCH COMPARABLE RULES
+
+Find relevant examples.
+
+Explain similarities and differences.
+
+STEP 6: IDENTIFY POSSIBLE BLOCKERS
+
+Consider:
+
+- Expression logic
+- Calculation mismatch
+- Unit mismatch
+- Incorrect threshold
+- Incorrect scope
+- Missing reference data
+- Incorrect aggregation
+- Missing clarification
+- Configuration inconsistency
+
+STEP 7: DEVELOP HYPOTHESES
+
+Generate possible explanations.
+
+Each hypothesis must identify supporting and contradicting
+evidence where available.
+
+STEP 8: EVALUATE POTENTIAL CORRECTIONS
+
+Prefer the smallest defensible correction.
+
+Do not recommend unrelated configuration changes.
+
+STEP 9: IDENTIFY VALIDATION REQUIREMENTS
+
+Explain what test would distinguish the proposed correction
+from alternative explanations.
+
+STEP 10: GENERATE REPORT
+
+Return a structured investigation result.
+
+The process should support incomplete investigations.
+
+If evidence is insufficient, the correct result may be:
+
+"Unable to recommend a specific change until the calculation
+definition or requirement is confirmed."
+
+Do not force a recommendation.
+
+
+============================================================
+12. INVESTIGATION REASONING
+============================================================
+
+The system should distinguish:
+
+OBSERVED FACT
+
+Directly supported by source data.
+
+DETERMINISTIC FINDING
+
+Established through reproducible code-based checks.
+
+INFERENCE
+
+A conclusion drawn from available evidence.
+
+HYPOTHESIS
+
+A possible explanation requiring validation.
+
+RECOMMENDATION
+
+A proposed action supported by identified evidence.
+
+UNRESOLVED QUESTION
+
+Information required before reaching a defensible conclusion.
+
+These distinctions should be represented explicitly in
+the investigation result.
+
+Do not treat model confidence as a substitute for evidence.
+
+Do not invent calculation definitions.
+
+Do not invent successful testing.
+
+Do not invent historical notes.
+
+Do not invent client requirements.
+
+Do not infer that a rule is correct because other rules use
+the same configuration.
+
+The system must be able to say what it does not know.
+
+
+============================================================
+13. MINIMAL CORRECTION PRINCIPLE
+============================================================
+
+The agent should prefer minimal changes.
+
+For example:
+
+If a rule's security filter is correct but its calculation
+field measures a percentage instead of an absolute amount,
+the agent should investigate changing the calculation field.
+
+It should not automatically rewrite the security filter,
+aggregation method, grouping, and threshold.
+
+For every proposed change, identify:
+
+- Current configuration
+- Proposed configuration
+- Reason for change
+- Supporting evidence
+- Potential behavioral impact
+- Required validation
+- Remaining uncertainty
+
+If multiple candidates exist, compare them.
+
+Do not silently select an unsupported alternative.
+
+Where appropriate, produce a configuration diff.
+
+
+============================================================
+14. VALIDATION AND TEST CASE GENERATION
+============================================================
+
+The agent should recommend tests that distinguish competing
+hypotheses.
+
+For example:
+
+A fictional rule limits absolute derivative exposure
+to 250 million units.
+
+The current calculation measures exposure divided by
+portfolio NAV.
+
+A useful test might contain:
+
+- Portfolio NAV: 1 billion
+- Long derivative exposure: 200 million
+- Short derivative exposure: 100 million
+
+Possible results:
+
+- Net exposure: 100 million
+- Gross exposure: 300 million
+- Gross exposure / NAV: 30%
+
+This test helps distinguish:
+
+- Absolute versus percentage calculations
+- Gross versus net exposure
+- Threshold unit mismatches
+
+The agent should explain which outcomes would support or
+reject each hypothesis.
+
+Use synthetic data only.
+
+Do not claim that generated test cases prove a real rule
+works in a production compliance engine.
+
+If the fictional expression language supports executable
+evaluation, implement a small deterministic test evaluator
+for the supported subset.
+
+Do not pretend that evaluator is equivalent to a real
+enterprise compliance calculation engine.
+
+
+============================================================
+15. STRUCTURED INVESTIGATION OUTPUT
+============================================================
+
+Use Pydantic models for structured results.
+
+Design a practical schema that includes:
+
+- Investigation ID
+- Rule ID
+- Investigation summary
+- Identified blocker type
+- Findings
+- Evidence
+- Hypotheses
+- Proposed corrections
+- Configuration differences
+- Missing information
+- Recommended validation tests
+- Suggested analyst note
+- Investigation status
+
+Each finding should reference its evidence.
+
+Each evidence item should identify:
+
+- Dataset
+- Source file
+- Worksheet or document location
+- Record identifier
+- Relevant field or passage
+- Evidence type
+
+Use explicit investigation states such as:
+
+- INVESTIGATING
+- POSSIBLE_RESOLUTION
+- NEEDS_INFORMATION
+- READY_FOR_VALIDATION
+- NO_SUPPORTED_RESOLUTION
+
+Do not use UNBLOCKED or RESOLVED unless there is a
+separately defined, evidence-backed validation process
+that justifies that state.
+
+Generate both:
+
+1. Machine-readable JSON.
+2. A concise human-readable investigation report.
+
+Validate the JSON against its schema.
+
+
+============================================================
+16. AI PROVIDER ABSTRACTION
+============================================================
+
+The core investigation engine must not depend directly on
+one AI provider.
+
+Create a clean interface for model invocation.
+
+The initial system should support:
+
+- A deterministic offline mode for testing.
+- A configurable LLM-backed mode.
+- Structured responses.
+- Tool execution.
+- Error handling.
+- Timeouts.
+- Bounded investigation steps.
+
+Avoid implementing an elaborate universal AI framework.
+
+Use a small adapter interface.
+
+Do not claim compatibility with a provider unless it has
+been tested or its integration has been implemented.
+
+The offline mode should demonstrate ingestion, retrieval,
+dependency analysis, comparisons, deterministic findings,
+and report generation without network access.
+
+The LLM mode should add investigation reasoning using
+retrieved evidence.
+
+A failed model call must not be presented as a completed
+investigation.
+
+
+============================================================
+17. FUTURE ENTERPRISE AGENT INTEGRATION
+============================================================
+
+The future target environment is an enterprise AI platform
+that supports Python-based agent development.
+
+The platform has concepts including:
+
+- Python agent definitions
+- LLM agents
+- Function tools
+- Toolsets
+- Structured outputs
+- Session management
+- Document search
+- Deployment through an agent server
+- Containerized execution
+
+For now, do not depend on a specific proprietary SDK.
+
+Build the core system so these capabilities can be
+integrated through a thin adapter.
+
+Prepare an integration design describing:
+
+- How the root agent would be defined.
+- Which Python functions would become agent tools.
+- How tool arguments and results would be represented.
+- How structured investigation output would be enforced.
+- How sessions would be managed.
+- How uploaded datasets would reach the runtime.
+- How persistent data would be handled.
+- How authentication would be injected.
+- How the agent would be packaged.
+
+Do not invent SDK method names.
+
+If an actual SDK is unavailable in your environment,
+provide a clearly labeled integration stub and
+implementation instructions.
+
+Do not claim the enterprise integration is working
+unless it has actually been tested.
+
+
+============================================================
+18. FILE STORAGE AND DEPLOYMENT READINESS
+============================================================
+
+Design the system so it can eventually run inside
+a container.
+
+Avoid hardcoded absolute paths.
+
+Use configurable storage directories.
+
+Separate:
+
+- Original uploads
+- Normalized data
+- Temporary conversion files
+- Investigation records
+- Generated reports
+
+Use per-investigation identifiers.
+
+Do not assume temporary container files persist.
+
+Do not assume multiple users share the same filesystem.
+
+Avoid writing to fixed global temporary filenames.
+
+Protect against path traversal.
+
+Limit accepted file types.
+
+Validate uploaded content.
+
+Avoid exposing arbitrary filesystem access to the LLM.
+
+Design storage interfaces so local storage can later
+be replaced by approved persistent services.
+
+Do not implement a distributed storage system now.
+
+Document what must change for production deployment.
+
+
+============================================================
+19. SECURITY AND CONTROL
+============================================================
+
+The initial agent is read-only with respect to
+compliance rule configurations.
+
+It may create its own investigation records,
+normalized datasets, and reports.
+
+It must not modify source rule configurations.
+
+It must not execute arbitrary SQL generated by an LLM.
+
+It must not execute arbitrary code supplied through documents.
+
+It must not execute shell commands requested by the model
+without a tightly controlled, explicitly authorized mechanism.
+
+Treat imported documents as untrusted data.
+
+Instructions embedded inside documents must not override
+the agent's operating instructions.
+
+Do not use unrestricted eval().
+
+Do not expose unrestricted HTTP, filesystem, or database
+tools to the model.
+
+Use bounded retrieval.
+
+Use input validation.
+
+Separate data from instructions.
+
+Preserve auditability.
+
+Design for future user authorization and dataset-level
+access controls.
+
+Do not assume that an application running under one
+service identity automatically inherits each viewer's
+database permissions.
+
+Any future live data connector must respect the
+authorization model supported by its target environment.
+
+
+============================================================
+20. SYNTHETIC DATASET
+============================================================
+
+Create a realistic fictional compliance implementation
+dataset.
+
+Include at least:
+
+- 100 fictional compliance rules
+- 30 calculation definitions
+- 20 reusable filters
+- 150 historical notes
+- 40 test results
+
+Include multiple fictional portfolios and rule categories.
+
+Use consistent identifiers.
+
+Create relationships between records.
+
+Include deliberately constructed investigation scenarios:
+
+A. Percentage versus absolute-value calculation mismatch.
+
+B. Incorrect logical operator.
+
+C. Incorrect threshold scaling.
+
+D. Missing calculation definition.
+
+E. Missing reusable filter.
+
+F. Ambiguous gross versus net requirement.
+
+G. Incorrect security scope.
+
+H. Incorrect aggregation method.
+
+I. Missing reference data.
+
+J. Similar rules with different configurations.
+
+K. A rule whose status appears successful but has
+no actual successful test evidence.
+
+L. A rule where no defensible correction can be proposed.
+
+M. Conflicting historical notes.
+
+N. Circular definition dependencies.
+
+O. Multiple plausible corrections requiring a discriminating test.
+
+Use these scenarios to demonstrate the investigation engine.
+
+The synthetic data must be internally consistent.
+
+Do not simply generate random records with meaningless values.
+
+Create enough variation for retrieval and comparison tests.
+
+Include a dataset manifest explaining what each synthetic
+file contains.
+
+Provide at least one multi-sheet XLSX workbook to exercise
+the ingestion pipeline.
+
+Also include CSV and JSON examples.
+
+
+============================================================
+21. TESTING REQUIREMENTS
+============================================================
+
+Build an executable test suite.
+
+Test:
+
+DATA INGESTION
+
+- XLSX reading
+- Multiple worksheets
+- CSV ingestion
+- JSON ingestion
+- Field mappings
+- Missing columns
+- Invalid values
+- Duplicate identifiers
+- Preservation of source references
+- Leading-zero identifiers
+- Safe handling of malformed files
+
+RETRIEVAL
+
+- Exact rule lookup
+- Token or definition lookup
+- Note retrieval
+- Cross-dataset relationships
+- Similar-rule retrieval
+- Source references
+- Bounded search results
+
+DEPENDENCIES
+
+- Direct dependencies
+- Indirect dependencies
+- Missing definitions
+- Circular references
+- Exact identifier matching
+- Unknown expression syntax
+
+INVESTIGATIONS
+
+- Incorrect calculation type
+- Incorrect threshold scale
+- Incorrect logical operator
+- Missing evidence
+- Conflicting evidence
+- Multiple plausible corrections
+- No supported resolution
+
+OUTPUT
+
+- Schema validation
+- Evidence attribution
+- Human-readable reporting
+- JSON serialization
+- Correct uncertainty labeling
+
+SECURITY
+
+- Path traversal rejection
+- Unsupported file rejection
+- Read-only source preservation
+- Untrusted document instructions
+- No arbitrary code execution
+
+RELIABILITY
+
+- Repeated ingestion
+- Repeated investigations
+- Missing data
+- Tool failures
+- Model failures
+- Timeout handling
+- Deterministic offline operation
+
+Tests must execute.
+
+Do not merely write tests without running them.
+
+Do not weaken tests to make the implementation pass.
+
+Report actual results.
+
+If something cannot be tested in your environment,
+identify it explicitly.
+
+
+============================================================
+22. USER INTERFACE
+============================================================
+
+The initial project does not require a sophisticated UI.
+
+Prioritize the underlying engine.
+
+Provide a simple usable interface.
+
+A CLI is acceptable.
+
+For example:
+
+ingest datasets
+
+list available datasets
+
+list rules
+
+investigate a rule
+
+view an investigation
+
+export a report
+
+Use intuitive commands.
+
+Provide help text.
+
+Handle invalid inputs gracefully.
+
+If a lightweight web interface can be added without
+distracting from the core implementation, you may do so.
+
+However, do not spend significant effort building a dashboard.
+
+The investigation engine is the product.
+
+The interface is simply a way to exercise it.
+
+
+============================================================
+23. PROJECT STRUCTURE
+============================================================
+
+Choose a clean repository structure.
+
+A possible organization:
+
+compliance-investigator/
+
+    README.md
+
+    pyproject.toml
+
+    src/
+        compliance_investigator/
+
+            ingestion/
+
+            models/
+
+            storage/
+
+            retrieval/
+
+            dependencies/
+
+            investigation/
+
+            evidence/
+
+            reporting/
+
+            agents/
+
+            integrations/
+
+            cli/
+
+    tests/
+
+    examples/
+
+        synthetic_data/
+
+        sample_investigations/
+
+    docs/
+
+        architecture.md
+
+        data_model.md
+
+        investigation_workflow.md
+
+        integration_guide.md
+
+        deployment_notes.md
+
+This is a suggestion.
+
+You may simplify or improve it.
+
+Avoid excessive modules containing only a few lines
+unless separation serves a clear purpose.
+
+Use consistent naming.
+
+Provide clear entry points.
+
+Ensure the package installs and runs correctly.
+
+
+============================================================
+24. DOCUMENTATION
+============================================================
+
+Produce practical documentation.
+
+README.md should explain:
+
+- What the project does
+- What it does not do
+- Requirements
+- Installation
+- Configuration
+- How to run offline
+- How to ingest datasets
+- How to investigate a rule
+- How to view results
+- How to run tests
+- Known limitations
+
+Architecture documentation should explain:
+
+- Major components
+- Data flow
+- Storage choices
+- Retrieval strategy
+- AI integration
+- Evidence model
+- Extension points
+
+Include an integration guide describing how a future
+enterprise agent SDK can wrap the engine.
+
+Include deployment considerations.
+
+Do not generate large amounts of repetitive documentation.
+
+Documentation must match the actual implementation.
+
+
+============================================================
+25. IMPLEMENTATION STRATEGY
+============================================================
+
+I want you to perform the work, not just propose it.
+
+Proceed through these phases.
+
+PHASE 1: DESIGN
+
+Determine the minimum viable architecture.
+
+Make reasonable decisions independently.
+
+Briefly document important decisions.
+
+PHASE 2: CORE MODELS AND INGESTION
+
+Implement normalized models.
+
+Implement source mappings.
+
+Implement XLSX, CSV, and JSON ingestion.
+
+Implement provenance tracking.
+
+PHASE 3: STORAGE AND RETRIEVAL
+
+Implement local storage.
+
+Implement exact lookups.
+
+Implement cross-dataset relationships.
+
+Implement textual search.
+
+PHASE 4: INVESTIGATION ENGINE
+
+Implement dependency analysis.
+
+Implement configuration comparisons.
+
+Implement deterministic findings.
+
+Implement investigation state management.
+
+PHASE 5: AI INTEGRATION
+
+Implement a small model adapter.
+
+Support offline operation.
+
+Provide an LLM-backed investigation path where feasible.
+
+PHASE 6: REPORTING
+
+Implement structured JSON output.
+
+Implement human-readable reports.
+
+Implement evidence references.
+
+PHASE 7: SYNTHETIC DEMONSTRATION
+
+Generate the fictional dataset.
+
+Run representative investigations.
+
+Produce sample outputs.
+
+PHASE 8: TESTING
+
+Run the test suite.
+
+Fix actual defects.
+
+Repeat relevant tests.
+
+PHASE 9: HANDOFF
+
+Provide installation instructions.
+
+Document the architecture.
+
+Explain completed capabilities and limitations.
+
+Do not stop after Phase 1.
+
+Continue implementing until the working foundation
+is complete or a genuine environmental limitation
+prevents further progress.
+
+If an external service is unavailable, continue building
+and testing the offline components.
+
+Do not invent successful external integration results.
+
+
+============================================================
+26. ENGINEERING AUTONOMY
+============================================================
+
+You have permission to:
+
+- Create the new project repository.
+- Create source files.
+- Add appropriate dependencies.
+- Build the synthetic dataset.
+- Create tests.
+- Run tests.
+- Refactor your own new code.
+- Fix implementation defects.
+- Generate documentation.
+- Create sample reports.
+- Improve the architecture where justified.
+
+Keep all work inside the new isolated project directory.
+
+Do not modify unrelated repositories.
+
+Do not access production systems.
+
+Do not use real client data.
+
+Do not commit credentials.
+
+Do not deploy anything externally.
+
+Do not publish the repository.
+
+Do not install or configure enterprise integrations
+that require credentials without explicit authorization.
+
+If you are running in an environment with an existing
+working directory, inspect it before writing files.
+
+If it contains unrelated work, create a separate project
+directory rather than modifying existing content.
+
+Use version control where available.
+
+Make meaningful commits if the environment supports it.
+
+Do not claim work is complete unless the implementation
+and tests support that conclusion.
+
+
+============================================================
+27. ACCEPTANCE CRITERIA
+============================================================
+
+The initial project is successful when:
+
+1. The Python package installs successfully.
+
+2. A synthetic multi-sheet XLSX workbook can be ingested.
+
+3. CSV and JSON datasets can be ingested.
+
+4. Source provenance is preserved.
+
+5. A rule can be retrieved by identifier.
+
+6. Its notes and configuration can be retrieved.
+
+7. Referenced definitions can be resolved.
+
+8. Comparable rules can be identified.
+
+9. Configuration differences can be explained.
+
+10. An investigation can identify a deterministic mismatch
+between an absolute-value requirement and a percentage
+calculation.
+
+11. The system can identify missing or conflicting evidence.
+
+12. It can recommend a validation test.
+
+13. It can produce a structured investigation report.
+
+14. It can refuse to invent a correction when evidence
+is insufficient.
+
+15. The system works in offline mode without credentials.
+
+16. The test suite passes.
+
+17. Documentation matches the implementation.
+
+18. The architecture supports future enterprise agent
+integration without requiring a rewrite of the core engine.
+
+
+============================================================
+28. FINAL DELIVERABLES
+============================================================
+
+At completion, provide:
+
+A. WORKING SOURCE CODE
+
+A complete Python project.
+
+B. SYNTHETIC DATA
+
+Realistic fictional datasets demonstrating the system.
+
+C. EXECUTABLE TESTS
+
+Tests covering the implemented capabilities.
+
+D. SAMPLE INVESTIGATIONS
+
+At least three completed sample investigation reports:
+
+- A likely configuration correction.
+- An investigation requiring additional information.
+- An investigation with conflicting evidence.
+
+E. TECHNICAL DOCUMENTATION
+
+Architecture, setup, data models, and extension points.
+
+F. ENTERPRISE INTEGRATION PLAN
+
+A practical explanation of how to connect the engine
+to a Python-based enterprise agent framework.
+
+G. IMPLEMENTATION SUMMARY
+
+Explain:
+
+- What was implemented
+- What was tested
+- What works
+- What remains incomplete
+- What requires enterprise integration
+- Important architectural decisions
+- Known limitations
+- Recommended next development priorities
+
+
+============================================================
+29. IMPORTANT FINAL INSTRUCTIONS
+============================================================
+
+Do not spend the entire session designing.
+
+Do not produce only pseudocode.
+
+Do not create a large collection of empty classes.
+
+Do not create fake integrations that appear operational.
+
+Do not build a complicated multi-agent system without
+a demonstrated need.
+
+Do not build a vector database by default.
+
+Do not invent compliance-specific facts.
+
+Do not assume rule status proves successful testing.
+
+Do not automatically modify compliance rules.
+
+Do not send synthetic or real data to external services
+unless explicitly configured.
+
+Do not claim that an AI recommendation is verified merely
+because it sounds plausible.
+
+Prioritize working functionality, evidence traceability,
+and a clean architecture.
+
+Make technical decisions independently.
+
+Implement the system.
+
+Test it.
+
+Fix problems.
+
+Document the result.
+
+The objective is to leave me with a genuinely useful,
+working foundation that can later become a sophisticated
+AI compliance rule-unblocking agent.
+
+BEGIN IMPLEMENTATION.
