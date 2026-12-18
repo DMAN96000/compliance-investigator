@@ -9,7 +9,11 @@ testing status.
 Only explicit markers exclude a test:
 
 * structured fields on the test record (``validity``, ``superseded_by``,
-  ``rule_version``, ``portfolio``) and ``supersedes`` on another test;
+  ``rule_version``, ``portfolio``) and ``supersedes`` on another test. A
+  ``validity`` marker must be a recognized current value (CURRENT, VALID, ...) for
+  the test to count; an explicit stale/obsolete value excludes it, and so does any
+  other nonblank value, because an unrecognized marker cannot establish support.
+  A missing or blank marker leaves the test applicable;
 * a self-describing marker in the test's own text (``"OBSOLETE - ..."`` or
   ``"this test is superseded"``);
 * a note on the rule that names the exact test id together with such a marker.
@@ -28,7 +32,10 @@ from typing import Any, Iterable, Optional, Sequence
 INAPPLICABLE_VALIDITY = {
     "obsolete", "superseded", "retired", "withdrawn", "deprecated", "void", "voided", "invalid", "invalidated",
     "inactive", "historical", "historical_only", "do_not_use", "not_applicable", "n_a", "replaced",
+    "stale", "outdated", "out_of_date", "expired",
 }
+# Markers that positively state the test still applies. Any other nonblank marker is not trusted.
+CURRENT_VALIDITY = {"current", "valid", "active", "applicable", "in_use", "in_force", "live"}
 
 _MARKER = (r"(?:obsolete|superseded|retired|withdrawn|deprecated|voided|void|invalidated|"
            r"no\s+longer\s+(?:applicable|valid|relevant|in\s+use|used))")
@@ -104,10 +111,15 @@ def assess_tests(tests: Sequence[Any], rule: Any = None, notes: Iterable[Any] = 
 def _exclusion(t: Any, rule_version: Optional[str], rule_portfolios: set, superseded_by_other: dict,
                notes: list) -> Optional[TestExclusion]:
     validity = getattr(t, "validity", None)
-    if validity and _norm(validity) in INAPPLICABLE_VALIDITY:
-        kind = "supersession" if _norm(validity) in ("superseded", "replaced") else "validity"
-        return TestExclusion(t, kind, f"its test status is '{validity}' ({_norm(validity).replace('_', ' ')})",
-                             t, "validity", True)
+    marker = str(validity).strip() if validity is not None else ""
+    if marker:  # a missing or blank marker leaves the test applicable (documented behavior)
+        v = _norm(marker)
+        if v in INAPPLICABLE_VALIDITY:
+            kind = "supersession" if v in ("superseded", "replaced") else "validity"
+            return TestExclusion(t, kind, f"its test status is '{marker}' ({v.replace('_', ' ')})", t, "validity", True)
+        if v not in CURRENT_VALIDITY:
+            return TestExclusion(t, "validity", f"its test status '{marker}' is not a recognized current status, so it "
+                                 "cannot establish that the test still applies", t, "validity", True)
     if getattr(t, "superseded_by", None):
         return TestExclusion(t, "supersession", f"it is superseded by {t.superseded_by}", t, "superseded_by", True)
     if t.test_id in superseded_by_other:

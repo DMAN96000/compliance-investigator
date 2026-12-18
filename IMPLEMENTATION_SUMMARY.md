@@ -44,9 +44,9 @@ Branch `claude/initial-build`. All data is fictional and synthetic. Nothing was 
 
 ## What was tested (actual results)
 
-- `python -m pytest` on Python 3.12 in the project venv: **168 passed, 0 failed, 0 skipped**.
+- `python -m pytest` on Python 3.12 in the project venv: **182 passed, 0 failed, 0 skipped**.
 - Fresh non-editable `pip install .` into a new Python 3.11.18 venv, without the `anthropic` package:
-  `compliance-investigator demo` ran end to end, and the same 168 tests passed against the installed
+  `compliance-investigator demo` ran end to end, and the same 182 tests passed against the installed
   copy. After the demo, a script refreshed the demo workspace's workbook with its rule rows reversed.
   The saved RULE_01025 report's citation still resolved to RULE_01025's original row.
 - The suite covers:
@@ -61,7 +61,7 @@ Branch `claude/initial-build`. All data is fictional and synthetic. Nothing was 
   - agent and adapters: 21 tests (tool failures, model failures, timeouts, bounds, rejected claims,
     request mapping, enterprise stub);
   - CLI: 4 tests; committed examples: 2 tests;
-  - review fixes: test applicability 16, rule authority 9, citation integrity 7 (see below).
+  - review fixes: test applicability 16, validity markers 14, rule authority 9, citation integrity 7 (see below).
 
 ## Review fixes (three P1 issues)
 
@@ -69,8 +69,9 @@ Each fix has synthetic fail-before / pass-after tests:
 
 - **Stale test evidence** (`retrieval/applicability.py`). Tests explicitly marked obsolete or
   superseded, run against another rule version, or run outside the rule's portfolios are cited and
-  set aside. They no longer support corrections or count toward testing status. Dates alone never
-  exclude a test.
+  set aside. They no longer support corrections or count toward testing status. An explicit `STALE`
+  marker excludes a test. Any other unrecognized nonblank `validity` marker cannot establish support.
+  Dates alone never exclude a test, and a missing marker leaves the test applicable.
 - **Conflicting rule records**. When records of one rule state different values, rule authority is
   unresolved. Each version is cited, the analyst is asked which governs, and nothing is recommended.
 - **Citation integrity**. Citations carry the dataset content version

@@ -45,7 +45,10 @@ records, where the latest PASS or FAIL decides. A rule labelled "Active - Tested
 record is reported as a testing-evidence gap.
 
 **Test applicability.** Only applicable tests count as evidence. A test is set aside only by an explicit
-marker: a `validity` value such as `OBSOLETE`, `SUPERSEDED` or `RETIRED`; `superseded_by` on the test or
+marker: a `validity` value such as `OBSOLETE`, `SUPERSEDED`, `RETIRED` or `STALE`, or any other
+nonblank `validity` value that is not a recognized current status (`CURRENT`, `VALID`, `ACTIVE`,
+`APPLICABLE`, `IN_USE`, `IN_FORCE`, `LIVE`), because an unrecognized marker cannot establish support
+(a missing or blank marker leaves the test applicable); `superseded_by` on the test or
 `supersedes` on another test; a `rule_version` that differs from the rule's `version`; a `portfolio`
 outside the rule's portfolios; its own text starting with or stating such a marker ("OBSOLETE - ...",
 "this test is superseded"); or a note on the rule that names the exact test id with such a marker. Dates
