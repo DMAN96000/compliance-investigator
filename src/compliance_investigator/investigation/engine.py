@@ -60,7 +60,7 @@ from ..models.records import (
     Unit,
 )
 from ..retrieval.applicability import assess_tests
-from ..retrieval.service import RetrievalService, rule_config, testing_status
+from ..retrieval.service import RetrievalService, is_stated, rule_config, rule_conflicts, testing_status
 from ..storage.database import Store
 from .evidence import EvidenceLedger, looks_like_instruction
 from .requirements import TextSignals, canonical_threshold, extract
@@ -75,6 +75,7 @@ from .validation import (
 
 RELATIVE_UNITS = {"PERCENT", "RATIO", "BPS"}
 GAP_TYPES = {
+    BlockerType.DUPLICATE_RECORD,  # only at BLOCKER severity: records of the rule disagree (authority unresolved)
     BlockerType.MISSING_DEFINITION, BlockerType.MISSING_FILTER, BlockerType.MISSING_REFERENCE_DATA,
     BlockerType.CIRCULAR_DEPENDENCY, BlockerType.UNSUPPORTED_SYNTAX, BlockerType.CONFLICTING_EVIDENCE,
     BlockerType.TESTING_EVIDENCE_GAP,
@@ -172,6 +173,7 @@ class _Ctx:
             self.index.filt(rule.security_filter.strip()) if is_filter_reference(rule.security_filter) else None
         )
         self.reproductions: dict[str, dict[str, Any]] = {}  # test_id -> info
+        self.authority_conflict: list[str] = []  # fields on which records of this rule disagree
 
     # ------------------------------------------------------------ helpers
     def step(self, name: str, detail: str) -> None:
@@ -301,19 +303,40 @@ class InvestigationEngine:
                     + (f" (source label '{r.original_values['status']}')" if "status" in r.original_values else "") + ".",
                     [ref])
         if len(ctx.occurrences) > 1:
-            info = ctx.retrieval.get_rule(r.rule_id)
-            conflicts = info["conflicting_fields"]
-            refs = [ctx.ledger.record_field(o, "rule_id", f"Occurrence of {r.rule_id} in dataset {o.source.dataset_id}")
-                    for o in ctx.occurrences]
-            if conflicts:
-                ctx.finding(FindingKind.OBSERVED_FACT, BlockerType.DUPLICATE_RECORD,
-                            f"{r.rule_id} appears {len(ctx.occurrences)} times with conflicting values for {sorted(conflicts)}; "
-                            f"the first occurrence ({r.source.ref_id}) is investigated.", refs, "WARNING", "duplicate_records")
-                ctx.question(f"Which occurrence of {r.rule_id} is authoritative?",
-                             f"The occurrences disagree on {sorted(conflicts)}.", refs, "data owner")
+            self._check_rule_authority(ctx)
         ctx.step("1. Load rule", f"exact lookup found {len(ctx.occurrences)} occurrence(s); "
                  f"{len(ctx.notes)} note(s) and {len(ctx.all_tests)} test record(s) linked by rule_id"
                  + (f" ({len(ctx.excluded_tests)} not applicable)" if ctx.excluded_tests else ""))
+
+    def _check_rule_authority(self, ctx: _Ctx) -> None:
+        """Several records of one rule: if they disagree, no record is authoritative and nothing is recommended."""
+        r, occ = ctx.rule, ctx.occurrences
+        conflicts = rule_conflicts(occ)
+        if not conflicts:
+            refs = [ctx.ledger.record_field(o, "rule_id", f"Occurrence of {r.rule_id} in dataset {o.source.dataset_id}")
+                    for o in occ]
+            ctx.finding(FindingKind.OBSERVED_FACT, BlockerType.DUPLICATE_RECORD,
+                        f"{r.rule_id} appears {len(occ)} times ({', '.join(o.source.ref_id for o in occ)}). Every value stated "
+                        "by more than one record agrees, so the records are treated as one rule.", refs, "INFO",
+                        "duplicate_records")
+            return
+        refs, parts = [], []
+        for f, versions in conflicts.items():
+            for o in occ:
+                if is_stated(getattr(o, f)):
+                    refs.append(ctx.ledger.record_field(o, f, f"{r.rule_id}.{f} as recorded in dataset {o.source.dataset_id}"))
+            shown = " vs ".join(f"{_fmt(v['value']) if isinstance(v['value'], (int, float)) else repr(v['value'])} "
+                                f"({v['source_ref']})" for v in versions)
+            parts.append(f"{f}: {shown}")
+        ctx.authority_conflict = sorted(conflicts)
+        ctx.finding(FindingKind.OBSERVED_FACT, BlockerType.DUPLICATE_RECORD,
+                    f"{r.rule_id} has {len(occ)} records that disagree, so which record governs is unresolved. "
+                    + "; ".join(parts) + f". The checks below describe the first record ({r.source.ref_id}) only; no change "
+                    "is recommended until the governing record is confirmed.", refs, "BLOCKER", "rule_authority")
+        ctx.question(f"Which record of {r.rule_id} governs: "
+                     + " or ".join(f"{o.source.ref_id} (dataset {o.source.dataset_id})" for o in occ) + "?",
+                     f"The records disagree on {', '.join(ctx.authority_conflict)}. A correction derived from one record may "
+                     "be wrong, or already applied, in the other.", refs, "data owner")
 
     # ============================================================== step 2
     def _step2_requirement(self, ctx: _Ctx) -> None:
@@ -1413,10 +1436,18 @@ class InvestigationEngine:
         disc_tests = [v for v in ctx.vtests if v.discriminating]
         recommended: set[str] = set()
 
+        if ctx.authority_conflict:
+            for c in cands:
+                c.uncertainty = (c.uncertainty + " " if c.uncertainty else "") + (
+                    f"Derived from {ctx.rule.source.ref_id}; other records of {ctx.rule.rule_id} disagree on "
+                    f"{', '.join(ctx.authority_conflict)}, so it may not apply to the governing record.")
         if gaps:
             status = InvestigationStatus.NEEDS_INFORMATION
             rationale = "Blocking information is missing or conflicting: " + "; ".join(
                 sorted({f.blocker_type.value for f in gaps})) + ". No change is recommended until it is resolved."
+            if ctx.authority_conflict:
+                rationale = (f"Rule authority is unresolved: records of {ctx.rule.rule_id} disagree on "
+                             f"{', '.join(ctx.authority_conflict)}. " + rationale)
         elif defect_hyps and all(any(c.hyp == h.key and c.support == Support.SUPPORTED for c in cands) for h in defect_hyps):
             status = InvestigationStatus.POSSIBLE_RESOLUTION
             for h in defect_hyps:

@@ -71,6 +71,34 @@ def testing_status(tests: list[Any], rule: Any = None, notes: Any = ()) -> Testi
     return TestingStatus.TESTED_SUCCESSFULLY
 
 
+# Fields on which two records of one rule must agree before either can be treated as authoritative.
+AUTHORITY_FIELDS = RULE_CONFIG_FIELDS + ("name", "description", "version")
+
+
+def _plain(value: Any) -> Any:
+    value = getattr(value, "value", value)
+    return value.strip() if isinstance(value, str) else value
+
+
+def is_stated(value: Any) -> bool:
+    """A source that omits a field (or leaves it UNKNOWN) does not disagree with one that states it."""
+    return _plain(value) not in (None, "", [], "UNKNOWN")
+
+
+def rule_conflicts(records: list[ComplianceRule]) -> dict[str, list[dict[str, Any]]]:
+    """Fields whose stated values differ between records of one rule, with every version and its source."""
+    out: dict[str, list[dict[str, Any]]] = {}
+    for f in AUTHORITY_FIELDS:
+        stated = [(r, _plain(getattr(r, f))) for r in records if is_stated(getattr(r, f))]
+        distinct = []
+        for _, v in stated:
+            if v not in distinct:
+                distinct.append(v)
+        if len(distinct) > 1:
+            out[f] = [{"value": v, "source_ref": r.source.ref_id, "dataset_id": r.source.dataset_id} for r, v in stated]
+    return out
+
+
 def rule_config(rule: ComplianceRule) -> dict[str, Any]:
     out = {}
     for f in RULE_CONFIG_FIELDS:
@@ -102,19 +130,19 @@ class RetrievalService:
         if not found:
             return {"found": False, "rule_id": rule_id, "message": f"no rule with exact identifier {rule_id}"}
         primary = found[0]
-        conflicts: dict[str, list[Any]] = {}
-        for other in found[1:]:
-            for f in RULE_CONFIG_FIELDS + ("name", "description"):
-                a, b = getattr(primary, f), getattr(other, f)
-                if a != b:
-                    conflicts.setdefault(f, [getattr(a, "value", a)]).append(getattr(b, "value", b))
-        return {
+        conflicts = rule_conflicts(found)
+        out = {
             "found": True,
             "rule": primary.model_dump(mode="json"),
             "occurrences": [r.source.ref_id for r in found],
             "conflicting_fields": conflicts,
+            "authority_resolved": not conflicts,
             "source_ref": primary.source.ref_id,
         }
+        if conflicts:
+            out["authority_note"] = ("The records of this rule disagree; 'rule' shows the first occurrence only and is not "
+                                     "authoritative. Each version is listed under conflicting_fields with its source.")
+        return out
 
     def get_rule_configuration(self, rule_id: str) -> dict[str, Any]:
         found = self.rule_records(rule_id)

@@ -74,6 +74,11 @@ def render_markdown(result: InvestigationResult) -> str:
     w("")
     w("## Rule configuration (as ingested)")
     w("")
+    authority = [f for f in r.findings if f.check == "rule_authority"]
+    if authority:
+        w(f"> **Not authoritative.** This is the first of several records of {r.rule_id} that disagree; see "
+          f"{authority[0].finding_id}. Each version is cited there with its source.")
+        w("")
     w("| Field | Value |")
     w("|---|---|")
     for k, v in r.target_configuration.items():

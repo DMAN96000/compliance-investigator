@@ -76,3 +76,21 @@ def load(ws, data_dir: Path):
 
 def corrections(result, field: str):
     return [c for c in result.proposed_corrections if any(ch.field == field for ch in c.changes)]
+
+
+RULE_COLUMNS = ["rule_id", "rule_name", "description", "status", "category", "rule_type", "expression", "security_filter",
+                "calculation_field", "threshold", "threshold_unit", "aggregation", "grouping", "portfolios", "last_modified"]
+
+
+def add_rule_dataset(data_dir: Path, file_name: str, dataset: str, rows: list[dict[str, Any]], first: bool = False) -> None:
+    """Write a small rule CSV and register it in the manifest (after the workbook, or first)."""
+    header = [c for c in RULE_COLUMNS if any(c in r for r in rows)]
+    _write_csv(data_dir / file_name, ["# SYNTHETIC DATA - fictional test fixture\n"], header, rows)
+    path = data_dir / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    entry = {"file": file_name, "format": "csv", "contents": "fixture", "ingest": {"dataset": dataset, "record_type": "rule"}}
+    if first:
+        manifest["files"].insert(0, entry)
+    else:
+        manifest["files"].append(entry)
+    path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
