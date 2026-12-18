@@ -31,7 +31,8 @@ system. See [CLAUDE.md](CLAUDE.md) and the [build brief](BUILD_BRIEF.txt).
 - It does not verify fixes. Every correction is marked as needing validation in the target compliance
   engine. There is no `RESOLVED` status.
 - It does not treat a workflow status such as "Active - Tested" as proof of testing. Testing status comes
-  only from test-result records.
+  only from test-result records. Tests explicitly marked obsolete, superseded, for another rule version
+  or out of scope are not evidence, and a test is never excluded on its date alone.
 - It does not treat a similar rule as proof, and it does not let the newest note win a conflict.
 - It does not run model-generated SQL or code, and it never touches the network unless you choose
   `--model anthropic`.

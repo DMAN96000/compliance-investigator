@@ -32,9 +32,9 @@ from .mapping import normalize_header
 
 IDENTIFIER_FIELDS = {
     "rule_id", "note_id", "definition_id", "filter_id", "test_id", "list_id",
-    "calculation_field", "security_filter",
+    "calculation_field", "security_filter", "superseded_by", "portfolio",
 }
-LIST_FIELDS = {"portfolios", "declared_dependencies", "declared_references"}
+LIST_FIELDS = {"portfolios", "declared_dependencies", "declared_references", "supersedes"}
 FLOAT_FIELDS = {"threshold"}
 JSON_FIELDS = {"scenario_inputs"}
 

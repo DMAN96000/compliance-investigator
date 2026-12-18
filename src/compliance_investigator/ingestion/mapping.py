@@ -43,6 +43,7 @@ FIELD_SYNONYMS: dict[str, dict[str, list[str]]] = {
         "grouping": ["grouping", "group_by", "grouping_level"],
         "portfolios": ["portfolios", "portfolio_assignments", "portfolio_codes", "assigned_portfolios"],
         "last_modified": ["last_modified", "last_modified_at", "modified", "updated_at", "last_updated"],
+        "version": ["version", "rule_version", "config_version", "configuration_version"],
     },
     "note": {
         "note_id": ["note_id", "noteid", "comment_id"],
@@ -78,6 +79,11 @@ FIELD_SYNONYMS: dict[str, dict[str, list[str]]] = {
         "outcome": ["outcome", "result", "test_outcome", "pass_fail"],
         "timestamp": ["timestamp", "tested_at", "test_date", "date"],
         "scenario_inputs": ["scenario_inputs", "inputs", "test_inputs"],
+        "validity": ["validity", "test_status", "test_validity", "applicability", "record_status"],
+        "superseded_by": ["superseded_by", "replaced_by"],
+        "supersedes": ["supersedes", "replaces"],
+        "rule_version": ["rule_version", "tested_version", "tested_rule_version", "config_version", "version_tested"],
+        "portfolio": ["portfolio", "portfolio_code", "tested_portfolio"],
     },
     "reference_entry": {
         "list_id": ["list_id", "reference_list", "list_name"],

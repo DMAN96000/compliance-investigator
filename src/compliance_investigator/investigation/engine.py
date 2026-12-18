@@ -59,6 +59,7 @@ from ..models.records import (
     TestResult,
     Unit,
 )
+from ..retrieval.applicability import assess_tests
 from ..retrieval.service import RetrievalService, rule_config, testing_status
 from ..storage.database import Store
 from .evidence import EvidenceLedger, looks_like_instruction
@@ -79,6 +80,7 @@ GAP_TYPES = {
     BlockerType.TESTING_EVIDENCE_GAP,
 }
 FLIP = {"<=": ">=", ">=": "<=", "<": ">", ">": "<"}
+_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 DENOMINATOR_OF = {"FIELD_PORTFOLIO_NAV": "NAV", "FIELD_PORTFOLIO_TOTAL_MV": "TMV", "CALC_ADJ_NAV": "ADJUSTED_NAV"}
 
 
@@ -156,8 +158,11 @@ class _Ctx:
         self.dictionary = list(self.store.iter_records("dictionary_term"))
         self.notes = sorted(self.store.records_where_json("note", "rule_id", rule.rule_id, 500),
                             key=lambda n: (n.timestamp or "", n.note_id))
-        self.tests: list[TestResult] = sorted(self.store.records_where_json("test_result", "rule_id", rule.rule_id, 500),
-                                              key=lambda t: (t.timestamp or "", t.test_id))
+        self.all_tests: list[TestResult] = sorted(self.store.records_where_json("test_result", "rule_id", rule.rule_id, 500),
+                                                  key=lambda t: (t.timestamp or "", t.test_id))
+        # Only applicable tests are evidence. Tests explicitly marked obsolete, superseded, for another rule
+        # version or out of scope are set aside (and cited) by _check_test_applicability.
+        self.tests, self.excluded_tests = assess_tests(self.all_tests, rule, self.notes)
         self.desc: TextSignals = extract(rule.description, self.dictionary)
         self.note_signals: list[tuple[Any, TextSignals]] = [(n, extract(n.text, self.dictionary)) for n in self.notes]
         self.shape = rule_shape(rule.expression)
@@ -307,7 +312,8 @@ class InvestigationEngine:
                 ctx.question(f"Which occurrence of {r.rule_id} is authoritative?",
                              f"The occurrences disagree on {sorted(conflicts)}.", refs, "data owner")
         ctx.step("1. Load rule", f"exact lookup found {len(ctx.occurrences)} occurrence(s); "
-                 f"{len(ctx.notes)} note(s) and {len(ctx.tests)} test record(s) linked by rule_id")
+                 f"{len(ctx.notes)} note(s) and {len(ctx.all_tests)} test record(s) linked by rule_id"
+                 + (f" ({len(ctx.excluded_tests)} not applicable)" if ctx.excluded_tests else ""))
 
     # ============================================================== step 2
     def _step2_requirement(self, ctx: _Ctx) -> None:
@@ -540,7 +546,7 @@ class InvestigationEngine:
         names = []
         for check in (self._check_unit, self._check_threshold_value, self._check_operator, self._check_filter_logic,
                       self._check_scope, self._check_grouping, self._check_aggregation, self._check_basis,
-                      self._check_note_conflicts, self._check_testing_evidence):
+                      self._check_note_conflicts, self._check_test_applicability, self._check_testing_evidence):
             check(ctx)
             names.append(check.__name__.replace("_check_", ""))
         ctx.step("6. Identify possible blockers", f"ran deterministic checks: {', '.join(names)}; "
@@ -1177,10 +1183,50 @@ class InvestigationEngine:
                             c.supporting.extend(r for r in values[val] if r not in c.supporting)
                             c.contradicting.extend(r for r in values.get(cb or "", []) if r not in c.contradicting)
 
+    # --- test applicability ----------------------------------------------
+    def _check_test_applicability(self, ctx: _Ctx) -> None:
+        """Cite every test set aside as inapplicable, and flag (without excluding) tests that only look old."""
+        r = ctx.rule
+        for ex in ctx.excluded_tests:
+            t = ex.test
+            t_ref = ctx.ledger.record_field(t, "test_id", f"Test {t.test_id} ({t.timestamp or 'undated'}): {t.outcome.value}",
+                                            etype=EvidenceType.TEST_RESULT, excerpt=t.scenario or t.test_id)
+            src = ex.source
+            m_ref = ctx.ledger.record_field(
+                src, ex.field, f"Applicability marker for {t.test_id}: {ex.field}"
+                + ("" if ex.explicit else " (untrusted imported text; may only remove evidence)"),
+                etype=EvidenceType.NOTE if ex.kind == "note" else EvidenceType.TEST_RESULT)
+            refs = [t_ref, m_ref]
+            if ex.kind == "version":
+                refs.append(ctx.rule_ev("version", "Rule configuration version"))
+            elif ex.kind == "scope":
+                refs.append(ctx.rule_ev("portfolios", "Rule portfolio scope"))
+            chk = ctx.ledger.check(f"test_applicability:{t.test_id}", f"{t.test_id} does not apply: {ex.reason}",
+                                   f"basis={ex.kind}; explicit_field={ex.explicit}")
+            ctx.finding(FindingKind.DETERMINISTIC_FINDING if ex.explicit else FindingKind.OBSERVED_FACT, BlockerType.CONTEXT,
+                        f"Test {t.test_id} is not used as evidence because {ex.reason}. It does not reproduce the failure, "
+                        "support any correction or count toward testing status.", refs + [chk], "WARNING", "test_applicability")
+            ctx.question(f"Confirm that {t.test_id} does not apply to the current configuration of {r.rule_id}, "
+                         "or provide a current test for the same scenario.",
+                         f"{t.test_id} was set aside ({ex.kind}); without an applicable test the expected result is not established.",
+                         refs, "testing owner")
+        mod = (r.last_modified or "")[:10]
+        if not _ISO_DATE.match(mod):
+            return
+        for t in ctx.tests:
+            day = (t.timestamp or "")[:10]
+            if t.outcome == TestOutcome.FAIL and t.scenario_inputs and _ISO_DATE.match(day) and day < mod:
+                t_ref = ctx.ledger.record_field(t, "timestamp", f"Test {t.test_id} date", etype=EvidenceType.TEST_RESULT)
+                ctx.finding(FindingKind.OBSERVED_FACT, BlockerType.CONTEXT,
+                            f"Test {t.test_id} ({day}) predates the rule's last modification ({mod}). Age alone is not used to "
+                            "exclude a test; no explicit obsolete, superseded, version or scope marker was found, so it is used. "
+                            "Confirm it still reflects the current configuration.",
+                            [t_ref, ctx.rule_ev("last_modified", "Rule last modified")], "INFO", "test_applicability")
+
     # --- testing evidence ------------------------------------------------
     def _check_testing_evidence(self, ctx: _Ctx) -> None:
         r = ctx.rule
-        ts = testing_status(ctx.tests)
+        ts = testing_status(ctx.all_tests, r, ctx.notes)
         s_ref = ctx.rule_ev("status", "Workflow status")
         raw = str(r.original_values.get("status", r.status.value))
         claims_tested = bool(re.search(r"\btest(ed)?\b|\bpass(ed)?\b|\bverified\b", raw, re.IGNORECASE))

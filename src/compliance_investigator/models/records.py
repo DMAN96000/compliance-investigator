@@ -138,6 +138,9 @@ class ComplianceRule(_Record):
     grouping: Grouping = Grouping.UNKNOWN
     portfolios: list[str] = Field(default_factory=list)
     last_modified: Optional[str] = None
+    # Explicit configuration version, when the source provides one. Used to decide
+    # whether a test recorded against a stated rule version still applies.
+    version: Optional[str] = None
 
     record_type: Literal["rule"] = "rule"
 
@@ -205,6 +208,13 @@ class TestResult(_Record):
     # Optional structured inputs (synthetic portfolio) that allow the
     # supported-subset evaluator to reproduce the scenario.
     scenario_inputs: Optional[dict[str, Any]] = None
+    # Explicit applicability markers (see retrieval/applicability.py). All optional;
+    # a test without them is treated as applicable. Dates alone never exclude a test.
+    validity: Optional[str] = None  # e.g. CURRENT, OBSOLETE, SUPERSEDED, RETIRED
+    superseded_by: Optional[str] = None
+    supersedes: list[str] = Field(default_factory=list)
+    rule_version: Optional[str] = None  # rule version the test was run against
+    portfolio: Optional[str] = None  # portfolio the test was run on
 
     record_type: Literal["test_result"] = "test_result"
 

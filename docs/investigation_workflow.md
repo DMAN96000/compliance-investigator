@@ -21,10 +21,11 @@ without guessing.
    makes one `SUPPORTED` on its own.
 6. **Deterministic checks.** unit, threshold value and scale, operator direction, filter logic (for
    example, a contradictory `AND` of equalities on one field), scope, grouping, aggregation, gross or
-   net basis, note conflicts, and testing evidence. Unit comparisons use a canonical scale, so 0.05
+   net basis, note conflicts, test applicability, and testing evidence. Unit comparisons use a canonical scale, so 0.05
    RATIO and 5 PERCENT are equal.
-7. **Hypotheses and recorded tests.** Re-evaluate each failed test that has structured inputs with the
-   simplified evaluator:
+7. **Hypotheses and recorded tests.** Re-evaluate each applicable failed test that has structured inputs
+   with the simplified evaluator. Tests explicitly marked obsolete, superseded, for another rule version
+   or out of scope are cited and skipped (see `data_model.md`, "Test applicability"):
    - If the current configuration reproduces the observed result, the configuration explains the failure.
    - If it reproduces the *expected* result, the failure is not explained by configuration
      (`UNEXPLAINED_TEST_FAILURE`).

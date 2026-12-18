@@ -23,6 +23,7 @@ from ..expressions.dependencies import (
 from ..expressions.parser import parse
 from ..models.records import ComplianceRule, TestingStatus, TestOutcome
 from ..storage.database import Store
+from .applicability import assess_tests
 
 MAX_LIMIT = 50
 DEFAULT_LIMIT = 10
@@ -49,13 +50,25 @@ def fts_query(text: str) -> str:
     return " OR ".join('"' + t.replace('"', "") + '"' for t in tokens[:20])
 
 
-def testing_status(tests: list[Any]) -> TestingStatus:
-    """Derived from test records only: latest test outcome decides; no tests -> UNKNOWN."""
-    dated = [t for t in tests if t.outcome in (TestOutcome.PASS, TestOutcome.FAIL)]
+def testing_status(tests: list[Any], rule: Any = None, notes: Any = ()) -> TestingStatus:
+    """Derived from applicable test records only: latest outcome decides; none -> UNKNOWN.
+
+    Tests explicitly marked obsolete, superseded, for another rule version or outside
+    the rule's scope are ignored (see ``applicability``). Ignoring a test never makes
+    the status more favourable: if an excluded failure is newer than the latest
+    applicable pass, that pass does not establish successful testing (UNKNOWN).
+    """
+    applicable, excluded = assess_tests(tests, rule, notes)
+    key = lambda t: (t.timestamp or "", t.test_id)  # noqa: E731
+    dated = [t for t in applicable if t.outcome in (TestOutcome.PASS, TestOutcome.FAIL)]
     if not dated:
         return TestingStatus.UNKNOWN
-    latest = sorted(dated, key=lambda t: (t.timestamp or "", t.test_id))[-1]
-    return TestingStatus.TESTED_SUCCESSFULLY if latest.outcome == TestOutcome.PASS else TestingStatus.TESTING_FAILED
+    latest = sorted(dated, key=key)[-1]
+    if latest.outcome != TestOutcome.PASS:
+        return TestingStatus.TESTING_FAILED
+    if any(e.test.outcome == TestOutcome.FAIL and key(e.test) > key(latest) for e in excluded):
+        return TestingStatus.UNKNOWN
+    return TestingStatus.TESTED_SUCCESSFULLY
 
 
 def rule_config(rule: ComplianceRule) -> dict[str, Any]:
@@ -131,11 +144,21 @@ class RetrievalService:
         lim = _bounded(limit or MAX_LIMIT)
         tests = self.store.records_where_json("test_result", "rule_id", rule_id, lim + 1)
         tests = sorted(tests, key=lambda t: (t.timestamp or "", t.test_id))
+        rules = self.rule_records(rule_id)
+        rule = rules[0] if rules else None
+        notes = self.store.records_where_json("note", "rule_id", rule_id, MAX_LIMIT)
+        _, excluded = assess_tests(tests, rule, notes)
+        ex_ids = {e.test_id for e in excluded}
         return {
             "rule_id": rule_id,
-            "testing_status": testing_status(tests).value,
-            "testing_status_basis": "derived from test-result records only; workflow status is not used",
-            "tests": [t.model_dump(mode="json", exclude={"extra", "original_values"}) | {"source_ref": t.source.ref_id} for t in tests[:lim]],
+            "testing_status": testing_status(tests, rule, notes).value,
+            "testing_status_basis": "derived from applicable test-result records only; workflow status is not used; "
+                                    "tests explicitly marked obsolete, superseded, for another rule version or out of "
+                                    "scope are excluded (dates alone never exclude a test)",
+            "tests": [t.model_dump(mode="json", exclude={"extra", "original_values"})
+                      | {"source_ref": t.source.ref_id, "applicable": t.test_id not in ex_ids} for t in tests[:lim]],
+            "excluded_tests": [{"test_id": e.test_id, "reason": e.reason, "basis": e.kind,
+                                "marker_source_ref": e.source.source.ref_id} for e in excluded],
             "truncated": len(tests) > lim,
         }
 

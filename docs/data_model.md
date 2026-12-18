@@ -34,6 +34,17 @@ Testing status (`TESTED_SUCCESSFULLY`, `TESTING_FAILED`, `UNKNOWN`) is derived o
 records, where the latest PASS or FAIL decides. A rule labelled "Active - Tested" with no passing test
 record is reported as a testing-evidence gap.
 
+**Test applicability.** Only applicable tests count as evidence. A test is set aside only by an explicit
+marker: a `validity` value such as `OBSOLETE`, `SUPERSEDED` or `RETIRED`; `superseded_by` on the test or
+`supersedes` on another test; a `rule_version` that differs from the rule's `version`; a `portfolio`
+outside the rule's portfolios; its own text starting with or stating such a marker ("OBSOLETE - ...",
+"this test is superseded"); or a note on the rule that names the exact test id with such a marker. Dates
+alone never exclude a test. A test older than the rule's last modification is still used and flagged
+for confirmation. Every set-aside test is cited with its marker and turned into an open question. It
+never reproduces a failure, supports a correction or counts toward testing status. Setting a test aside
+can only lower confidence: if a set-aside failure is newer than the latest applicable pass, the status
+is `UNKNOWN`, not `TESTED_SUCCESSFULLY`.
+
 ## Expression dialect (fictional)
 
 Identifier prefixes: `CALC_` (calculation), `FILTER_` (filter), `FIELD_` (position or portfolio field),
