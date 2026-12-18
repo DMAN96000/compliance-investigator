@@ -91,7 +91,7 @@ class RetrievalService:
         primary = found[0]
         conflicts: dict[str, list[Any]] = {}
         for other in found[1:]:
-            for f in RULE_CONFIG_FIELDS + ("description",):
+            for f in RULE_CONFIG_FIELDS + ("name", "description"):
                 a, b = getattr(primary, f), getattr(other, f)
                 if a != b:
                     conflicts.setdefault(f, [getattr(a, "value", a)]).append(getattr(b, "value", b))
