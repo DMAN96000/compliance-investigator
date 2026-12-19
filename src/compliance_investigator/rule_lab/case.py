@@ -77,6 +77,34 @@ def _date(text: Optional[str]) -> Optional[_dt.date]:
         return None
 
 
+EFFECTIVE_STATUSES = {"IN_EFFECT", "EFFECTIVE", "ACTIVE", "CURRENT", "APPROVED", "FINAL", "ADOPTED"}
+DRAFT_STATUSES = {"DRAFT", "PROPOSED", "PENDING", "UNDER_REVIEW", "IN_REVIEW"}
+ENDED_STATUSES = {"WITHDRAWN", "SUPERSEDED", "RETIRED", "REVOKED", "EXPIRED", "REPEALED", "OBSOLETE"}
+
+
+def effectiveness(status: Optional[str], effective_date: Optional[str],
+                  on: Optional[_dt.date]) -> tuple[str, str]:
+    """(state, reason). State is EFFECTIVE, NOT_YET_EFFECTIVE, DRAFT, ENDED or UNRESOLVED; anything that is not stated
+    clearly is UNRESOLVED, never assumed effective."""
+    st = normalize_header(status or "").upper()
+    if not st:
+        return "UNRESOLVED", "the policy states no status"
+    if st in DRAFT_STATUSES:
+        return "DRAFT", f"status {status}"
+    if st in ENDED_STATUSES:
+        return "ENDED", f"status {status}"
+    if st not in EFFECTIVE_STATUSES:
+        return "UNRESOLVED", f"status {status!r} is not a recognised effective status"
+    eff = _date(effective_date)
+    if eff is None:
+        return "UNRESOLVED", f"status {status} but no valid effective date ({effective_date!r})"
+    if on is None:
+        return "UNRESOLVED", f"effective {eff.isoformat()}, but there is no policy date to judge it on"
+    if eff > on:
+        return "NOT_YET_EFFECTIVE", f"effective {eff.isoformat()}, after the policy date {on.isoformat()}"
+    return "EFFECTIVE", f"status {status}, effective {eff.isoformat()}, on or before {on.isoformat()}"
+
+
 class CaseError(LookupError):
     pass
 
@@ -167,9 +195,44 @@ class Case:
     def rule_notes(self) -> list[Any]:
         return self.store.records_where_json("note", "rule_id", self.rule_id, 200)
 
+    def policy_date(self) -> dict[str, Any]:
+        """The date on which policy effectiveness is judged, and where it came from.
+
+        An explicit as-of date wins. Without one, the case's own date is used only when it is unambiguous: the date of
+        the single dated recorded test under review (the day the result being questioned was observed). Otherwise the
+        date is unresolved and no policy can validate a decision. The clock is never read."""
+        if self.as_of:
+            d = _date(self.as_of)
+            if d is None or len(str(self.as_of)) != 10:
+                return {"date": None, "source": f"the given as-of date {self.as_of!r} is not a valid YYYY-MM-DD date"}
+            return {"date": d.isoformat(), "source": "explicit as-of date"}
+        dated: dict[str, list[str]] = {}
+        undated = []
+        for t in self.tests():
+            if not t["applicable"] or not t["record"].scenario_inputs:
+                continue
+            d = _date(t["record"].timestamp)
+            if d is None:
+                undated.append(t["record"].test_id)
+            else:
+                dated.setdefault(d.isoformat(), []).append(t["record"].test_id)
+        if len(dated) == 1 and not undated:
+            (d, ids), = dated.items()
+            return {"date": d, "source": f"date of recorded test {', '.join(ids)} (no as-of date was given)"}
+        if not dated and not undated:
+            why = "there is no recorded test to date the case"
+        elif undated:
+            why = f"recorded test {', '.join(undated)} has no valid date"
+        else:
+            why = "recorded tests have different dates (" + "; ".join(f"{d}: {', '.join(i)}" for d, i in sorted(dated.items())) + ")"
+        return {"date": None, "source": f"no as-of date was given and {why}"}
+
     def policies(self) -> list[dict[str, Any]]:
-        """Policy records linked to the rule, or whose stated portfolio coverage includes the rule's portfolios."""
+        """Policy records linked to the rule, or whose stated portfolio coverage includes the rule's portfolios, each
+        with an explicit effectiveness status on :meth:`policy_date`. Only ``EFFECTIVE`` validates a decision."""
         mine = set(self.rule.portfolios)
+        basis = self.policy_date()
+        on = _date(basis["date"])
         out = []
         for n in self.store.iter_records("note"):
             if (n.category or "").upper() != "POLICY_DOC":
@@ -178,16 +241,11 @@ class Case:
             linked = n.rule_id == self.rule_id
             if not (linked or "ALL" in covered or (mine & covered)):
                 continue
-            eff = _date(n.effective_date)
-            as_of = _date(self.as_of)
-            status = (n.source_status or "").upper()
-            in_effect: Optional[bool]
-            if as_of is None:
-                in_effect = None
-            else:
-                in_effect = eff is not None and eff <= as_of and status not in ("SUPERSEDED", "WITHDRAWN", "DRAFT")
+            state, reason = effectiveness(n.source_status, n.effective_date, on)
             out.append({"note": n, "linked_by": "rule_id" if linked else "portfolio coverage",
-                        "authoritative": (n.authority or "").upper() == "AUTHORITATIVE", "in_effect": in_effect})
+                        "authoritative": (n.authority or "").upper() == "AUTHORITATIVE",
+                        "in_effect": state == "EFFECTIVE", "effective_status": state, "effective_reason": reason,
+                        "policy_date": basis["date"]})
         return sorted(out, key=lambda p: p["note"].note_id)
 
     def dictionary(self) -> list[DictionaryTerm]:
@@ -305,8 +363,11 @@ class Case:
             "in_scope_positions": ev.selected_positions, "out_of_scope_positions": out_of_scope,
             "missing_inputs": missing, "error": ev.error if ev.outcome == "ERROR" else None,
             "recorded_expected": rec.expected_result, "recorded_actual": rec.actual_result,
-            "matches_recorded_actual": None if actual is None else ev.outcome == actual,
-            "matches_recorded_expected": None if expected is None else ev.outcome == expected,
+            # a recorded result counts only when it states PASS or BREACH; a missing result or a recorded error is
+            # not something a local replay can reproduce
+            "recorded_actual_comparable": actual in COMPARABLE,
+            "matches_recorded_actual": (ev.outcome == actual) if actual in COMPARABLE else None,
+            "matches_recorded_expected": (ev.outcome == expected) if expected in COMPARABLE else None,
             "trace": ev.trace, "evaluator": "simplified local evaluator over fictional inputs; not the target engine",
         }
 

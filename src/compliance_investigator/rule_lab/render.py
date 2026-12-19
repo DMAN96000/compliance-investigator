@@ -56,6 +56,15 @@ def _retest_lines(items: list[dict[str, Any]], checks: dict[str, Any]) -> list[s
     return out
 
 
+def _policy_date_lines(session: dict[str, Any]) -> list[str]:
+    basis = session.get("policy_date") or {}
+    if basis.get("date"):
+        return [f"  Policy date: {basis['date']} ({basis['source']})"]
+    return [f"  Policy date: UNRESOLVED ({basis.get('source') or 'no case'})",
+            "  Needed: the as-of date on which policy effectiveness is judged; rerun with --as-of YYYY-MM-DD. "
+            "No policy can validate a change or LEAVE_AS_IS until then."]
+
+
 def card(session: dict[str, Any]) -> str:
     """Short analyst-facing summary of every turn."""
     lines: list[str] = []
@@ -88,16 +97,23 @@ def _investigation_card(session: dict[str, Any], turn: dict[str, Any], checks: d
     decision = effective_decision(turn)
     if turn["status"] != "ACCEPTED":
         lines = [f"{rule}: {decision} - no validated recommendation ({turn['status'].lower()})"]
+        if session.get("policy_date") is not None:
+            lines += _policy_date_lines(session)
         if turn.get("model_error"):
             lines.append(f"  Model: {turn['model_error']}" + (f" [{turn['diagnostics']}]" if turn.get("diagnostics") else ""))
         lines.append("  The model's answer was not accepted:")
         lines += [f"  - {v}" for v in turn["violations"]]
+        ran = [c["check_id"] for c in turn["tool_calls"] if c.get("check_id") in checks]
+        if ran:
+            lines.append("  Local replays run during the investigation (simplified evaluator, fictional inputs; shown "
+                         "for information only, they validate no decision):")
+            lines += [f"    {_check_line(checks[c])}" for c in ran]
         return lines
     a, v = turn["answer"], turn["verified"]
     tag = {"PROPOSE_CHANGE": "proposed only, not applied; validate in the target engine before use",
            "HOLD": "no configuration change; resolve the missing fact first",
            "LEAVE_AS_IS": "no configuration change; the result is expected"}[decision]
-    lines = [f"{rule}: {decision} ({tag})", f"Issue: {a['issue']}", "Why:"]
+    lines = [f"{rule}: {decision} ({tag})"] + _policy_date_lines(session) + [f"Issue: {a['issue']}", "Why:"]
     lines += [f"  - {c['text']} [{', '.join(c['evidence'])}]" for c in a["why"]]
     if a["proposed_changes"]:
         lines.append("Change (fictional Rule Lab configuration schema, not platform syntax):")
@@ -126,7 +142,8 @@ def report(session: dict[str, Any]) -> str:
            "> SYNTHETIC: fictional data. " + session["configuration_notice"] +
            " Local checks use the repository's simplified evaluator; they are not target-engine results. "
            "Nothing was applied.", "",
-           f"- As-of date: {session.get('as_of') or 'not given'}",
+           f"- Policy date: {(session.get('policy_date') or {}).get('date') or 'UNRESOLVED'} "
+           f"({(session.get('policy_date') or {}).get('source') or 'no case'})",
            f"- Model adapter: {session.get('adapter')} ({session.get('model')})", "",
            "## Summary", "", "```", card(session), "```", ""]
     for turn in session["turns"]:
@@ -138,6 +155,11 @@ def report(session: dict[str, Any]) -> str:
             out += ["| Field | Current |" + (" Proposed |" if after else ""), "|---|---|" + ("---|" if after else "")]
             for k, x in v["configuration_before"].items():
                 out.append(f"| {k} | {_n(x)} |" + (f" {_n(after.get(k))} |" if after else ""))
+            out.append("")
+        for p in v.get("policy_support") or []:
+            out.append(f"- Policy support for {p['field']} -> {_n(p['to'])}: "
+                       f"{', '.join(p['supported_by']) or 'NONE (no effective governing policy states it)'}")
+        if v.get("policy_support"):
             out.append("")
         if v.get("proof"):
             out += ["Proof of fix (independent replay by the validator):", ""]

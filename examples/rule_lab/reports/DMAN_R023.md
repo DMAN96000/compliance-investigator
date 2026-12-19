@@ -2,13 +2,14 @@
 
 > SYNTHETIC: fictional data. Fictional Rule Lab configuration schema and pseudo-expressions over synthetic data. This is not the syntax of any real compliance platform. Local checks use the repository's simplified evaluator; they are not target-engine results. Nothing was applied.
 
-- As-of date: 2026-12-08
+- Policy date: 2026-12-08 (explicit as-of date)
 - Model adapter: scripted (scripted-model)
 
 ## Summary
 
 ```
 DMAN_R023: HOLD (no configuration change; resolve the missing fact first)
+  Policy date: 2026-12-08 (explicit as-of date)
 Issue: DMAN_R023 is configured as its guideline requires (per issuer, SUM, 10% of NAV), but SEC020 in DMAN_TEST_023 has no FIELD_ISSUER_ID, so its holding cannot be assigned to an issuer [CHK1]. This is a missing reference-data mapping, not a coding defect.
 Why:
   - The guideline limits exposure to any single issuer to 10% of NAV; the rule groups by ISSUER_ID, sums weights and uses 10%. [DMAN-IPS-021, DMAN_R023]

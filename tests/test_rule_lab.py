@@ -216,7 +216,8 @@ def test_unsupported_threshold_changes_are_rejected(ws):
         bad = rec(S.R015_RECOMMENDATION, proposed_changes=changes)
         _, first = run(ws, "DMAN_R015", S.R015_QUESTION, R015_PRE + [final(bad)] * 2)
         assert first["status"] == "REJECTED"
-        assert any("threshold 3 is not a limit stated" in v for v in first["violations"]), first["violations"]
+        assert any("change to 'threshold' has no affirmative policy support" in v and "a limit of 3" in v
+                   for v in first["violations"]), first["violations"]
     # R026: raising the limit to 70% would make the recorded test pass, but no governing policy states 70%
     pass_it = rec(S.R026_RECOMMENDATION, decision="PROPOSE_CHANGE",
                   proposed_changes=[{"field": "threshold", "from": 60, "to": 70}],
@@ -227,7 +228,8 @@ def test_unsupported_threshold_changes_are_rejected(ws):
     steps = S.r026_steps()[:-1] + [final(pass_it)] * 2
     _, first = run(ws, "DMAN_R026", S.R026_QUESTION, steps)
     assert first["status"] == "REJECTED" and effective_decision(first) == "HOLD"
-    assert any("threshold 70 is not a limit stated" in v for v in first["violations"])
+    assert any("change to 'threshold' has no affirmative policy support" in v and "a limit of 70" in v
+               for v in first["violations"]), first["violations"]
 
 
 def test_leave_as_is_on_the_defective_rule_is_rejected(ws):
@@ -309,8 +311,11 @@ def test_policy_effectiveness_follows_the_explicit_as_of_date(ws):
     _, first = run(ws, "DMAN_R015", S.R015_QUESTION, steps, as_of="2025-12-20")  # before IPS-001 took effect
     assert first["status"] == "REJECTED"
     assert any("DMAN-IPS-001 is not in effect on 2025-12-20" in v for v in first["violations"])
+    # without --as-of the single dated recorded test under review supplies the policy date, visibly
     s, first = run(ws, "DMAN_R015", S.R015_QUESTION, S.r015_steps()[:4], as_of=None)
-    assert first["status"] == "ACCEPTED" and first["verified"]["warnings"]  # effectiveness not checked, and said so
+    assert first["status"] == "ACCEPTED", first["violations"]
+    assert first["verified"]["policy_date"]["date"] == "2026-12-03"
+    assert "DMAN_TEST_015" in first["verified"]["policy_date"]["source"]
 
 
 def test_model_sees_case_records_only(ws):

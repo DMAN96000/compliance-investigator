@@ -2,13 +2,14 @@
 
 > SYNTHETIC: fictional data. Fictional Rule Lab configuration schema and pseudo-expressions over synthetic data. This is not the syntax of any real compliance platform. Local checks use the repository's simplified evaluator; they are not target-engine results. Nothing was applied.
 
-- As-of date: 2026-12-08
+- Policy date: 2026-12-08 (explicit as-of date)
 - Model adapter: scripted (scripted-model)
 
 ## Summary
 
 ```
 DMAN_R015: PROPOSE_CHANGE (proposed only, not applied; validate in the target engine before use)
+  Policy date: 2026-12-08 (explicit as-of date)
 Issue: DMAN_R015 adds up position weights per security (grouping SECURITY_ID), so FERN's two holdings are tested separately at 3% and 4% and both pass. Per issuer, FERN is 7% of NAV, above the 5% limit.
 Why:
   - The governing guideline limits exposure to a single corporate issuer to 5% of NAV. [DMAN-IPS-001]
@@ -66,6 +67,8 @@ Question: DMAN_R015 was rejected: it passes test DMAN_TEST_015 even though FERN'
 | portfolios | ['DMAN_GE'] | ['DMAN_GE'] |
 | status | REJECTED | REJECTED |
 | version | 3 | 3 |
+
+- Policy support for grouping -> ISSUER_ID: DMAN-IPS-001
 
 Proof of fix (independent replay by the validator):
 

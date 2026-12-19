@@ -94,12 +94,14 @@ class RuleLabTools:
             n = p["note"]
             out.append({"note_id": n.note_id, "text": n.text, "authority": n.authority, "status": n.source_status,
                         "effective_date": n.effective_date, "linked_by": p["linked_by"],
-                        "portfolios": n.extra.get("portfolios"), "in_effect_as_of": p["in_effect"],
+                        "portfolios": n.extra.get("portfolios"), "in_effect": p["in_effect"],
+                        "effective_status": p["effective_status"], "effective_reason": p["effective_reason"],
                         "source_ref": n.source.ref_id})
-        return {"rule_id": self.case.rule_id, "rule_portfolios": self.case.rule.portfolios, "as_of": self.case.as_of,
-                "policies": out,
-                "basis": "in_effect_as_of is computed from the effective date and status on the explicit as-of date; "
-                         "null when no as-of date was given"}
+        basis = self.case.policy_date()
+        return {"rule_id": self.case.rule_id, "rule_portfolios": self.case.rule.portfolios,
+                "policy_date": basis["date"], "policy_date_source": basis["source"], "policies": out,
+                "basis": "only effective_status EFFECTIVE (a recognised effective status and an effective date on or before "
+                         "policy_date) can support a decision; draft, ended, future or unresolved policies cannot"}
 
     def _field(self, name: str) -> dict[str, Any]:
         terms = [d for d in self.case.dictionary() if d.field == name]

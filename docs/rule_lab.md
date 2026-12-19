@@ -40,7 +40,7 @@ New deterministic tools, bound to the rule under investigation (`rule_lab/tools.
 
 | Tool | Returns |
 |---|---|
-| `get_applicable_policies` | Policy records linked to the rule or whose `portfolios` cover it (`ALL` included), with authority, status, effective date and `in_effect_as_of` for the explicit as-of date |
+| `get_applicable_policies` | Policy records linked to the rule or whose `portfolios` cover it (`ALL` included), with authority, status, effective date, `effective_status` and its reason on the case's `policy_date` (and where that date came from) |
 | `get_field_definitions` | Data-dictionary entries for one `FIELD_` id and whether the case has it |
 | `replay_test` | Replays a recorded test's inputs with the existing simplified evaluator, on the current configuration or with what-if changes to `grouping`, `aggregation`, `threshold`, `security_filter`, `calculation_field`. Returns `CHK<n>` with groups, per-position contributions, missing inputs, out-of-scope positions and the formula trace. Data values cannot be supplied. |
 | `assess_change_impact` | Whether changing a configuration field or a `CALC_`/`FILTER_` definition is confined to this rule; lists shared definitions and the other rules using them. Returns `IMP<n>`. |
@@ -63,23 +63,44 @@ refused (`rule_lab/answer.py`).
 - Changes: only the five editable configuration fields; `from` equals the current value; `to` is a defined
   calculation or filter, a parsable filter over fields the case has, a known grouping whose data field exists, or a
   known aggregation. Anything else (including setting a data value such as an issuer) is refused.
-- `PROPOSE_CHANGE`: a governing policy that is authoritative, covers the rule and is in effect on the as-of date; the
-  changed configuration agrees with that policy's explicit wording (threshold, bound direction, grouping,
-  aggregation, via the existing requirement-signal extractor); a new threshold must be a percentage written in a
-  governing policy; independent replay of each applicable recorded test reproduces the observed result on the current
-  configuration and the expected result on the proposed one; no position with missing inputs is dropped from scope;
-  the retest has one expected flag and one expected non-flag on the proposed configuration.
+- Policy date: an explicit `--as-of` date; otherwise the date of the recorded test under review when there is
+  exactly one dated, replayable, applicable test (labelled "date of recorded test ... (no as-of date was given)");
+  otherwise UNRESOLVED. The card and report always show the date used and its source. The clock is never read.
+- Policy status on that date: `EFFECTIVE` needs a recognised effective status (IN_EFFECT, EFFECTIVE, ACTIVE,
+  CURRENT, APPROVED, FINAL, ADOPTED) and a valid effective date on or before the policy date. Everything else is
+  `DRAFT`, `ENDED` (withdrawn, superseded, ...), `NOT_YET_EFFECTIVE` or `UNRESOLVED` (no or unknown status, no valid
+  effective date, no policy date). Every governing policy cited for `PROPOSE_CHANGE` or `LEAVE_AS_IS` must be
+  `EFFECTIVE`. With no policy date the validator asks for `HOLD` and the card says to rerun with `--as-of`. Local
+  replays from a rejected turn are still listed, labelled as information that validates no decision.
+- `PROPOSE_CHANGE`: affirmative support for each changed field from a governing policy that is authoritative,
+  covers the rule and is `EFFECTIVE`. Not contradicting a policy is not support. Support means:
+  - grouping or aggregation: the policy's wording yields that grouping or aggregation signal;
+  - threshold: the new value is a percentage written in the policy;
+  - calculation: the policy names the calculation by id or by its defined name;
+  - security filter: the filter is `FIELD == 'v'` / `FIELD IN (...)` conditions joined by AND. For each field it
+    restricts, the policy names exactly the same values through data-dictionary terms that carry a value.
+  An unsupported filter change also names the positions it would drop, e.g. "SEC018 in DMAN_TEST_026 (BREACH ->
+  PASS)". The changed configuration also must not contradict an explicit policy signal. Independent replay of each
+  applicable recorded test must reproduce a comparable recorded result (PASS or BREACH, see below) on the current
+  configuration and give the expected result on the proposed one. No position with missing inputs may be dropped
+  from scope. The retest needs one expected flag and one expected non-flag on the proposed configuration.
+- Reproduction: a local replay reproduces a recorded result only when that result is PASS or BREACH and equal to
+  the replay. A missing recorded actual or a recorded error (`ERROR: ...`) is never reproduced by a local PASS or
+  BREACH. Such a test cannot prove a fix or confirm `LEAVE_AS_IS`.
 - `HOLD`: no change; at least one missing fact with a lookup; every missing input found by replay is named (field and
   position).
-- `LEAVE_AS_IS`: no change; a governing policy the current configuration does not contradict; replay reproduces the
-  recorded result with no missing inputs.
+- `LEAVE_AS_IS`: no change; an `EFFECTIVE`, authoritative governing policy states the current limit and none is
+  contradicted; replay reproduces a comparable recorded result with no missing inputs.
 - Retest items that cite a check must match what it computed, on the configuration they claim. Items without a check
   are shown as proposed target-engine tests, not as executed results.
 - Conflicting records: if the rule's records disagree, or a calculation or filter in its dependency closure has
   several records with different expressions (for example the same id imported from two datasets), replays are
   refused and only `HOLD` is accepted.
-- Impact: a `RULE_LOCAL` claim needs an `IMP` for each changed field that says so; plain-text claims such as
-  "rule-local" or "no other rules" without one are rejected.
+- Impact: claims are bound to the fields the proposal changes. Every cited `IMP` must assess a changed field. An
+  assessment of a shared calculation or filter the proposal leaves untouched is rejected as evidence. `RULE_LOCAL`
+  needs such an `IMP` for each changed field. `SHARED` needs one that shows shared impact, and it can only list the
+  rules those assessments name. Plain-text claims are rejected without a matching assessment: "rule-local" or "no
+  other rules", and also "also affects ..." or "shared impact".
 
 An answer with violations gets one correction request listing them. If it is still invalid the turn is `REJECTED`,
 the recommendation is withheld and the analyst sees `HOLD` with the reasons. A failed model call is `INCOMPLETE`.
@@ -93,7 +114,9 @@ inputs, and a small data dictionary. It contains case records only: no expected 
 benchmark documents. The runtime package (`rule_lab/`) does not import it; a test enforces that.
 
 The scripted replies for the demo (`synthetic/dman_scripted_replies.py`) stand in for a live model. They are validated
-exactly like live answers. Test expectations are in `tests/test_rule_lab.py`.
+exactly like live answers. Test expectations are in `tests/test_rule_lab.py`; end-to-end CLI regressions for the
+validator (policy support, policy date and status, reproduction, impact binding) are in
+`tests/test_rule_lab_cli_regressions.py`.
 
 ## Assumptions made for this checkpoint
 
@@ -117,13 +140,18 @@ exactly like live answers. Test expectations are in `tests/test_rule_lab.py`.
 - A scripted pass proves the workflow and the validator, not model quality. Live model reasoning is unverified.
 - "Supports the claim" is checked structurally (right kind of evidence, replay results, policy wording signals), not
   semantically. Numbers written in prose (for example "$90M") are not checked; numbers in checks are computed.
-- Policy-wording checks rely on the existing phrase-matching extractor; wording it does not recognise yields no
-  signal, so the check is silent rather than wrong. "Between 30% and 60%" produces no bound signal.
+- Policy-wording checks rely on the existing phrase-matching extractor. Wording it does not recognise yields no
+  signal: contradiction checks stay silent, and affirmative-support checks fail closed, so the answer is rejected.
+  A legitimate change can therefore be rejected when the policy phrases it in words the extractor does not know.
+  "Between 30% and 60%" produces no bound signal. Filter support needs data-dictionary terms with values. The
+  committed fixture has none, so every filter change on it is unsupported.
+- The case-date fallback trusts the recorded test's date. It does not check whether the test was run with the
+  policy set that was in force that day.
 - Proof of fix needs a recorded test with structured inputs and an expected PASS/BREACH. Without one the validator
   requires HOLD.
 - Replays use the simplified local evaluator, not a target engine. Boundary and missing-data tests that the case has
   no recorded inputs for are proposed, not executed.
-- The plain-text impact-claim check is a keyword heuristic.
+- The plain-text impact-claim checks are keyword heuristics.
 - Follow-ups cannot revise the recommendation; start a new investigation for that.
 - Baseline comparison: the existing deterministic `investigate` returns NEEDS_INFORMATION for all three DMAN cases
   (it does not identify R015's grouping defect). No systematic comparison across the 30-case benchmark was run.

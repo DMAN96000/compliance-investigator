@@ -2,13 +2,14 @@
 
 > SYNTHETIC: fictional data. Fictional Rule Lab configuration schema and pseudo-expressions over synthetic data. This is not the syntax of any real compliance platform. Local checks use the repository's simplified evaluator; they are not target-engine results. Nothing was applied.
 
-- As-of date: 2026-12-08
+- Policy date: 2026-12-08 (explicit as-of date)
 - Model adapter: scripted (scripted-model)
 
 ## Summary
 
 ```
 DMAN_R026: LEAVE_AS_IS (no configuration change; the result is expected)
+  Policy date: 2026-12-08 (explicit as-of date)
 Issue: DMAN_R026 is right to flag DMAN_TEST_026: equity exposure is $90M of physical equity plus $15M of delta-adjusted option exposure, 70% of the $150M NAV, above the 60% maximum [CHK1].
 Why:
   - The guideline caps equity exposure at 60% of NAV and requires derivatives used for equity exposure to be measured delta-adjusted. [DMAN-IPS-008, DMAN-IPS-019]
