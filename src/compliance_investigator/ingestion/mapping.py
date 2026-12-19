@@ -39,6 +39,8 @@ FIELD_SYNONYMS: dict[str, dict[str, list[str]]] = {
         "calculation_field": ["calculation_field", "calculation", "calc_field", "calculation_id", "measure"],
         "threshold": ["threshold", "limit", "limit_value", "threshold_value"],
         "threshold_unit": ["threshold_unit", "unit", "limit_unit"],
+        "threshold_operator": ["threshold_operator", "operator", "comparison_operator", "trigger_operator"],
+        "currency": ["currency", "threshold_currency", "ccy"],
         "aggregation": ["aggregation", "aggregation_method", "aggregate"],
         "grouping": ["grouping", "group_by", "grouping_level"],
         "portfolios": ["portfolios", "portfolio_assignments", "portfolio_codes", "assigned_portfolios"],
@@ -52,6 +54,9 @@ FIELD_SYNONYMS: dict[str, dict[str, list[str]]] = {
         "timestamp": ["timestamp", "created_at", "date", "note_date"],
         "text": ["text", "note", "note_text", "comment", "body"],
         "category": ["category", "note_category", "note_type"],
+        "authority": ["authority", "source_authority", "authority_level"],
+        "source_status": ["source_status", "document_status", "status", "note_status"],
+        "effective_date": ["effective_date", "effective_from", "in_force_from"],
     },
     "calculation": {
         "definition_id": ["definition_id", "calc_id", "calculation_id", "calculation_field", "field_id"],

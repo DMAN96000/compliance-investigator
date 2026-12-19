@@ -44,10 +44,17 @@ from ..models.investigation import (
     InvestigationResult,
     InvestigationStatus,
     ModelInfo,
+    NextStep,
+    ParameterChange,
     ProposedCorrection,
     RequirementSignal,
+    SourceAssessment,
     StepRecord,
     Support,
+    ThresholdDecision,
+    ThresholdReview,
+    ThresholdStatement,
+    ThresholdValue,
     UnresolvedQuestion,
     ValidationTest,
 )
@@ -64,6 +71,7 @@ from ..retrieval.service import RetrievalService, is_stated, rule_config, rule_c
 from ..storage.database import Store
 from .evidence import EvidenceLedger, looks_like_instruction
 from .requirements import TextSignals, canonical_threshold, extract
+from .threshold_review import Outcome, applies as threshold_review_applies, review_threshold
 from .validation import (
     NamedConfig,
     is_discriminating,
@@ -78,7 +86,7 @@ GAP_TYPES = {
     BlockerType.DUPLICATE_RECORD,  # only at BLOCKER severity: records of the rule disagree (authority unresolved)
     BlockerType.MISSING_DEFINITION, BlockerType.MISSING_FILTER, BlockerType.MISSING_REFERENCE_DATA,
     BlockerType.CIRCULAR_DEPENDENCY, BlockerType.UNSUPPORTED_SYNTAX, BlockerType.CONFLICTING_EVIDENCE,
-    BlockerType.TESTING_EVIDENCE_GAP,
+    BlockerType.TESTING_EVIDENCE_GAP, BlockerType.MISSING_AUTHORITATIVE_TARGET, BlockerType.NOT_YET_EFFECTIVE,
 }
 FLIP = {"<=": ">=", ">=": "<=", "<": ">", ">": "<"}
 _ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -139,8 +147,12 @@ class _Cand:
 
 
 class _Ctx:
-    def __init__(self, engine: "InvestigationEngine", rule: ComplianceRule, occurrences: list[ComplianceRule], blocker: Optional[str]):
+    def __init__(self, engine: "InvestigationEngine", rule: ComplianceRule, occurrences: list[ComplianceRule], blocker: Optional[str],
+                 review_date: Optional[str] = None):
         self.engine = engine
+        self.review_date = review_date
+        self.threshold_review: Optional[Outcome] = None
+        self.threshold_refs: dict[str, Any] = {}
         self.store = engine.store
         self.retrieval = engine.retrieval
         self.index: DefinitionIndex = engine.retrieval.index
@@ -255,14 +267,15 @@ class InvestigationEngine:
         self.max_similar = max_similar
 
     # ================================================================ entry
-    def investigate(self, rule_id: str, blocker: Optional[str] = None) -> InvestigationResult:
+    def investigate(self, rule_id: str, blocker: Optional[str] = None, review_date: Optional[str] = None) -> InvestigationResult:
+        """``review_date`` (YYYY-MM-DD) is the as-of date for source effectiveness; it is never taken from the clock."""
         self.retrieval.refresh()
         created = self.clock()
         inv_id = self.id_factory(rule_id)
         occurrences = self.retrieval.rule_records(rule_id)
         if not occurrences:
             return self._not_found(inv_id, rule_id, created, blocker)
-        ctx = _Ctx(self, occurrences[0], occurrences, blocker)
+        ctx = _Ctx(self, occurrences[0], occurrences, blocker, review_date)
 
         self._step1_load(ctx)
         self._step2_requirement(ctx)
@@ -569,11 +582,15 @@ class InvestigationEngine:
         names = []
         for check in (self._check_unit, self._check_threshold_value, self._check_operator, self._check_filter_logic,
                       self._check_scope, self._check_grouping, self._check_aggregation, self._check_basis,
-                      self._check_note_conflicts, self._check_test_applicability, self._check_testing_evidence):
+                      self._check_note_conflicts, self._check_test_applicability, self._check_testing_evidence,
+                      self._check_threshold_review):
             check(ctx)
             names.append(check.__name__.replace("_check_", ""))
+        tr = ctx.threshold_review
         ctx.step("6. Identify possible blockers", f"ran deterministic checks: {', '.join(names)}; "
-                 f"{sum(1 for f in ctx.findings if f.severity == 'BLOCKER')} blocker-level finding(s)")
+                 f"{sum(1 for f in ctx.findings if f.severity == 'BLOCKER')} blocker-level finding(s)"
+                 + ("" if tr is None else f"; threshold review as of {tr.review_date or 'no review date'}: {tr.decision}"
+                    + (f" ({tr.gap})" if tr.gap else "") + f", {len(tr.sources)} source(s) assessed"))
 
     # --- units ------------------------------------------------------------
     def _check_unit(self, ctx: _Ctx) -> None:
@@ -1272,6 +1289,107 @@ class InvestigationEngine:
             ctx.finding(FindingKind.OBSERVED_FACT, BlockerType.CONTEXT,
                         f"Testing status from test records: {ts.value}.", [chk] + test_refs, "INFO", "testing_evidence")
 
+    # --- threshold review against typed authoritative sources ------------
+    def _check_threshold_review(self, ctx: _Ctx) -> None:
+        """Runs last so it can see thresholds other checks derived. Only when typed review data exists."""
+        r = ctx.rule
+        if not threshold_review_applies(r, ctx.notes):
+            return
+        others = [(c.key, ch[2]) for c in ctx.cands.values() for ch in c.changes if ch[0] == "threshold"]
+        out = review_threshold(r, ctx.notes, ctx.review_date, others)
+        ctx.threshold_review = out
+        src_refs: dict[str, str] = {}
+        for v in out.sources:
+            src_refs[v.note.note_id] = ctx.ledger.record_field(
+                v.note, "text", f"Source {v.note.note_id} (authority {v.authority or 'not stated'}, status "
+                f"{v.status or 'not stated'}, effective {v.effective or 'not stated'}): {v.role}",
+                etype=EvidenceType.DOCUMENT)
+        rule_refs = [ctx.rule_ev("threshold", "Configured threshold")]
+        if r.threshold_operator is not None:
+            rule_refs.append(ctx.rule_ev("threshold_operator", "Configured firing operator"))
+        if r.currency is not None:
+            rule_refs.append(ctx.rule_ev("currency", "Configured threshold currency"))
+        elif _unit(r, "threshold_unit"):
+            rule_refs.append(ctx.rule_ev("threshold_unit", "Configured threshold unit"))
+        chk = ctx.ledger.check("threshold_review", f"Threshold review as of {out.review_date or 'no review date'}: {out.decision}",
+                               out.reason)
+        ctx.threshold_refs = {"sources": src_refs, "rule": rule_refs, "check": chk}
+        just = [src_refs[i] for i in out.justifying if i in src_refs]
+        if out.decision == "CHANGE_SUPPORTED":
+            ctx.finding(FindingKind.DETERMINISTIC_FINDING,
+                        BlockerType.INCORRECT_THRESHOLD, out.reason, rule_refs + just + [chk], "BLOCKER", "threshold_review")
+            h = ctx.hyp("threshold_review", f"The threshold does not meet the in-force authoritative target ({', '.join(out.justifying)}).",
+                        BlockerType.INCORRECT_THRESHOLD, True, just + [chk])
+            ctx.cand(_Cand(
+                key="threshold_review", hyp=h.key, target_type="rule", target_id=r.rule_id, changes=list(out.changes),
+                support=Support.SUPPORTED, reason=out.reason, supporting=just + [chk],
+                impact=f"Only the threshold of {r.rule_id} changes; other parameters are not reviewed by this path"
+                       + (f" ({', '.join(out.not_reviewed)})" if out.not_reviewed else "") + ".",
+                validation="Run one case just below and one at the target in the target engine; only the latter should fire.",
+                uncertainty=f"Decided as of {out.review_date} from typed source metadata; the source text was parsed "
+                            "conservatively and should be confirmed by the reviewer."))
+        elif out.decision == "CONFIGURATION_CORRECT":
+            ctx.finding(FindingKind.DETERMINISTIC_FINDING, BlockerType.CONTEXT, out.reason, rule_refs + just + [chk],
+                        "INFO", "threshold_review")
+        else:
+            refs = rule_refs + just + [chk]
+            ctx.finding(FindingKind.DETERMINISTIC_FINDING, BlockerType(out.gap or "MISSING_AUTHORITATIVE_TARGET"),
+                        f"Threshold review hold: {out.reason}", refs, "BLOCKER", "threshold_review")
+            ctx.question(f"{out.next_action} Missing: {'; '.join(out.missing)}.",
+                         "No threshold change can be recommended until an unambiguous in-force authoritative target exists.",
+                         refs, "policy owner")
+        if out.future_note and out.decision != "HOLD":
+            fut = [src_refs[i] for i in out.future_ids if i in src_refs]
+            ctx.finding(FindingKind.OBSERVED_FACT, BlockerType.CONTEXT,
+                        f"A future authoritative target is not applied before its effective date: {out.future_note}.",
+                        fut + [chk], "INFO", "threshold_review")
+
+    def _threshold_review_result(self, ctx: _Ctx, status: InvestigationStatus, corrections: list[ProposedCorrection],
+                                 key_to_cid: dict[str, str]) -> Optional[ThresholdReview]:
+        out = ctx.threshold_review
+        if out is None:
+            return None
+        refs = ctx.threshold_refs
+        decision, reason = out.decision, out.reason
+        nxt = NextStep(type=out.next_type, action=out.next_action, source_ids=out.next_ids)  # type: ignore[arg-type]
+        missing = list(out.missing)
+        cid = key_to_cid.get("threshold_review")
+        recommended = any(c.correction_id == cid and c.recommended for c in corrections)
+        other = [f for f in ctx.findings if f.severity in ("BLOCKER", "WARNING") and f.check != "threshold_review"]
+        if decision == "CHANGE_SUPPORTED" and not (status == InvestigationStatus.POSSIBLE_RESOLUTION and recommended):
+            decision = "HOLD"
+            blockers = (", ".join(f"{f.finding_id} ({f.blocker_type.value})" for f in other)
+                        or ", ".join(q.question_id for q in ctx.questions) or "the overall assessment")
+            reason = f"{out.reason} The change is withheld because other findings block the investigation: {blockers}."
+            missing.append(f"resolution of {blockers}")
+            nxt = NextStep(type="RESOLVE_OTHER_FINDINGS", action=f"Resolve {blockers} before submitting the threshold change.",
+                           source_ids=out.next_ids)
+        elif decision == "CONFIGURATION_CORRECT" and status != InvestigationStatus.NO_SUPPORTED_RESOLUTION:
+            blockers = (", ".join(f"{f.finding_id} ({f.blocker_type.value})" for f in other)
+                        or ", ".join(q.question_id for q in ctx.questions) or "the overall assessment")
+            nxt = NextStep(type="RESOLVE_OTHER_FINDINGS", action=f"The threshold needs no change; resolve {blockers}.",
+                           source_ids=out.next_ids)
+
+        def tv(d: Optional[dict]) -> Optional[ThresholdValue]:
+            return None if d is None else ThresholdValue(**d)
+
+        return ThresholdReview(
+            review_date=out.review_date, decision=ThresholdDecision(decision), reason=reason,
+            configured=ThresholdValue(**out.configured), target=tv(out.target), comparison=out.comparison,  # type: ignore[arg-type]
+            stricter_allowed=out.stricter_allowed,
+            recommended_change=[ParameterChange(parameter=p, current=a, proposed=b) for p, a, b in out.changes]
+            if decision == "CHANGE_SUPPORTED" else [],
+            correction_id=cid if decision == "CHANGE_SUPPORTED" else None,
+            justifying_source_ids=list(out.justifying), missing=missing,
+            sources=[SourceAssessment(source_id=v.note.note_id, authority=v.authority, status=v.status,
+                                      effective_date=v.effective, role=v.role, reason=v.reason,  # type: ignore[arg-type]
+                                      evidence_ref=refs["sources"][v.note.note_id]) for v in out.sources],
+            statements=[ThresholdStatement(source_id=s.source_id, role=role, passage=s.passage,  # type: ignore[arg-type]
+                                           value=ThresholdValue(amount=s.amount, unit=s.unit, operator=s.operator),
+                                           complete=s.complete, problem=s.problem) for role, s in out.statements],
+            not_reviewed=list(out.not_reviewed), next_step=nxt,
+            evidence_refs=list(dict.fromkeys(refs["rule"] + [refs["check"]])))
+
     # ============================================================== step 7
     def _step7_tests(self, ctx: _Ctx) -> None:
         defs = ctx.index.definitions()
@@ -1470,6 +1588,13 @@ class InvestigationEngine:
                          + (", and the recorded configuration evaluates to the expected test result" if unexplained else "")
                          + ". No configuration change is supported by the evidence.")
 
+        tr = ctx.threshold_review
+        if tr is not None and tr.decision == "CONFIGURATION_CORRECT" and status == InvestigationStatus.NO_SUPPORTED_RESOLUTION:
+            rationale = (f"Threshold review as of {tr.review_date}: {tr.reason} No configuration change is supported."
+                         + (f" Parameters outside this review were not assessed: {', '.join(tr.not_reviewed)}." if tr.not_reviewed else ""))
+        elif tr is not None and tr.decision == "HOLD" and status == InvestigationStatus.NEEDS_INFORMATION:
+            rationale = f"Threshold review as of {tr.review_date or 'no review date'}: {tr.reason} " + rationale
+
         hyp_ids = {h.key: f"H{i + 1}" for i, h in enumerate(ctx.hyps.values())}
         corrections = []
         for i, c in enumerate(cands, start=1):
@@ -1498,13 +1623,15 @@ class InvestigationEngine:
         blockers = list(dict.fromkeys(f.blocker_type for f in ctx.findings if f.severity in ("BLOCKER", "WARNING")
                                       and f.blocker_type not in (BlockerType.CONTEXT, BlockerType.UNTRUSTED_CONTENT)))
         summary = self._summary(ctx, status, blockers, corrections)
+        threshold_review = self._threshold_review_result(ctx, status, corrections, key_to_cid)
         result = InvestigationResult(
             investigation_id=inv_id, rule_id=ctx.rule.rule_id, created_at=created, status=status, status_rationale=rationale,
             summary=summary, identified_blocker_types=blockers, analyst_context=ctx.blocker,
             target_configuration={**rule_config(ctx.rule), "description": ctx.rule.description, "source_ref": ctx.rule.source.ref_id},
             requirement_signals=ctx.signals, findings=ctx.findings, evidence=ctx.ledger.items, hypotheses=hypotheses,
             proposed_corrections=corrections, configuration_differences=ctx.diffs, missing_information=ctx.questions,
-            validation_tests=ctx.vtests, suggested_analyst_note=self._analyst_note(ctx, status, corrections),
+            validation_tests=ctx.vtests, threshold_review=threshold_review,
+            suggested_analyst_note=self._analyst_note(ctx, status, corrections),
             steps=ctx.steps + [StepRecord(step="10. Generate report", detail=f"status {status.value}")],
             model=ModelInfo(adapter="deterministic-engine", mode="offline", model_used=False, succeeded=True),
         )

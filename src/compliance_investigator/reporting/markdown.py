@@ -97,6 +97,49 @@ def render_markdown(result: InvestigationResult) -> str:
             w(f"| {s.attribute} | {_cell(val)} | {s.origin}{' (explicit)' if s.explicit else ' (claim)'} | "
               f"\"{_cell(s.passage)}\" | [{s.evidence_ref}] |")
 
+    if r.threshold_review is not None:
+        tr = r.threshold_review
+
+        def val(v: Any) -> str:
+            if v is None:
+                return "none"
+            amount = "?" if v.amount is None else _fmt(v.amount)
+            unit = "(no unit)" if v.unit is None else v.unit
+            text = f"{amount}%" if unit == "%" else f"{unit} {amount}"
+            return f"{v.operator or '(no operator)'} {text}"
+
+        w("")
+        w("## Threshold review")
+        w("")
+        w(f"**Decision: {tr.decision.value}** (review date {tr.review_date or 'not given'}). {_cell(tr.reason)}")
+        w("")
+        w(f"- Configured: {val(tr.configured)}")
+        w(f"- Authoritative target: {val(tr.target)}" + (f" ({tr.comparison.lower().replace('_', ' ')})" if tr.comparison else ""))
+        if tr.stricter_allowed is not None:
+            w(f"- Stricter than target allowed: {'yes' if tr.stricter_allowed else 'no (the governing text requires the exact value)'}")
+        for ch in tr.recommended_change:
+            w(f"- Recommended change ({tr.correction_id}, pending review): {ch.parameter}: {_fmt(ch.current)} -> {_fmt(ch.proposed)}")
+        w(f"- Justifying sources: {', '.join(tr.justifying_source_ids) or 'none'}")
+        w(f"- Next step: **{tr.next_step.type}** - {_cell(tr.next_step.action)}"
+          + (f" (sources: {', '.join(tr.next_step.source_ids)})" if tr.next_step.source_ids else ""))
+        for m in tr.missing:
+            w(f"- Missing: {_cell(m)}")
+        if tr.not_reviewed:
+            w(f"- Not reviewed by this path: {', '.join(tr.not_reviewed)}")
+        w("")
+        w("| Source | Authority | Status | Effective | Role | Why | Evidence |")
+        w("|---|---|---|---|---|---|---|")
+        for sa in tr.sources:
+            w(f"| {_cell(sa.source_id)} | {_cell(sa.authority or '-')} | {_cell(sa.status or '-')} | "
+              f"{_cell(sa.effective_date or '-')} | {sa.role} | {_cell(sa.reason)} | [{sa.evidence_ref}] |")
+        if tr.statements:
+            w("")
+            w("| Source | Role | Statement read | Value | Complete |")
+            w("|---|---|---|---|---|")
+            for st in tr.statements:
+                w(f"| {_cell(st.source_id)} | {st.role} | \"{_cell(st.passage)}\" | {val(st.value)} | "
+                  f"{'yes' if st.complete else 'no: ' + _cell(st.problem)} |")
+
     w("")
     w("## Findings")
     labels = {"OBSERVED_FACT": "Observed facts", "DETERMINISTIC_FINDING": "Deterministic findings", "INFERENCE": "Inferences"}

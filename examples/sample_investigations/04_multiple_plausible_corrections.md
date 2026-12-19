@@ -185,7 +185,7 @@ No configuration was changed by this investigation.
 - **3. Inspect configuration**: status=BLOCKED; category=CONCENTRATION; rule_type=LIMIT; expression=CALC_POSITION_MV <= 5; security_filter=FILTER_ALL_POSITIONS; calculation_field=CALC_POSITION_MV; threshold=5; threshold_unit=PERCENT; aggregation=SUM; grouping=ISSUER; portfolios=['PF_ELM_CREDIT']
 - **4. Investigate dependencies**: direct ['CALC_POSITION_MV', 'FILTER_ALL_POSITIONS'], indirect ['FIELD_ASSET_CLASS', 'FIELD_POSITION_VALUE'], missing [], cycles [], unsupported []
 - **5. Search comparable rules**: 5 comparable rule(s): RULE_01001 (3 difference(s)), RULE_01065 (3 difference(s)), RULE_01019 (4 difference(s)), RULE_01044 (4 difference(s)), RULE_01050 (4 difference(s))
-- **6. Identify possible blockers**: ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence; 1 blocker-level finding(s)
+- **6. Identify possible blockers**: ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence, threshold_review; 1 blocker-level finding(s)
 - **7. Develop hypotheses**: 1 hypothesis(es); re-evaluated failed tests ['TEST_0110']
 - **8. Evaluate potential corrections**: calc:CALC_POSITION_WEIGHT_PCT_NAV: PLAUSIBLE (2 field change(s)); calc:CALC_POSITION_WEIGHT_PCT_TMV: PLAUSIBLE (2 field change(s))
 - **9. Identify validation requirements**: 2 validation test(s); discriminating: ['VT1', 'VT2']

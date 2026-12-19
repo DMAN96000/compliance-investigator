@@ -70,6 +70,8 @@ class BlockerType(str, Enum):
     UNEXPLAINED_TEST_FAILURE = "UNEXPLAINED_TEST_FAILURE"
     DUPLICATE_RECORD = "DUPLICATE_RECORD"
     UNTRUSTED_CONTENT = "UNTRUSTED_CONTENT"
+    MISSING_AUTHORITATIVE_TARGET = "MISSING_AUTHORITATIVE_TARGET"  # no unambiguous in-force target for the threshold
+    NOT_YET_EFFECTIVE = "NOT_YET_EFFECTIVE"  # the only authoritative target takes effect after the review date
     CONTEXT = "CONTEXT"  # informational finding, not a blocker
 
 
@@ -199,6 +201,88 @@ class RequirementSignal(BaseModel):
     evidence_ref: str
 
 
+class ThresholdDecision(str, Enum):
+    CHANGE_SUPPORTED = "CHANGE_SUPPORTED"  # the rule is less sensitive than an unambiguous in-force authoritative target
+    CONFIGURATION_CORRECT = "CONFIGURATION_CORRECT"  # equal to the target, or stricter where stricter is allowed
+    HOLD = "HOLD"  # missing, contradictory, ambiguous, non-comparable or not-yet-effective evidence
+
+
+class ThresholdValue(BaseModel):
+    amount: Optional[float] = None
+    unit: Optional[str] = None  # ISO currency code or "%"
+    operator: Optional[str] = None  # ">=", ">", "<=", "<": the condition under which the rule fires
+
+
+class SourceAssessment(BaseModel):
+    source_id: str  # original identifier of the source record, unchanged
+    authority: Optional[str] = None
+    status: Optional[str] = None
+    effective_date: Optional[str] = None
+    role: Literal["CURRENT_TARGET", "FUTURE_TARGET", "NOT_USED"]
+    reason: str
+    evidence_ref: str
+
+
+class ThresholdStatement(BaseModel):
+    source_id: str
+    role: Literal["CURRENT_TARGET", "FUTURE_TARGET"]
+    passage: str
+    value: ThresholdValue
+    complete: bool  # amount, explicit unit and operator all stated
+    problem: Optional[str] = None
+
+
+class ParameterChange(BaseModel):
+    parameter: str
+    current: Any
+    proposed: Any
+
+
+class NextStep(BaseModel):
+    type: Literal[
+        "SUBMIT_CHANGE_FOR_REVIEW", "NO_CHANGE_NEEDED", "WAIT_FOR_EFFECTIVE_DATE", "RESOLVE_CONFLICT",
+        "CLARIFY_TARGET", "PROVIDE_AUTHORITATIVE_EVIDENCE", "PROVIDE_RULE_CONFIGURATION", "PROVIDE_REVIEW_DATE",
+        "RESOLVE_OTHER_FINDINGS",
+    ]
+    action: str
+    source_ids: list[str] = Field(default_factory=list)
+
+
+class ThresholdReview(BaseModel):
+    """Evidence-backed review of one comparable threshold against typed authoritative sources."""
+
+    review_date: Optional[str] = None  # explicit; never taken from the clock
+    decision: ThresholdDecision
+    reason: str
+    configured: ThresholdValue
+    target: Optional[ThresholdValue] = None
+    comparison: Optional[Literal["EQUAL", "STRICTER", "LESS_STRICT"]] = None
+    stricter_allowed: Optional[bool] = None
+    recommended_change: list[ParameterChange] = Field(default_factory=list)
+    correction_id: Optional[str] = None
+    justifying_source_ids: list[str] = Field(default_factory=list)
+    missing: list[str] = Field(default_factory=list)
+    sources: list[SourceAssessment] = Field(default_factory=list)
+    statements: list[ThresholdStatement] = Field(default_factory=list)
+    not_reviewed: list[str] = Field(default_factory=list)  # rule parameters outside this review
+    next_step: NextStep
+    evidence_refs: list[str] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "ThresholdReview":
+        ids = {s.source_id for s in self.sources}
+        stray = [i for i in self.justifying_source_ids + self.next_step.source_ids if i not in ids]
+        if stray:
+            raise ValueError(f"threshold review cites sources it did not assess: {stray}")
+        if (self.decision == ThresholdDecision.CHANGE_SUPPORTED) != bool(self.recommended_change):
+            raise ValueError("a recommended threshold change is required for, and only for, CHANGE_SUPPORTED")
+        if self.decision != ThresholdDecision.HOLD and (self.target is None or not self.justifying_source_ids):
+            raise ValueError(f"{self.decision.value} requires a target and the source ids that set it")
+        if self.decision == ThresholdDecision.HOLD and not self.missing:
+            raise ValueError("HOLD must say what is missing")
+        return self
+
+
 class StepRecord(BaseModel):
     step: str
     detail: str
@@ -233,6 +317,7 @@ class InvestigationResult(BaseModel):
     configuration_differences: list[ConfigurationDifference] = Field(default_factory=list)
     missing_information: list[UnresolvedQuestion] = Field(default_factory=list)
     validation_tests: list[ValidationTest] = Field(default_factory=list)
+    threshold_review: Optional[ThresholdReview] = None
     suggested_analyst_note: str
     steps: list[StepRecord] = Field(default_factory=list)
     model: ModelInfo
@@ -266,6 +351,13 @@ class InvestigationResult(BaseModel):
             check(d.evidence_refs + d.explaining_evidence, f"difference vs {d.compared_rule_id}")
         for s in self.requirement_signals:
             check([s.evidence_ref], f"requirement signal {s.attribute}")
+        if self.threshold_review is not None:
+            tr = self.threshold_review
+            check(tr.evidence_refs + [s.evidence_ref for s in tr.sources], "threshold review")
+            if tr.decision == ThresholdDecision.CHANGE_SUPPORTED:
+                rec = {c.correction_id for c in self.proposed_corrections if c.recommended}
+                if self.status != InvestigationStatus.POSSIBLE_RESOLUTION or tr.correction_id not in rec:
+                    raise ValueError("a supported threshold change must be the recommended correction of a POSSIBLE_RESOLUTION")
         hyp_ids = {h.hypothesis_id for h in self.hypotheses}
         for c in self.proposed_corrections:
             if c.hypothesis_id and c.hypothesis_id not in hyp_ids:

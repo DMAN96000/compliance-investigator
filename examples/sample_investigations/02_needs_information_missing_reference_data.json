@@ -509,6 +509,7 @@
     }
   ],
   "validation_tests": [],
+  "threshold_review": null,
   "suggested_analyst_note": "Investigation of RULE_01090: status NEEDS_INFORMATION.\n- Reference list REF_RESTRICTED_ISSUERS (used by FILTER_RESTRICTED_ISSUERS) has no entries in the ingested reference data.\n- Open question: Supply the reference data for REF_RESTRICTED_ISSUERS (or confirm its source).\nNo configuration was changed by this investigation.",
   "steps": [
     {
@@ -533,7 +534,7 @@
     },
     {
       "step": "6. Identify possible blockers",
-      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence; 1 blocker-level finding(s)"
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence, threshold_review; 1 blocker-level finding(s)"
     },
     {
       "step": "7. Develop hypotheses",

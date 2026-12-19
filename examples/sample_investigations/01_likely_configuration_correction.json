@@ -1159,6 +1159,7 @@
       "disclaimer": "Computed by the supported-subset evaluator on synthetic inputs. It is not equivalent to a real compliance calculation engine; run the scenario in the target engine to validate."
     }
   ],
+  "threshold_review": null,
   "suggested_analyst_note": "Investigation of RULE_01025: status POSSIBLE_RESOLUTION.\n- Unit mismatch: CALC_GROSS_DERIV_EXPOSURE_PCT_NAV produces PERCENT values but the threshold 250,000,000 is in CURRENCY. The comparison mixes incompatible measures.\n- Proposed (C1, pending validation): calculation_field: CALC_GROSS_DERIV_EXPOSURE_PCT_NAV -> CALC_GROSS_DERIV_EXPOSURE.\nNo configuration was changed by this investigation.",
   "steps": [
     {
@@ -1183,7 +1184,7 @@
     },
     {
       "step": "6. Identify possible blockers",
-      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence; 1 blocker-level finding(s)"
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence, threshold_review; 1 blocker-level finding(s)"
     },
     {
       "step": "7. Develop hypotheses",

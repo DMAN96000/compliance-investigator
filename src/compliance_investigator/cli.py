@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any, Optional
@@ -141,12 +142,30 @@ def _adapter(args: argparse.Namespace):
         raise SystemExit(2)
 
 
-def _investigate_and_save(ws, rule_id: str, context: Optional[str], adapter, quiet: bool = False):
-    result = ws.investigate(rule_id, context, adapter)
+def _review_date(text: str) -> str:
+    """argparse type: an explicit calendar date, YYYY-MM-DD. There is no default; the clock is never used."""
+    import datetime as _dt
+
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", text or ""):
+        raise argparse.ArgumentTypeError(f"review date must be YYYY-MM-DD, got {text!r}")
+    try:
+        _dt.date.fromisoformat(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"review date {text!r} is not a valid calendar date") from None
+    return text
+
+
+def _investigate_and_save(ws, rule_id: str, context: Optional[str], adapter, quiet: bool = False,
+                          review_date: Optional[str] = None):
+    result = ws.investigate(rule_id, context, adapter, review_date=review_date)
     paths = ws.save(result)
     if not quiet:
         print(f"{result.investigation_id}: {rule_id} -> {result.status.value}")
         print(f"  {result.summary}")
+        if result.threshold_review is not None:
+            tr = result.threshold_review
+            print(f"  Threshold review ({tr.review_date or 'no review date'}): {tr.decision.value}; "
+                  f"next step {tr.next_step.type}" + (f" [{', '.join(tr.next_step.source_ids)}]" if tr.next_step.source_ids else ""))
         if not result.model.succeeded:
             print(f"  ! model call failed: {result.model.error}")
         print(f"  JSON:   {paths['json']}")
@@ -158,7 +177,7 @@ def cmd_investigate(args: argparse.Namespace) -> int:
     adapter = _adapter(args)
     ws = _ws(args)
     try:
-        result, _ = _investigate_and_save(ws, args.rule_id, args.context, adapter)
+        result, _ = _investigate_and_save(ws, args.rule_id, args.context, adapter, review_date=args.review_date)
     finally:
         ws.close()
     return 0 if result.status.value != "INVESTIGATING" else 3
@@ -335,6 +354,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--model", choices=("offline", "anthropic"), default="offline",
                     help="offline (default, no network) or anthropic (needs the optional extra and credentials)")
     sp.add_argument("--model-name", default=None, help="model id for --model anthropic (default claude-opus-5-5)")
+    sp.add_argument("--review-date", type=_review_date, default=None,
+                    help="as-of date (YYYY-MM-DD) for source effectiveness in the threshold review; never taken from the clock")
     sp = add("investigations", cmd_investigations, "List saved investigations.")
     sp.add_argument("--rule-id")
     sp.add_argument("--limit", type=int, default=50)

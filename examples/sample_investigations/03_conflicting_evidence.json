@@ -838,6 +838,7 @@
       "disclaimer": "Computed by the supported-subset evaluator on synthetic inputs. It is not equivalent to a real compliance calculation engine; run the scenario in the target engine to validate."
     }
   ],
+  "threshold_review": null,
   "suggested_analyst_note": "Investigation of RULE_01100: status NEEDS_INFORMATION.\n- Sources disagree on the basis: GROSS per E3; NET per E4. A later note is not assumed to supersede an earlier one.\n- Open question: Which statement about the basis is authoritative (GROSS vs NET)?\nNo configuration was changed by this investigation.",
   "steps": [
     {
@@ -862,7 +863,7 @@
     },
     {
       "step": "6. Identify possible blockers",
-      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence; 1 blocker-level finding(s)"
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence, threshold_review; 1 blocker-level finding(s)"
     },
     {
       "step": "7. Develop hypotheses",

@@ -144,6 +144,11 @@ class ComplianceRule(_Record):
     calculation_field: Optional[str] = None
     threshold: Optional[float] = None
     threshold_unit: Unit = Unit.UNKNOWN
+    # Operator under which the rule fires (">=" fires at or above the threshold), as given by the source.
+    # Kept as text; the threshold review normalizes it and never infers it from the expression.
+    threshold_operator: Optional[str] = None
+    # ISO currency code of a monetary threshold, when the source states it.
+    currency: Optional[str] = None
     aggregation: Aggregation = Aggregation.UNKNOWN
     grouping: Grouping = Grouping.UNKNOWN
     portfolios: list[str] = Field(default_factory=list)
@@ -166,6 +171,11 @@ class RuleNote(_Record):
     timestamp: Optional[str] = None
     text: str
     category: Optional[str] = None
+    # Typed source metadata, kept verbatim. Only the threshold review reads them: a source can set a
+    # target only when its authority, status and effective date say it governs on the review date.
+    authority: Optional[str] = None
+    source_status: Optional[str] = None
+    effective_date: Optional[str] = None
 
     record_type: Literal["note"] = "note"
 

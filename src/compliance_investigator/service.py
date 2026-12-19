@@ -52,9 +52,11 @@ class Workspace:
         return reports
 
     def investigate(self, rule_id: str, analyst_context: Optional[str] = None,
-                    adapter: Optional[ModelAdapter] = None, **agent_kwargs: Any) -> InvestigationResult:
+                    adapter: Optional[ModelAdapter] = None, review_date: Optional[str] = None,
+                    **agent_kwargs: Any) -> InvestigationResult:
+        """``review_date`` (YYYY-MM-DD) is the explicit as-of date for the threshold review."""
         agent = InvestigationAgent(self.engine, adapter, **agent_kwargs)
-        return agent.investigate(rule_id, analyst_context)
+        return agent.investigate(rule_id, analyst_context, review_date=review_date)
 
     def save(self, result: InvestigationResult) -> dict[str, Path]:
         """Persist a validated result: ``investigations/<id>/result.json`` + ``report.md`` and the SQLite index."""

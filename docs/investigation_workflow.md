@@ -51,6 +51,37 @@ without guessing.
     - any remaining defect or plausible or contested hypothesis → `NEEDS_INFORMATION`;
     - otherwise → `NO_SUPPORTED_RESOLUTION`.
 
+## Threshold review
+
+An offline, evidence-backed comparison of one threshold with typed authoritative sources, as of an
+explicit review date (`investigate RULE --review-date YYYY-MM-DD`; the clock is never used). It runs
+last in step 6 and only when typed review data exists (see the data model).
+
+1. **Sources.** A source can set a target only if `authority` is `AUTHORITATIVE`, `source_status` says it
+   is in force (`IN_EFFECT`, `IN_FORCE`, `EFFECTIVE`, `ACTIVE`, `CURRENT`, `SIGNED`, `APPROVED`,
+   `ADOPTED`) and `effective_date` is a readable date on or before the review date. A later date makes it
+   a future target. Superseded, pending, unrecognized or undated sources, and every `SUPPORTING`,
+   `INFORMAL` or `NONE` source, are listed as not used with the reason and their original id.
+2. **Statements.** From governing sources only, in sentences about when an alert fires: an amount with
+   an explicit unit (ISO currency code or percent) and an operator ("at or above", "or more", "exceeds",
+   ...). A missing unit or operator, a negated operator, or several amounts in one source is not guessed.
+   In "from A to B", A is the prior value.
+3. **Decision.**
+   - `HOLD` (status `NEEDS_INFORMATION`, no recommendation) when there is no review date; no governing
+     source; only a future target (`NOT_YET_EFFECTIVE`, next step `WAIT_FOR_EFFECTIVE_DATE`); two
+     different in-force targets (`CONFLICTING_EVIDENCE`; a later document is not assumed to supersede an
+     earlier one); an incomplete statement; a different unit (no conversion) or direction; or a rule
+     whose unit or operator is not stated. `missing` says exactly what is needed.
+   - `CONFIGURATION_CORRECT` when the rule equals the target or fires on a superset of its cases
+     (stricter). Stricter is allowed unless the governing text requires the exact value ("exactly",
+     "must not be more sensitive than", ...). A future target that differs is reported and scheduled.
+   - `CHANGE_SUPPORTED` when the rule is less sensitive: one `SUPPORTED` correction of `threshold`
+     and/or `threshold_operator` to the target, citing the governing source ids.
+4. **Output.** `threshold_review` holds the decision, configured and target values, the recommended
+   change, `justifying_source_ids`, `missing`, every source assessed, every statement read, rule
+   parameters outside the review (`not_reviewed`) and `next_step` (`type`, `action`, `source_ids`). A
+   change is withheld (`HOLD`, `RESOLVE_OTHER_FINDINGS`) if other findings block the investigation.
+
 ## Minimal correction principle
 
 Candidates change as few fields as possible. When an explicit threshold disagrees with a percentage

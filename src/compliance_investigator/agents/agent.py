@@ -147,8 +147,9 @@ class InvestigationAgent:
         self.max_seconds = max_seconds
         self.monotonic = monotonic
 
-    def investigate(self, rule_id: str, analyst_context: Optional[str] = None) -> InvestigationResult:
-        result = self.engine.investigate(rule_id, analyst_context)
+    def investigate(self, rule_id: str, analyst_context: Optional[str] = None,
+                    review_date: Optional[str] = None) -> InvestigationResult:
+        result = self.engine.investigate(rule_id, analyst_context, review_date=review_date)
         if self.adapter is None:
             return result
         registry = ToolRegistry(self.engine.retrieval)
@@ -210,6 +211,14 @@ class InvestigationAgent:
             "offline or fix the model configuration."
         )
         data["summary"] = "INCOMPLETE investigation (model call failed). " + result.summary
+        tr = data.get("threshold_review")
+        if tr and tr["decision"] != "HOLD":
+            # the threshold decision is part of the withheld outcome
+            tr["missing"] = list(tr["missing"]) + [f"a completed investigation (the engine had reached {tr['decision']})"]
+            tr["reason"] = f"Withheld: the investigation is incomplete. {tr['reason']}"
+            tr.update(decision="HOLD", recommended_change=[], correction_id=None,
+                      next_step={"type": "RESOLVE_OTHER_FINDINGS", "source_ids": tr["next_step"]["source_ids"],
+                                 "action": "Re-run offline or fix the model configuration, then review again."})
         data["model"] = info.model_dump()
         data["narrative"] = None
         return InvestigationResult.model_validate(data)

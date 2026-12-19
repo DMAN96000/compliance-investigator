@@ -28,14 +28,20 @@ Every record also keeps:
 
 | Model | Key fields |
 |---|---|
-| `ComplianceRule` | `rule_id`, name, description, `status` (workflow), category, rule_type, expression, security_filter, calculation_field, threshold, threshold_unit, aggregation, grouping, portfolios |
-| `RuleNote` | `note_id`, rule_id, author, timestamp, text, category |
+| `ComplianceRule` | `rule_id`, name, description, `status` (workflow), category, rule_type, expression, security_filter, calculation_field, threshold, threshold_unit, `threshold_operator` (firing condition, e.g. `>=`), `currency` (ISO code), aggregation, grouping, portfolios |
+| `RuleNote` | `note_id`, rule_id, author, timestamp, text, category, `authority`, `source_status`, `effective_date` (typed source metadata, kept verbatim) |
 | `CalculationDefinition` | `definition_id`, expression, unit, scale, declared_dependencies |
 | `ReusableFilter` | `filter_id`, expression, declared_references |
 | `TestResult` | `test_id`, rule_id, scenario, expected_result, actual_result, outcome, timestamp, `scenario_inputs` (structured positions, when available) |
 | `ReferenceListEntry` | `list_id` (REF_...), value |
 | `DictionaryTerm` | `term` → `field`, value (maps words such as "derivative" to `FIELD_ASSET_CLASS = DERIVATIVE`) |
 | `DocumentChunk` | text chunks of TXT/MD documents with line ranges |
+
+**Threshold review.** When a rule has a threshold and either a `threshold_operator` or a linked source
+with a typed `authority`, the result carries `threshold_review` (see
+[investigation workflow](investigation_workflow.md#threshold-review)). Otherwise it is `null` and nothing
+else changes. Mapping synonyms: `operator`/`comparison_operator`/`trigger_operator`, `currency`/`ccy`,
+`authority`/`source_authority`, `status`/`document_status` (on notes), `effective_date`/`effective_from`.
 
 Units: `CURRENCY`, `PERCENT` (0–100), `RATIO`, `BPS`, `COUNT`, `DAYS`, `UNKNOWN`.
 

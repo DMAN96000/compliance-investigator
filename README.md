@@ -79,6 +79,7 @@ transaction (`REFRESHED`). Identical content under a different dataset name is s
 ```bash
 compliance-investigator investigate RULE_01025
 compliance-investigator investigate RULE_01070 --context "Blocked after the March review"
+compliance-investigator investigate RULE_X --review-date 2027-03-01   # threshold review as of an explicit date
 compliance-investigator rules --status BLOCKED
 compliance-investigator show-rule RULE_01025
 compliance-investigator deps RULE_01025           # also accepts CALC_... / FILTER_... ids
@@ -147,6 +148,9 @@ docs/            architecture, data model, investigation workflow, integration g
   wording can be missed. When that happens the engine asks rather than guesses.
 - Validation scenarios are computed by a simplified evaluator. They show which configurations differ;
   they are not a substitute for running the test in the real compliance engine.
+- The threshold review covers one comparable threshold (amount, unit, firing operator). Windows, day
+  types, exclusions, lists, counts, cutoffs, tiers and currency conversion are not reviewed; they are
+  named in `not_reviewed` instead.
 - Similarity is deterministic feature and keyword scoring. There are no embeddings or vector search.
 - Single-user, local SQLite. See [docs/deployment_notes.md](docs/deployment_notes.md).
 

@@ -161,7 +161,7 @@ No configuration was changed by this investigation.
 - **3. Inspect configuration**: status=BLOCKED; category=EXPOSURE; rule_type=LIMIT; expression=CALC_GROSS_DERIV_EXPOSURE_PCT_NAV <= 100; security_filter=FILTER_DERIVATIVES; calculation_field=CALC_GROSS_DERIV_EXPOSURE_PCT_NAV; threshold=100; threshold_unit=PERCENT; aggregation=SUM; grouping=PORTFOLIO; portfolios=['PF_DUNE_MACRO']
 - **4. Investigate dependencies**: direct ['CALC_GROSS_DERIV_EXPOSURE_PCT_NAV', 'FILTER_DERIVATIVES'], indirect ['CALC_GROSS_DERIV_EXPOSURE', 'FIELD_ASSET_CLASS', 'FIELD_NOTIONAL', 'FIELD_PORTFOLIO_NAV'], missing [], cycles [], unsupported []
 - **5. Search comparable rules**: 5 comparable rule(s): RULE_01022 (1 difference(s)), RULE_01089 (1 difference(s)), RULE_01004 (3 difference(s)), RULE_01047 (3 difference(s)), RULE_01068 (3 difference(s))
-- **6. Identify possible blockers**: ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence; 1 blocker-level finding(s)
+- **6. Identify possible blockers**: ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence, threshold_review; 1 blocker-level finding(s)
 - **7. Develop hypotheses**: 1 hypothesis(es); re-evaluated failed tests ['TEST_0109']
 - **8. Evaluate potential corrections**: calc:CALC_NET_DERIV_EXPOSURE_PCT_NAV: CONTESTED (2 field change(s))
 - **9. Identify validation requirements**: 2 validation test(s); discriminating: ['VT1', 'VT2']
