@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7106",
+      "rule_name": "Rapid Reversal Alert",
+      "purpose": "Alert when a payment of at least the minimum amount is reversed within the window.",
+      "status": "ACTIVE",
+      "min_amount": 5000,
+      "currency": "USD",
+      "reversal_window_minutes": 30
+    }
+  ]
+}

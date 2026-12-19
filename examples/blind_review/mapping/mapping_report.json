@@ -1,0 +1,834 @@
+{
+  "pack_name": "Rule Review Test Pack (fictional)",
+  "pack_version": "1.0",
+  "review_as_of_date": "2027-03-01",
+  "pack_level_gaps": [
+    "source_authority_rules (pack-level policy on which sources count) - no input field; the engine has no notion of source authority",
+    "decision_options / next_step_types - the engine has its own statuses and does not emit these labels"
+  ],
+  "cases": [
+    {
+      "case_id": "CASE-01",
+      "rule_id": "RL-7101",
+      "source_ids": [
+        "SRC-1101",
+        "SRC-1102",
+        "SRC-1103"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "threshold_amount": {
+            "typed": "threshold"
+          },
+          "currency": "extra",
+          "threshold_operator": "extra",
+          "window": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule currency='USD': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule threshold_operator='>=': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule window='1 calendar day': no engine field; kept verbatim in extra, not used by the investigation",
+        "threshold_operator: the engine reads the operator only from a rule expression in its CALC_/FIELD_ dialect; this rule has no such expression",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-02",
+      "rule_id": "RL-7102",
+      "source_ids": [
+        "SRC-1201",
+        "SRC-1202",
+        "SRC-1203"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "threshold_amount": {
+            "typed": "threshold"
+          },
+          "currency": "extra",
+          "threshold_operator": "extra",
+          "window": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule currency='USD': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule threshold_operator='>=': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule window='1 calendar day': no engine field; kept verbatim in extra, not used by the investigation",
+        "threshold_operator: the engine reads the operator only from a rule expression in its CALC_/FIELD_ dialect; this rule has no such expression",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-03",
+      "rule_id": "RL-7103",
+      "source_ids": [
+        "SRC-1301",
+        "SRC-1302"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "dormancy_days": "extra",
+          "scope": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule dormancy_days=180: no engine field; kept verbatim in extra, not used by the investigation",
+        "rule scope='all accounts of client Orchard Row Fund': no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-04",
+      "rule_id": "RL-7104",
+      "source_ids": [
+        "SRC-1401",
+        "SRC-1402",
+        "SRC-1403"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "restricted_list": "extra",
+          "excluded_instrument_types": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule restricted_list='RIL-2027-02': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule excluded_instrument_types=['ETN', 'WARRANT']: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-05",
+      "rule_id": "RL-7105",
+      "source_ids": [
+        "SRC-1501",
+        "SRC-1502",
+        "SRC-1503"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "grace_business_days": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule grace_business_days=10: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-06",
+      "rule_id": "RL-7106",
+      "source_ids": [
+        "SRC-1601",
+        "SRC-1602",
+        "SRC-1603"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "min_amount": "extra",
+          "currency": "extra",
+          "reversal_window_minutes": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule min_amount=5000: no engine field; kept verbatim in extra, not used by the investigation",
+        "rule currency='USD': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule reversal_window_minutes=30: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-07",
+      "rule_id": "RL-7107",
+      "source_ids": [
+        "SRC-1701",
+        "SRC-1702"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "failure_count": "extra",
+          "window_length": "extra",
+          "window_day_type": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule failure_count=4: no engine field; kept verbatim in extra, not used by the investigation",
+        "rule window_length=3: no engine field; kept verbatim in extra, not used by the investigation",
+        "rule window_day_type='CALENDAR': no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-08",
+      "rule_id": "RL-7108",
+      "source_ids": [
+        "SRC-1801",
+        "SRC-1802",
+        "SRC-1803"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "threshold_amount": {
+            "typed": "threshold"
+          },
+          "currency": "extra",
+          "excluded_account_groups": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule currency='USD': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule excluded_account_groups=[]: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-09",
+      "rule_id": "RL-7109",
+      "source_ids": [
+        "SRC-1901",
+        "SRC-1902"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "list": "extra",
+          "threshold_amount": {
+            "typed": "threshold"
+          },
+          "currency": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule list='SJL-2027-Q1': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule currency='USD': no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-10",
+      "rule_id": "RL-7110",
+      "source_ids": [
+        "SRC-2001",
+        "SRC-2002",
+        "SRC-2003"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "look_for": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule look_for='owner_change_event': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule status 'INACTIVE': not a recognized workflow status; normalizes to UNKNOWN (original kept in original_values)",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-11",
+      "rule_id": "RL-7111",
+      "source_ids": [
+        "SRC-2101",
+        "SRC-2102"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "cutoff_time_local": "extra",
+          "client": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule cutoff_time_local='16:00': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule client='Fernwick Partners': no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-12",
+      "rule_id": "RL-7120",
+      "source_ids": [
+        "SRC-2201",
+        "SRC-2202"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "payment_count": "extra",
+          "max_payment_amount": "extra",
+          "currency": "extra",
+          "window": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule payment_count=10: no engine field; kept verbatim in extra, not used by the investigation",
+        "rule max_payment_amount=1000: no engine field; kept verbatim in extra, not used by the investigation",
+        "rule currency='USD': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule window='24 hours': no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-13",
+      "rule_id": "RL-7113",
+      "source_ids": [
+        "SRC-2301",
+        "SRC-2302",
+        "SRC-2303"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "threshold_amount": {
+            "typed": "threshold"
+          },
+          "currency": "extra",
+          "threshold_operator": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule currency='USD': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule threshold_operator='>=': no engine field; kept verbatim in extra, not used by the investigation",
+        "threshold_operator: the engine reads the operator only from a rule expression in its CALC_/FIELD_ dialect; this rule has no such expression",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    },
+    {
+      "case_id": "CASE-14",
+      "rule_id": "RL-7114",
+      "source_ids": [
+        "SRC-2401",
+        "SRC-2402",
+        "SRC-2403"
+      ],
+      "placement": {
+        "rule": {
+          "rule_id": {
+            "typed": "rule_id"
+          },
+          "rule_name": {
+            "typed": "name"
+          },
+          "purpose": {
+            "typed": "description"
+          },
+          "status": {
+            "typed": "status"
+          },
+          "flat_threshold_amount": {
+            "typed": "threshold"
+          },
+          "currency": "extra",
+          "tier_field_used": "extra"
+        },
+        "evidence": {
+          "authority": "extra",
+          "content": {
+            "typed": "text"
+          },
+          "date": {
+            "typed": "timestamp"
+          },
+          "effective_date": "extra",
+          "source_id": {
+            "typed": "note_id"
+          },
+          "source_type": {
+            "typed": "category"
+          },
+          "status": "extra",
+          "title": "extra"
+        },
+        "trigger": "context",
+        "review_as_of_date": "context"
+      },
+      "explicit_mapping_warnings": [],
+      "gaps": [
+        "rule currency='USD': no engine field; kept verbatim in extra, not used by the investigation",
+        "rule tier_field_used=False: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence authority: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence effective_date: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence status: no engine field; kept verbatim in extra, not used by the investigation",
+        "evidence title: no engine field; kept verbatim in extra, not used by the investigation",
+        "review_as_of_date and trigger: passed only as free-text --context; the engine has no as-of date and does not compare effective dates"
+      ]
+    }
+  ]
+}

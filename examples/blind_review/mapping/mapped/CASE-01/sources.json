@@ -1,0 +1,35 @@
+{
+  "notes": [
+    {
+      "source_id": "SRC-1101",
+      "source_type": "POLICY_DOC",
+      "title": "Transfer Monitoring Standard v4.0",
+      "date": "2026-12-10",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "Section 3.1: Single-day outbound transfers per account at or above USD 25,000 must generate an alert.",
+      "effective_date": "2027-01-01",
+      "rule_id": "RL-7101"
+    },
+    {
+      "source_id": "SRC-1102",
+      "source_type": "ALERT_SAMPLE",
+      "title": "January 2027 missed-activity extract",
+      "date": "2027-02-14",
+      "status": "FINAL",
+      "authority": "SUPPORTING",
+      "content": "Review of 40 accounts found 9 single-day outbound totals between USD 26,000 and USD 48,500 that produced no alert.",
+      "rule_id": "RL-7101"
+    },
+    {
+      "source_id": "SRC-1103",
+      "source_type": "TICKET",
+      "title": "Ticket: report column widths",
+      "date": "2027-02-02",
+      "status": "OPEN",
+      "authority": "INFORMAL",
+      "content": "Requester asks for wider columns on the monthly alert report. No rule logic discussed.",
+      "rule_id": "RL-7101"
+    }
+  ]
+}

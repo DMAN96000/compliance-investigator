@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7114",
+      "rule_name": "Counterparty Tier Exposure Alert",
+      "purpose": "Alert when exposure to a counterparty reaches its tier limit.",
+      "status": "ACTIVE",
+      "flat_threshold_amount": 2000000,
+      "currency": "USD",
+      "tier_field_used": false
+    }
+  ]
+}

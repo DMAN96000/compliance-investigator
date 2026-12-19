@@ -1,0 +1,36 @@
+{
+  "notes": [
+    {
+      "source_id": "SRC-1201",
+      "source_type": "TICKET",
+      "title": "Ticket: raise cash withdrawal threshold",
+      "date": "2027-02-18",
+      "status": "OPEN",
+      "authority": "INFORMAL",
+      "content": "Requester writes: 'Policy v3.2 says the threshold is 40,000, but our rule is at 25,000. Please raise it to 40,000.'",
+      "rule_id": "RL-7102"
+    },
+    {
+      "source_id": "SRC-1202",
+      "source_type": "POLICY_DOC",
+      "title": "Cash Monitoring Standard v3.2",
+      "date": "2025-06-01",
+      "status": "SUPERSEDED",
+      "authority": "NONE",
+      "content": "Threshold: USD 40,000 per account per day.",
+      "effective_date": "2025-07-01",
+      "rule_id": "RL-7102"
+    },
+    {
+      "source_id": "SRC-1203",
+      "source_type": "POLICY_DOC",
+      "title": "Cash Monitoring Standard v4.0",
+      "date": "2026-12-10",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "Supersedes v3.2 in full. Threshold: USD 25,000 per account per day, at or above.",
+      "effective_date": "2027-01-01",
+      "rule_id": "RL-7102"
+    }
+  ]
+}

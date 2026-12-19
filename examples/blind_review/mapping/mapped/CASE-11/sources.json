@@ -1,0 +1,26 @@
+{
+  "notes": [
+    {
+      "source_id": "SRC-2101",
+      "source_type": "CLIENT_INSTRUCTION",
+      "title": "Fernwick Partners: cutoff change",
+      "date": "2027-02-10",
+      "status": "SIGNED",
+      "authority": "AUTHORITATIVE",
+      "content": "Signed. Move the wire cutoff from 16:00 to 15:00 local time, effective 2027-04-15.",
+      "effective_date": "2027-04-15",
+      "rule_id": "RL-7111"
+    },
+    {
+      "source_id": "SRC-2102",
+      "source_type": "POLICY_DOC",
+      "title": "Client Instruction Standard v1.2",
+      "date": "2026-04-01",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "Signed instructions take effect on their stated effective date and must not be applied earlier.",
+      "effective_date": "2026-05-01",
+      "rule_id": "RL-7111"
+    }
+  ]
+}

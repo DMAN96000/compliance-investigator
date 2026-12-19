@@ -1,0 +1,35 @@
+{
+  "notes": [
+    {
+      "source_id": "SRC-1801",
+      "source_type": "TICKET",
+      "title": "Ticket: exclude account group AG-TREASURY-3",
+      "date": "2027-02-22",
+      "status": "OPEN",
+      "authority": "INFORMAL",
+      "content": "Requester asks to exclude AG-TREASURY-3 because alerts are routine. Attached: SRC-1802.",
+      "rule_id": "RL-7108"
+    },
+    {
+      "source_id": "SRC-1802",
+      "source_type": "ALERT_SAMPLE",
+      "title": "AG-TREASURY-3 alert review",
+      "date": "2027-02-22",
+      "status": "FINAL",
+      "authority": "SUPPORTING",
+      "content": "3 alerts reviewed by one analyst; all 3 judged false positives.",
+      "rule_id": "RL-7108"
+    },
+    {
+      "source_id": "SRC-1803",
+      "source_type": "POLICY_DOC",
+      "title": "Exclusion Governance Standard v1.0",
+      "date": "2026-05-01",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "An account group may be excluded only if a sample of at least 30 alerts, each reviewed by two analysts, shows at least 95% false positives.",
+      "effective_date": "2026-06-01",
+      "rule_id": "RL-7108"
+    }
+  ]
+}

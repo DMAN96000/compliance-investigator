@@ -1,0 +1,15 @@
+{
+  "description": "CASE-02 evidence",
+  "tables": {
+    "notes": {
+      "record_type": "note",
+      "fields": {
+        "note_id": "source_id",
+        "rule_id": "rule_id",
+        "timestamp": "date",
+        "text": "content",
+        "category": "source_type"
+      }
+    }
+  }
+}

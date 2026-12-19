@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7107",
+      "rule_name": "Repeated Failed Login Review",
+      "purpose": "Alert on repeated failed sign-ins for one user within the window.",
+      "status": "ACTIVE",
+      "failure_count": 4,
+      "window_length": 3,
+      "window_day_type": "CALENDAR"
+    }
+  ]
+}

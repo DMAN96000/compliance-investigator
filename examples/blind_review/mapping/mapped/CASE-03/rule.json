@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7103",
+      "rule_name": "Dormant Account Reactivation Alert",
+      "purpose": "Alert when an account is reactivated after being dormant for at least the dormancy period.",
+      "status": "ACTIVE",
+      "dormancy_days": 180,
+      "scope": "all accounts of client Orchard Row Fund"
+    }
+  ]
+}

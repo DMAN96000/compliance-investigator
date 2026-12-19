@@ -1,0 +1,15 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7104",
+      "rule_name": "Restricted Instrument Trade Alert",
+      "purpose": "Alert on trades in names on the restricted list, for in-scope instrument types.",
+      "status": "ACTIVE",
+      "restricted_list": "RIL-2027-02",
+      "excluded_instrument_types": [
+        "ETN",
+        "WARRANT"
+      ]
+    }
+  ]
+}

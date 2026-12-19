@@ -1,0 +1,36 @@
+{
+  "notes": [
+    {
+      "source_id": "SRC-1501",
+      "source_type": "POLICY_DOC",
+      "title": "Settlement Controls Standard v2.1, main body s4.2",
+      "date": "2027-01-05",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "Trades unsettled beyond 10 business days must be escalated.",
+      "effective_date": "2027-01-15",
+      "rule_id": "RL-7105"
+    },
+    {
+      "source_id": "SRC-1502",
+      "source_type": "POLICY_DOC",
+      "title": "Settlement Controls Standard v2.1, Annex B table 2",
+      "date": "2027-01-05",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "Escalation trigger: unsettled beyond 15 business days.",
+      "effective_date": "2027-01-15",
+      "rule_id": "RL-7105"
+    },
+    {
+      "source_id": "SRC-1503",
+      "source_type": "EMAIL",
+      "title": "Out-of-office reply from policy owner",
+      "date": "2027-02-26",
+      "status": "FINAL",
+      "authority": "INFORMAL",
+      "content": "The standard's owner is away until 2027-03-08. Delegate not named.",
+      "rule_id": "RL-7105"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7111",
+      "rule_name": "Wire Cutoff Breach Alert",
+      "purpose": "Alert on wires submitted after the client's cutoff time.",
+      "status": "ACTIVE",
+      "cutoff_time_local": "16:00",
+      "client": "Fernwick Partners"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "notes": [
+    {
+      "source_id": "SRC-1301",
+      "source_type": "CLIENT_INSTRUCTION",
+      "title": "Orchard Row Fund: dormancy period change",
+      "date": "2027-02-20",
+      "status": "PENDING_SIGNATURE",
+      "authority": "NONE",
+      "content": "Client asks to change the dormancy period from 180 to 365 days. The form has been completed but is not yet signed by an authorized signatory.",
+      "effective_date": "2027-03-01",
+      "rule_id": "RL-7103"
+    },
+    {
+      "source_id": "SRC-1302",
+      "source_type": "POLICY_DOC",
+      "title": "Dormancy Monitoring Standard v2.0",
+      "date": "2026-09-01",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "Default dormancy is 180 days. A client may choose any value up to 365 days only through a signed client instruction.",
+      "effective_date": "2026-10-01",
+      "rule_id": "RL-7103"
+    }
+  ]
+}

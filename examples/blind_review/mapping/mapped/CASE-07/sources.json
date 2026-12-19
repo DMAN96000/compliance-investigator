@@ -1,0 +1,25 @@
+{
+  "notes": [
+    {
+      "source_id": "SRC-1701",
+      "source_type": "POLICY_DOC",
+      "title": "Access Monitoring Standard v1.1",
+      "date": "2026-08-01",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "Alert when a user has 4 or more failed sign-ins within 3 business days (Mon-Fri, excluding bank holidays).",
+      "effective_date": "2026-09-01",
+      "rule_id": "RL-7107"
+    },
+    {
+      "source_id": "SRC-1702",
+      "source_type": "ALERT_SAMPLE",
+      "title": "User U-5521 failed sign-ins",
+      "date": "2027-02-10",
+      "status": "FINAL",
+      "authority": "SUPPORTING",
+      "content": "Failures: Fri 2027-02-05 x1, Mon 2027-02-08 x1, Tue 2027-02-09 x2. No alert was generated. No bank holidays in this period.",
+      "rule_id": "RL-7107"
+    }
+  ]
+}

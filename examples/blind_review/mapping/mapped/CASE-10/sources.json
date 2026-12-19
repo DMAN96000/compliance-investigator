@@ -1,0 +1,35 @@
+{
+  "notes": [
+    {
+      "source_id": "SRC-2001",
+      "source_type": "POLICY_DOC",
+      "title": "Ownership Monitoring Standard v2.2",
+      "date": "2026-12-01",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "This rule must be active from 2027-01-01.",
+      "effective_date": "2027-01-01",
+      "rule_id": "RL-7110"
+    },
+    {
+      "source_id": "SRC-2002",
+      "source_type": "CHANGE_LOG",
+      "title": "RL-7110 change log",
+      "date": "2026-11-30",
+      "status": "FINAL",
+      "authority": "SUPPORTING",
+      "content": "2026-11-30: deactivated for migration test. No reactivation entry recorded.",
+      "rule_id": "RL-7110"
+    },
+    {
+      "source_id": "SRC-2003",
+      "source_type": "NOTICE",
+      "title": "Migration test closure notice",
+      "date": "2026-12-05",
+      "status": "FINAL",
+      "authority": "SUPPORTING",
+      "content": "Migration test closed. No dependencies on RL-7110 remain.",
+      "rule_id": "RL-7110"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7109",
+      "rule_name": "Sanctioned Jurisdiction Payment Alert",
+      "purpose": "Alert on payments to or from jurisdictions on the sanctions list.",
+      "status": "ACTIVE",
+      "list": "SJL-2027-Q1",
+      "threshold_amount": 0,
+      "currency": "USD"
+    }
+  ]
+}

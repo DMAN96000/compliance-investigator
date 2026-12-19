@@ -1,0 +1,14 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7102",
+      "rule_name": "Cash Withdrawal Cluster Alert",
+      "purpose": "Alert when cash withdrawals per account in one day reach the policy amount.",
+      "status": "ACTIVE",
+      "threshold_amount": 25000,
+      "currency": "USD",
+      "threshold_operator": ">=",
+      "window": "1 calendar day"
+    }
+  ]
+}

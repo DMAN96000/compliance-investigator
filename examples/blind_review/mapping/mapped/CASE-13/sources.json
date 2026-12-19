@@ -1,0 +1,36 @@
+{
+  "notes": [
+    {
+      "source_id": "SRC-2301",
+      "source_type": "POLICY_DOC",
+      "title": "Cross-Border Payment Standard v3.0",
+      "date": "2026-12-15",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "Threshold is EUR 10,000. Rules configured in another currency must use the fixed rate in the FY2027 FX table (SRC-2302), not market rates.",
+      "effective_date": "2027-01-01",
+      "rule_id": "RL-7113"
+    },
+    {
+      "source_id": "SRC-2302",
+      "source_type": "REFERENCE_TABLE",
+      "title": "FY2027 fixed FX table",
+      "date": "2026-12-15",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "1 EUR = 1.10 USD. 1 EUR = 0.86 GBP. Valid 2027-01-01 to 2027-12-31.",
+      "effective_date": "2027-01-01",
+      "rule_id": "RL-7113"
+    },
+    {
+      "source_id": "SRC-2303",
+      "source_type": "NOTICE",
+      "title": "Market rate note",
+      "date": "2027-02-26",
+      "status": "FINAL",
+      "authority": "INFORMAL",
+      "content": "Informational: market rate on 2027-02-26 was 1 EUR = 1.04 USD.",
+      "rule_id": "RL-7113"
+    }
+  ]
+}

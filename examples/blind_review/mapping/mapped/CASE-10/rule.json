@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7110",
+      "rule_name": "Beneficial Owner Change Alert",
+      "purpose": "Alert when an account's recorded beneficial owner changes.",
+      "status": "INACTIVE",
+      "look_for": "owner_change_event"
+    }
+  ]
+}

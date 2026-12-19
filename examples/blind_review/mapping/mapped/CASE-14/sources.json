@@ -1,0 +1,35 @@
+{
+  "notes": [
+    {
+      "source_id": "SRC-2401",
+      "source_type": "POLICY_DOC",
+      "title": "Counterparty Exposure Standard v1.4",
+      "date": "2027-01-12",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "Limits by tier: Tier 1 USD 5,000,000; Tier 2 USD 2,000,000; Tier 3 USD 500,000.",
+      "effective_date": "2027-02-01",
+      "rule_id": "RL-7114"
+    },
+    {
+      "source_id": "SRC-2402",
+      "source_type": "FEED_NOTICE",
+      "title": "Data feed notice: counterparty_tier",
+      "date": "2027-02-20",
+      "status": "FINAL",
+      "authority": "SUPPORTING",
+      "content": "The counterparty_tier field is null for all records in production. It is expected to be populated from 2027-03-20.",
+      "rule_id": "RL-7114"
+    },
+    {
+      "source_id": "SRC-2403",
+      "source_type": "FIELD_DEFINITION",
+      "title": "counterparty_tier",
+      "date": "2027-02-20",
+      "status": "FINAL",
+      "authority": "SUPPORTING",
+      "content": "Values 1, 2, 3, or null. A rule that compares against a null tier cannot select a limit.",
+      "rule_id": "RL-7114"
+    }
+  ]
+}

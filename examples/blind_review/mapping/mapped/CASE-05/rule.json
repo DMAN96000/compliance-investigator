@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7105",
+      "rule_name": "Late Settlement Escalation Alert",
+      "purpose": "Escalate trades unsettled beyond the grace period.",
+      "status": "ACTIVE",
+      "grace_business_days": 10
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7108",
+      "rule_name": "Intra-Group Transfer Alert",
+      "purpose": "Alert on transfers between accounts of related entities.",
+      "status": "ACTIVE",
+      "threshold_amount": 100000,
+      "currency": "USD",
+      "excluded_account_groups": []
+    }
+  ]
+}

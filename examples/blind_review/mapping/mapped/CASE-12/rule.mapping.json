@@ -1,0 +1,14 @@
+{
+  "description": "CASE-12 rule_under_review",
+  "tables": {
+    "rules": {
+      "record_type": "rule",
+      "fields": {
+        "rule_id": "rule_id",
+        "name": "rule_name",
+        "description": "purpose",
+        "status": "status"
+      }
+    }
+  }
+}

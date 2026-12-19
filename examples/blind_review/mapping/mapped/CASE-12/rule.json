@@ -1,0 +1,14 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7120",
+      "rule_name": "Structured Payment Pattern Alert",
+      "purpose": "Alert on many small payments from one account in a short window.",
+      "status": "ACTIVE",
+      "payment_count": 10,
+      "max_payment_amount": 1000,
+      "currency": "USD",
+      "window": "24 hours"
+    }
+  ]
+}

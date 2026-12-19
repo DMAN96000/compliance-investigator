@@ -1,0 +1,35 @@
+{
+  "notes": [
+    {
+      "source_id": "SRC-1401",
+      "source_type": "POLICY_DOC",
+      "title": "Restricted Instrument Standard v2.0",
+      "date": "2027-01-20",
+      "status": "IN_EFFECT",
+      "authority": "AUTHORITATIVE",
+      "content": "In scope: EQUITY, ETF, ETN. Out of scope: WARRANT, CASH.",
+      "effective_date": "2027-02-01",
+      "rule_id": "RL-7104"
+    },
+    {
+      "source_id": "SRC-1402",
+      "source_type": "ALERT_SAMPLE",
+      "title": "February 2027 unflagged restricted-name trades",
+      "date": "2027-02-27",
+      "status": "FINAL",
+      "authority": "SUPPORTING",
+      "content": "14 trades in instrument type ETN on restricted-list names produced no alert. No other unflagged types found.",
+      "rule_id": "RL-7104"
+    },
+    {
+      "source_id": "SRC-1403",
+      "source_type": "EMAIL",
+      "title": "Email from a desk contact",
+      "date": "2027-02-25",
+      "status": "UNVERIFIED",
+      "authority": "INFORMAL",
+      "content": "'Can we also stop alerting on warrants entirely? They are annoying.' No policy reference.",
+      "rule_id": "RL-7104"
+    }
+  ]
+}

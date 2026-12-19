@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "rule_id": "RL-7113",
+      "rule_name": "High-Value Cross-Border Payment Alert",
+      "purpose": "Alert on cross-border payments at or above the policy value.",
+      "status": "ACTIVE",
+      "threshold_amount": 10000,
+      "currency": "USD",
+      "threshold_operator": ">="
+    }
+  ]
+}
