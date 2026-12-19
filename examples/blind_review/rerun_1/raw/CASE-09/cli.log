@@ -1,0 +1,350 @@
+$ compliance-investigator --home <scratch>/CASE-09/ws ingest <repo>/examples/blind_review/mapping/mapped/CASE-09/rule.json --dataset case_rule --mapping <repo>/examples/blind_review/mapping/mapped/CASE-09/rule.mapping.json
+[exit 0]
+Dataset case_rule <- rule.json: IMPORTED
+  records imported: 1, rejected: 0
+  - table 'rules' as rule: read 1, blank 0, imported 1, rejected 0
+      fields not provided by source: ['expression', 'calculation_field', 'threshold_unit']
+      unmapped source columns (kept as extra): ['list']
+
+$ compliance-investigator --home <scratch>/CASE-09/ws ingest <repo>/examples/blind_review/mapping/mapped/CASE-09/sources.json --dataset case_sources --mapping <repo>/examples/blind_review/mapping/mapped/CASE-09/sources.mapping.json
+[exit 0]
+Dataset case_sources <- sources.json: IMPORTED
+  records imported: 2, rejected: 0
+  - table 'notes' as note: read 2, blank 0, imported 2, rejected 0
+      unmapped source columns (kept as extra): ['title']
+
+$ compliance-investigator --home <scratch>/CASE-09/ws investigate RL-7109 --model offline --context Trigger: Email SRC-1901 requests disabling. | review_as_of_date: 2027-03-01 --review-date 2027-03-01
+[exit 0]
+INV-RL-7109-38206715: RL-7109 -> NEEDS_INFORMATION
+  RL-7109 ('Sanctioned Jurisdiction Payment Alert'). Main finding: Threshold review hold: The in-force authoritative sources state no alert threshold (no amount with an explicit unit and operator in a sentence about when an alert fires). Unable to recommend a specific change until 1 open question(s) are answered.
+  Threshold review (2027-03-01): HOLD; next step PROVIDE_AUTHORITATIVE_EVIDENCE [SRC-1902]
+  JSON:   <scratch>/CASE-09/ws/investigations/INV-RL-7109-38206715/result.json
+  Report: <scratch>/CASE-09/ws/investigations/INV-RL-7109-38206715/report.md
+
+$ compliance-investigator --home <scratch>/CASE-09/ws show INV-RL-7109-38206715 --format json
+[exit 0]
+{
+  "schema_version": "1.0",
+  "investigation_id": "INV-RL-7109-38206715",
+  "rule_id": "RL-7109",
+  "created_at": "2026-12-19T02:55:32+00:00",
+  "status": "NEEDS_INFORMATION",
+  "status_rationale": "Threshold review as of 2027-03-01: The in-force authoritative sources state no alert threshold (no amount with an explicit unit and operator in a sentence about when an alert fires). Blocking information is missing or conflicting: MISSING_AUTHORITATIVE_TARGET. No change is recommended until it is resolved.",
+  "summary": "RL-7109 ('Sanctioned Jurisdiction Payment Alert'). Main finding: Threshold review hold: The in-force authoritative sources state no alert threshold (no amount with an explicit unit and operator in a sentence about when an alert fires). Unable to recommend a specific change until 1 open question(s) are answered.",
+  "identified_blocker_types": [
+    "MISSING_AUTHORITATIVE_TARGET"
+  ],
+  "analyst_context": "Trigger: Email SRC-1901 requests disabling. | review_as_of_date: 2027-03-01",
+  "target_configuration": {
+    "status": "ACTIVE",
+    "category": null,
+    "rule_type": null,
+    "expression": null,
+    "security_filter": null,
+    "calculation_field": null,
+    "threshold": 0.0,
+    "threshold_unit": "UNKNOWN",
+    "aggregation": "UNKNOWN",
+    "grouping": "UNKNOWN",
+    "portfolios": [],
+    "description": "Alert on payments to or from jurisdictions on the sanctions list.",
+    "source_ref": "ds:case_rule@3815f405a96b/$.rules[0]"
+  },
+  "requirement_signals": [],
+  "findings": [
+    {
+      "finding_id": "F1",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "RL-7109 ('Sanctioned Jurisdiction Payment Alert') loaded from rule.json, $.rules[0]; workflow status ACTIVE.",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E1"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F2",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Rule is ACTIVE but has no test records; testing status is UNKNOWN (not inferred from workflow status).",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E3",
+        "E4"
+      ],
+      "check": "testing_evidence"
+    },
+    {
+      "finding_id": "F3",
+      "kind": "DETERMINISTIC_FINDING",
+      "blocker_type": "MISSING_AUTHORITATIVE_TARGET",
+      "statement": "Threshold review hold: The in-force authoritative sources state no alert threshold (no amount with an explicit unit and operator in a sentence about when an alert fires).",
+      "severity": "BLOCKER",
+      "evidence_refs": [
+        "E7",
+        "E8",
+        "E6",
+        "E9"
+      ],
+      "check": "threshold_review"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule record RL-7109",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7109",
+      "field": "rule_id",
+      "excerpt": "RL-7109",
+      "source_ref": "ds:case_rule@3815f405a96b/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E2",
+      "evidence_type": "ANALYST_CONTEXT",
+      "summary": "Blocker description supplied with the investigation request (not source evidence)",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": null,
+      "excerpt": "Trigger: Email SRC-1901 requests disabling. | review_as_of_date: 2027-03-01",
+      "source_ref": null,
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E3",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Workflow status",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7109",
+      "field": "status",
+      "excerpt": "ACTIVE",
+      "source_ref": "ds:case_rule@3815f405a96b/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E4",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Testing status derived from test records: UNKNOWN",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "testing_status",
+      "excerpt": "0 test record(s); latest outcome decides; workflow status not used",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E5",
+      "evidence_type": "DOCUMENT",
+      "summary": "Source SRC-1901 (authority INFORMAL, status UNVERIFIED, effective not stated): NOT_USED",
+      "dataset_id": "case_sources",
+      "source_file": "sources.json",
+      "location": "sources.json, $.notes[0]",
+      "record_type": "note",
+      "record_id": "SRC-1901",
+      "field": "text",
+      "excerpt": "'This rule is noisy for our region. Please turn it off.' No approval attached.",
+      "source_ref": "ds:case_sources@8b06e175da23/$.notes[0]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E6",
+      "evidence_type": "DOCUMENT",
+      "summary": "Source SRC-1902 (authority AUTHORITATIVE, status IN_EFFECT, effective 2026-12-01): CURRENT_TARGET",
+      "dataset_id": "case_sources",
+      "source_file": "sources.json",
+      "location": "sources.json, $.notes[1]",
+      "record_type": "note",
+      "record_id": "SRC-1902",
+      "field": "text",
+      "excerpt": "This rule is mandatory and must remain active. Changes need written approval from the Head of Compliance.",
+      "source_ref": "ds:case_sources@8b06e175da23/$.notes[1]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E7",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured threshold",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7109",
+      "field": "threshold",
+      "excerpt": "0.0",
+      "source_ref": "ds:case_rule@3815f405a96b/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E8",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured threshold currency",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7109",
+      "field": "currency",
+      "excerpt": "USD",
+      "source_ref": "ds:case_rule@3815f405a96b/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E9",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Threshold review as of 2027-03-01: HOLD",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "threshold_review",
+      "excerpt": "The in-force authoritative sources state no alert threshold (no amount with an explicit unit and operator in a sentence about when an alert fires).",
+      "source_ref": null,
+      "untrusted_text": false
+    }
+  ],
+  "hypotheses": [],
+  "proposed_corrections": [],
+  "configuration_differences": [],
+  "missing_information": [
+    {
+      "question_id": "Q1",
+      "question": "Provide the authoritative statement of this threshold, or confirm it is governed elsewhere. Missing: a threshold statement in SRC-1902 (amount, explicit unit and operator).",
+      "why_it_matters": "No threshold change can be recommended until an unambiguous in-force authoritative target exists.",
+      "evidence_refs": [
+        "E7",
+        "E8",
+        "E6",
+        "E9"
+      ],
+      "suggested_owner": "policy owner"
+    }
+  ],
+  "validation_tests": [],
+  "threshold_review": {
+    "review_date": "2027-03-01",
+    "decision": "HOLD",
+    "reason": "The in-force authoritative sources state no alert threshold (no amount with an explicit unit and operator in a sentence about when an alert fires).",
+    "configured": {
+      "amount": 0.0,
+      "unit": "USD",
+      "operator": null
+    },
+    "target": null,
+    "comparison": null,
+    "stricter_allowed": null,
+    "recommended_change": [],
+    "correction_id": null,
+    "justifying_source_ids": [
+      "SRC-1902"
+    ],
+    "missing": [
+      "a threshold statement in SRC-1902 (amount, explicit unit and operator)"
+    ],
+    "sources": [
+      {
+        "source_id": "SRC-1901",
+        "authority": "INFORMAL",
+        "status": "UNVERIFIED",
+        "effective_date": null,
+        "role": "NOT_USED",
+        "reason": "authority INFORMAL cannot set a requirement (facts, requests or opinions only)",
+        "evidence_ref": "E5"
+      },
+      {
+        "source_id": "SRC-1902",
+        "authority": "AUTHORITATIVE",
+        "status": "IN_EFFECT",
+        "effective_date": "2026-12-01",
+        "role": "CURRENT_TARGET",
+        "reason": "authoritative, status IN_EFFECT, effective 2026-12-01 (on or before 2027-03-01)",
+        "evidence_ref": "E6"
+      }
+    ],
+    "statements": [],
+    "not_reviewed": [
+      "list"
+    ],
+    "next_step": {
+      "type": "PROVIDE_AUTHORITATIVE_EVIDENCE",
+      "action": "Provide the authoritative statement of this threshold, or confirm it is governed elsewhere.",
+      "source_ids": [
+        "SRC-1902"
+      ]
+    },
+    "evidence_refs": [
+      "E7",
+      "E8",
+      "E9"
+    ]
+  },
+  "suggested_analyst_note": "Investigation of RL-7109: status NEEDS_INFORMATION.\n- Threshold review hold: The in-force authoritative sources state no alert threshold (no amount with an explicit unit and operator in a sentence about when an alert fires).\n- Open question: Provide the authoritative statement of this threshold, or confirm it is governed elsewhere. Missing: a threshold statement in SRC-1902 (amount, explicit unit and operator).\nNo configuration was changed by this investigation.",
+  "steps": [
+    {
+      "step": "1. Load rule",
+      "detail": "exact lookup found 1 occurrence(s); 2 note(s) and 0 test record(s) linked by rule_id"
+    },
+    {
+      "step": "2. Understand requirement",
+      "detail": "explicit signals from description: none; claims extracted from 0 note(s)"
+    },
+    {
+      "step": "3. Inspect configuration",
+      "detail": "status=ACTIVE; category=None; rule_type=None; expression=None; security_filter=None; calculation_field=None; threshold=0; threshold_unit=UNKNOWN; aggregation=UNKNOWN; grouping=UNKNOWN; portfolios=[]"
+    },
+    {
+      "step": "4. Investigate dependencies",
+      "detail": "direct [], indirect [], missing [], cycles [], unsupported []"
+    },
+    {
+      "step": "5. Search comparable rules",
+      "detail": "0 comparable rule(s): "
+    },
+    {
+      "step": "6. Identify possible blockers",
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence, threshold_review; 1 blocker-level finding(s); threshold review as of 2027-03-01: HOLD (MISSING_AUTHORITATIVE_TARGET), 2 source(s) assessed"
+    },
+    {
+      "step": "7. Develop hypotheses",
+      "detail": "0 hypothesis(es); re-evaluated failed tests none (no structured inputs)"
+    },
+    {
+      "step": "8. Evaluate potential corrections",
+      "detail": "no candidates"
+    },
+    {
+      "step": "9. Identify validation requirements",
+      "detail": "no evaluable candidate configuration; validation depends on missing information"
+    },
+    {
+      "step": "10. Generate report",
+      "detail": "status NEEDS_INFORMATION"
+    }
+  ],
+  "model": {
+    "adapter": "deterministic-engine",
+    "mode": "offline",
+    "model_used": false,
+    "succeeded": true,
+    "error": null,
+    "tool_calls": 0,
+    "rejected_model_claims": []
+  },
+  "narrative": null,
+  "disclaimer": "Synthetic proof of concept. Findings are evidence-linked analysis, not verification; no rule configuration was modified."
+}

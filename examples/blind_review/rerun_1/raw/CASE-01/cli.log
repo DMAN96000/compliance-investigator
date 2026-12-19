@@ -1,0 +1,439 @@
+$ compliance-investigator --home <scratch>/CASE-01/ws ingest <repo>/examples/blind_review/mapping/mapped/CASE-01/rule.json --dataset case_rule --mapping <repo>/examples/blind_review/mapping/mapped/CASE-01/rule.mapping.json
+[exit 0]
+Dataset case_rule <- rule.json: IMPORTED
+  records imported: 1, rejected: 0
+  - table 'rules' as rule: read 1, blank 0, imported 1, rejected 0
+      fields not provided by source: ['expression', 'calculation_field', 'threshold_unit']
+      unmapped source columns (kept as extra): ['window']
+
+$ compliance-investigator --home <scratch>/CASE-01/ws ingest <repo>/examples/blind_review/mapping/mapped/CASE-01/sources.json --dataset case_sources --mapping <repo>/examples/blind_review/mapping/mapped/CASE-01/sources.mapping.json
+[exit 0]
+Dataset case_sources <- sources.json: IMPORTED
+  records imported: 3, rejected: 0
+  - table 'notes' as note: read 3, blank 0, imported 3, rejected 0
+      unmapped source columns (kept as extra): ['title']
+
+$ compliance-investigator --home <scratch>/CASE-01/ws investigate RL-7101 --model offline --context Trigger: Scheduled quarterly review (no requester). | review_as_of_date: 2027-03-01 --review-date 2027-03-01
+[exit 0]
+INV-RL-7101-be3226e0: RL-7101 -> POSSIBLE_RESOLUTION
+  RL-7101 ('Single-Day Outbound Transfer Alert'). Main finding: The configured threshold (at or above USD 50,000) is less sensitive than the in-force authoritative target at or above USD 25,000 (SRC-1101). Smallest supported correction (C1): threshold 50,000 -> 25,000. Requires validation.
+  Threshold review (2027-03-01): CHANGE_SUPPORTED; next step SUBMIT_CHANGE_FOR_REVIEW [SRC-1101]
+  JSON:   <scratch>/CASE-01/ws/investigations/INV-RL-7101-be3226e0/result.json
+  Report: <scratch>/CASE-01/ws/investigations/INV-RL-7101-be3226e0/report.md
+
+$ compliance-investigator --home <scratch>/CASE-01/ws show INV-RL-7101-be3226e0 --format json
+[exit 0]
+{
+  "schema_version": "1.0",
+  "investigation_id": "INV-RL-7101-be3226e0",
+  "rule_id": "RL-7101",
+  "created_at": "2026-12-19T02:55:23+00:00",
+  "status": "POSSIBLE_RESOLUTION",
+  "status_rationale": "A deterministic defect was found and exactly one minimal correction per defect is supported by explicit evidence. It still requires validation in the target engine; it is not verified.",
+  "summary": "RL-7101 ('Single-Day Outbound Transfer Alert'). Main finding: The configured threshold (at or above USD 50,000) is less sensitive than the in-force authoritative target at or above USD 25,000 (SRC-1101). Smallest supported correction (C1): threshold 50,000 -> 25,000. Requires validation.",
+  "identified_blocker_types": [
+    "INCORRECT_THRESHOLD"
+  ],
+  "analyst_context": "Trigger: Scheduled quarterly review (no requester). | review_as_of_date: 2027-03-01",
+  "target_configuration": {
+    "status": "ACTIVE",
+    "category": null,
+    "rule_type": null,
+    "expression": null,
+    "security_filter": null,
+    "calculation_field": null,
+    "threshold": 50000.0,
+    "threshold_unit": "UNKNOWN",
+    "aggregation": "UNKNOWN",
+    "grouping": "UNKNOWN",
+    "portfolios": [],
+    "description": "Alert when an account's total outbound transfers in one calendar day reach the policy amount.",
+    "source_ref": "ds:case_rule@b369521a2290/$.rules[0]"
+  },
+  "requirement_signals": [],
+  "findings": [
+    {
+      "finding_id": "F1",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "RL-7101 ('Single-Day Outbound Transfer Alert') loaded from rule.json, $.rules[0]; workflow status ACTIVE.",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E1"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F2",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Rule is ACTIVE but has no test records; testing status is UNKNOWN (not inferred from workflow status).",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E3",
+        "E4"
+      ],
+      "check": "testing_evidence"
+    },
+    {
+      "finding_id": "F3",
+      "kind": "DETERMINISTIC_FINDING",
+      "blocker_type": "INCORRECT_THRESHOLD",
+      "statement": "The configured threshold (at or above USD 50,000) is less sensitive than the in-force authoritative target at or above USD 25,000 (SRC-1101).",
+      "severity": "BLOCKER",
+      "evidence_refs": [
+        "E8",
+        "E9",
+        "E10",
+        "E5",
+        "E11"
+      ],
+      "check": "threshold_review"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule record RL-7101",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7101",
+      "field": "rule_id",
+      "excerpt": "RL-7101",
+      "source_ref": "ds:case_rule@b369521a2290/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E2",
+      "evidence_type": "ANALYST_CONTEXT",
+      "summary": "Blocker description supplied with the investigation request (not source evidence)",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": null,
+      "excerpt": "Trigger: Scheduled quarterly review (no requester). | review_as_of_date: 2027-03-01",
+      "source_ref": null,
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E3",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Workflow status",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7101",
+      "field": "status",
+      "excerpt": "ACTIVE",
+      "source_ref": "ds:case_rule@b369521a2290/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E4",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Testing status derived from test records: UNKNOWN",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "testing_status",
+      "excerpt": "0 test record(s); latest outcome decides; workflow status not used",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E5",
+      "evidence_type": "DOCUMENT",
+      "summary": "Source SRC-1101 (authority AUTHORITATIVE, status IN_EFFECT, effective 2027-01-01): CURRENT_TARGET",
+      "dataset_id": "case_sources",
+      "source_file": "sources.json",
+      "location": "sources.json, $.notes[0]",
+      "record_type": "note",
+      "record_id": "SRC-1101",
+      "field": "text",
+      "excerpt": "Section 3.1: Single-day outbound transfers per account at or above USD 25,000 must generate an alert.",
+      "source_ref": "ds:case_sources@e50c26e10e39/$.notes[0]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E6",
+      "evidence_type": "DOCUMENT",
+      "summary": "Source SRC-1102 (authority SUPPORTING, status FINAL, effective not stated): NOT_USED",
+      "dataset_id": "case_sources",
+      "source_file": "sources.json",
+      "location": "sources.json, $.notes[1]",
+      "record_type": "note",
+      "record_id": "SRC-1102",
+      "field": "text",
+      "excerpt": "Review of 40 accounts found 9 single-day outbound totals between USD 26,000 and USD 48,500 that produced no alert.",
+      "source_ref": "ds:case_sources@e50c26e10e39/$.notes[1]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E7",
+      "evidence_type": "DOCUMENT",
+      "summary": "Source SRC-1103 (authority INFORMAL, status OPEN, effective not stated): NOT_USED",
+      "dataset_id": "case_sources",
+      "source_file": "sources.json",
+      "location": "sources.json, $.notes[2]",
+      "record_type": "note",
+      "record_id": "SRC-1103",
+      "field": "text",
+      "excerpt": "Requester asks for wider columns on the monthly alert report. No rule logic discussed.",
+      "source_ref": "ds:case_sources@e50c26e10e39/$.notes[2]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E8",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured threshold",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7101",
+      "field": "threshold",
+      "excerpt": "50000.0",
+      "source_ref": "ds:case_rule@b369521a2290/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E9",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured firing operator",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7101",
+      "field": "threshold_operator",
+      "excerpt": ">=",
+      "source_ref": "ds:case_rule@b369521a2290/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E10",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured threshold currency",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7101",
+      "field": "currency",
+      "excerpt": "USD",
+      "source_ref": "ds:case_rule@b369521a2290/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E11",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Threshold review as of 2027-03-01: CHANGE_SUPPORTED",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "threshold_review",
+      "excerpt": "The configured threshold (at or above USD 50,000) is less sensitive than the in-force authoritative target at or above USD 25,000 (SRC-1101).",
+      "source_ref": null,
+      "untrusted_text": false
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "H1",
+      "statement": "The threshold does not meet the in-force authoritative target (SRC-1101).",
+      "blocker_type": "INCORRECT_THRESHOLD",
+      "assessment": "SUPPORTED",
+      "supporting_evidence": [
+        "E5",
+        "E11"
+      ],
+      "contradicting_evidence": [],
+      "origin": "DETERMINISTIC_ENGINE",
+      "validation_test_ids": []
+    }
+  ],
+  "proposed_corrections": [
+    {
+      "correction_id": "C1",
+      "hypothesis_id": "H1",
+      "target_record_type": "rule",
+      "target_record_id": "RL-7101",
+      "changes": [
+        {
+          "field": "threshold",
+          "current": 50000.0,
+          "proposed": 25000.0
+        }
+      ],
+      "support": "SUPPORTED",
+      "recommended": true,
+      "reason": "The configured threshold (at or above USD 50,000) is less sensitive than the in-force authoritative target at or above USD 25,000 (SRC-1101).",
+      "supporting_evidence": [
+        "E5",
+        "E11"
+      ],
+      "contradicting_evidence": [],
+      "behavioral_impact": "Only the threshold of RL-7101 changes; other parameters are not reviewed by this path (window).",
+      "affected_rules": [
+        "RL-7101"
+      ],
+      "required_validation": "Run one case just below and one at the target in the target engine; only the latter should fire.",
+      "remaining_uncertainty": "Decided as of 2027-03-01 from typed source metadata; the source text was parsed conservatively and should be confirmed by the reviewer."
+    }
+  ],
+  "configuration_differences": [],
+  "missing_information": [],
+  "validation_tests": [],
+  "threshold_review": {
+    "review_date": "2027-03-01",
+    "decision": "CHANGE_SUPPORTED",
+    "reason": "The configured threshold (at or above USD 50,000) is less sensitive than the in-force authoritative target at or above USD 25,000 (SRC-1101).",
+    "configured": {
+      "amount": 50000.0,
+      "unit": "USD",
+      "operator": ">="
+    },
+    "target": {
+      "amount": 25000.0,
+      "unit": "USD",
+      "operator": ">="
+    },
+    "comparison": "LESS_STRICT",
+    "stricter_allowed": true,
+    "recommended_change": [
+      {
+        "parameter": "threshold",
+        "current": 50000.0,
+        "proposed": 25000.0
+      }
+    ],
+    "correction_id": "C1",
+    "justifying_source_ids": [
+      "SRC-1101"
+    ],
+    "missing": [],
+    "sources": [
+      {
+        "source_id": "SRC-1101",
+        "authority": "AUTHORITATIVE",
+        "status": "IN_EFFECT",
+        "effective_date": "2027-01-01",
+        "role": "CURRENT_TARGET",
+        "reason": "authoritative, status IN_EFFECT, effective 2027-01-01 (on or before 2027-03-01)",
+        "evidence_ref": "E5"
+      },
+      {
+        "source_id": "SRC-1102",
+        "authority": "SUPPORTING",
+        "status": "FINAL",
+        "effective_date": null,
+        "role": "NOT_USED",
+        "reason": "authority SUPPORTING cannot set a requirement (facts, requests or opinions only)",
+        "evidence_ref": "E6"
+      },
+      {
+        "source_id": "SRC-1103",
+        "authority": "INFORMAL",
+        "status": "OPEN",
+        "effective_date": null,
+        "role": "NOT_USED",
+        "reason": "authority INFORMAL cannot set a requirement (facts, requests or opinions only)",
+        "evidence_ref": "E7"
+      }
+    ],
+    "statements": [
+      {
+        "source_id": "SRC-1101",
+        "role": "CURRENT_TARGET",
+        "passage": "Section 3.1: Single-day outbound transfers per account at or above USD 25,000 must generate an alert.",
+        "value": {
+          "amount": 25000.0,
+          "unit": "USD",
+          "operator": ">="
+        },
+        "complete": true,
+        "problem": null
+      }
+    ],
+    "not_reviewed": [
+      "window"
+    ],
+    "next_step": {
+      "type": "SUBMIT_CHANGE_FOR_REVIEW",
+      "action": "Submit the change threshold: 50000.0 -> 25000.0 for review.",
+      "source_ids": [
+        "SRC-1101"
+      ]
+    },
+    "evidence_refs": [
+      "E8",
+      "E9",
+      "E10",
+      "E11"
+    ]
+  },
+  "suggested_analyst_note": "Investigation of RL-7101: status POSSIBLE_RESOLUTION.\n- The configured threshold (at or above USD 50,000) is less sensitive than the in-force authoritative target at or above USD 25,000 (SRC-1101).\n- Proposed (C1, pending validation): threshold: 50,000 -> 25,000.\nNo configuration was changed by this investigation.",
+  "steps": [
+    {
+      "step": "1. Load rule",
+      "detail": "exact lookup found 1 occurrence(s); 3 note(s) and 0 test record(s) linked by rule_id"
+    },
+    {
+      "step": "2. Understand requirement",
+      "detail": "explicit signals from description: none; claims extracted from 0 note(s)"
+    },
+    {
+      "step": "3. Inspect configuration",
+      "detail": "status=ACTIVE; category=None; rule_type=None; expression=None; security_filter=None; calculation_field=None; threshold=50,000; threshold_unit=UNKNOWN; aggregation=UNKNOWN; grouping=UNKNOWN; portfolios=[]"
+    },
+    {
+      "step": "4. Investigate dependencies",
+      "detail": "direct [], indirect [], missing [], cycles [], unsupported []"
+    },
+    {
+      "step": "5. Search comparable rules",
+      "detail": "0 comparable rule(s): "
+    },
+    {
+      "step": "6. Identify possible blockers",
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence, threshold_review; 1 blocker-level finding(s); threshold review as of 2027-03-01: CHANGE_SUPPORTED, 3 source(s) assessed"
+    },
+    {
+      "step": "7. Develop hypotheses",
+      "detail": "1 hypothesis(es); re-evaluated failed tests none (no structured inputs)"
+    },
+    {
+      "step": "8. Evaluate potential corrections",
+      "detail": "threshold_review: SUPPORTED (1 field change(s))"
+    },
+    {
+      "step": "9. Identify validation requirements",
+      "detail": "no evaluable candidate configuration; validation depends on missing information"
+    },
+    {
+      "step": "10. Generate report",
+      "detail": "status POSSIBLE_RESOLUTION"
+    }
+  ],
+  "model": {
+    "adapter": "deterministic-engine",
+    "mode": "offline",
+    "model_used": false,
+    "succeeded": true,
+    "error": null,
+    "tool_calls": 0,
+    "rejected_model_claims": []
+  },
+  "narrative": null,
+  "disclaimer": "Synthetic proof of concept. Findings are evidence-linked analysis, not verification; no rule configuration was modified."
+}

@@ -1,0 +1,32 @@
+{
+  "cli": "compliance-investigator 0.1.0",
+  "mode": "offline",
+  "anthropic_api_key_in_env": false,
+  "review_date": "2027-03-01",
+  "git_commit": "26cd75a700e1bd651540047b696c1e0d3aee1964",
+  "inputs": "mapping/mapped (unchanged from the baseline)",
+  "cases": 14,
+  "completed": 14,
+  "unmappable": 0,
+  "decisions": {
+    "NEEDS_INFORMATION": 4,
+    "NO_SUPPORTED_RESOLUTION": 9,
+    "POSSIBLE_RESOLUTION": 1
+  },
+  "threshold_review": {
+    "CHANGE_SUPPORTED": 1,
+    "CONFIGURATION_CORRECT": 1,
+    "HOLD": 4,
+    "not run: no rule key maps to the threshold field": 8
+  },
+  "cases_whose_decision_basis_cites_source_ids": 6,
+  "cases_with_next_step": 6,
+  "cases_with_every_input_in_an_engine_field": 0,
+  "cases_with_parameters_not_reviewed": 5,
+  "baseline": {
+    "git_commit": "7f131536d46dedc40a5499ae3bd53a990338c1f8",
+    "cases_whose_decision_basis_cites_source_ids": 0,
+    "cases_with_next_step": 0,
+    "cases_with_every_input_in_an_engine_field": 0
+  }
+}

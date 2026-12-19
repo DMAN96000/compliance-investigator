@@ -1,0 +1,376 @@
+{
+  "schema_version": "1.0",
+  "investigation_id": "INV-RL-7113-9a5eef2e",
+  "rule_id": "RL-7113",
+  "created_at": "2026-12-19T02:55:37+00:00",
+  "status": "NEEDS_INFORMATION",
+  "status_rationale": "Threshold review as of 2027-03-01: The in-force authoritative text does not state the target unambiguously: SRC-2301: EUR 10,000 - no operator (for example 'at or above' or 'or more') is stated for the amount. Blocking information is missing or conflicting: MISSING_AUTHORITATIVE_TARGET. No change is recommended until it is resolved.",
+  "summary": "RL-7113 ('High-Value Cross-Border Payment Alert'). Main finding: Threshold review hold: The in-force authoritative text does not state the target unambiguously: SRC-2301: EUR 10,000 - no operator (for example 'at or above' or 'or more') is stated for the amount. Unable to recommend a specific change until 1 open question(s) are answered.",
+  "identified_blocker_types": [
+    "MISSING_AUTHORITATIVE_TARGET"
+  ],
+  "analyst_context": "Trigger: Scheduled review after FX table publication. | review_as_of_date: 2027-03-01",
+  "target_configuration": {
+    "status": "ACTIVE",
+    "category": null,
+    "rule_type": null,
+    "expression": null,
+    "security_filter": null,
+    "calculation_field": null,
+    "threshold": 10000.0,
+    "threshold_unit": "UNKNOWN",
+    "aggregation": "UNKNOWN",
+    "grouping": "UNKNOWN",
+    "portfolios": [],
+    "description": "Alert on cross-border payments at or above the policy value.",
+    "source_ref": "ds:case_rule@ab0c1015cad7/$.rules[0]"
+  },
+  "requirement_signals": [],
+  "findings": [
+    {
+      "finding_id": "F1",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "RL-7113 ('High-Value Cross-Border Payment Alert') loaded from rule.json, $.rules[0]; workflow status ACTIVE.",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E1"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F2",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Rule is ACTIVE but has no test records; testing status is UNKNOWN (not inferred from workflow status).",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E3",
+        "E4"
+      ],
+      "check": "testing_evidence"
+    },
+    {
+      "finding_id": "F3",
+      "kind": "DETERMINISTIC_FINDING",
+      "blocker_type": "MISSING_AUTHORITATIVE_TARGET",
+      "statement": "Threshold review hold: The in-force authoritative text does not state the target unambiguously: SRC-2301: EUR 10,000 - no operator (for example 'at or above' or 'or more') is stated for the amount.",
+      "severity": "BLOCKER",
+      "evidence_refs": [
+        "E8",
+        "E9",
+        "E10",
+        "E5",
+        "E11"
+      ],
+      "check": "threshold_review"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule record RL-7113",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7113",
+      "field": "rule_id",
+      "excerpt": "RL-7113",
+      "source_ref": "ds:case_rule@ab0c1015cad7/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E2",
+      "evidence_type": "ANALYST_CONTEXT",
+      "summary": "Blocker description supplied with the investigation request (not source evidence)",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": null,
+      "excerpt": "Trigger: Scheduled review after FX table publication. | review_as_of_date: 2027-03-01",
+      "source_ref": null,
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E3",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Workflow status",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7113",
+      "field": "status",
+      "excerpt": "ACTIVE",
+      "source_ref": "ds:case_rule@ab0c1015cad7/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E4",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Testing status derived from test records: UNKNOWN",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "testing_status",
+      "excerpt": "0 test record(s); latest outcome decides; workflow status not used",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E5",
+      "evidence_type": "DOCUMENT",
+      "summary": "Source SRC-2301 (authority AUTHORITATIVE, status IN_EFFECT, effective 2027-01-01): CURRENT_TARGET",
+      "dataset_id": "case_sources",
+      "source_file": "sources.json",
+      "location": "sources.json, $.notes[0]",
+      "record_type": "note",
+      "record_id": "SRC-2301",
+      "field": "text",
+      "excerpt": "Threshold is EUR 10,000. Rules configured in another currency must use the fixed rate in the FY2027 FX table (SRC-2302), not market rates.",
+      "source_ref": "ds:case_sources@20f588a153ca/$.notes[0]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E6",
+      "evidence_type": "DOCUMENT",
+      "summary": "Source SRC-2302 (authority AUTHORITATIVE, status IN_EFFECT, effective 2027-01-01): CURRENT_TARGET",
+      "dataset_id": "case_sources",
+      "source_file": "sources.json",
+      "location": "sources.json, $.notes[1]",
+      "record_type": "note",
+      "record_id": "SRC-2302",
+      "field": "text",
+      "excerpt": "1 EUR = 1.10 USD. 1 EUR = 0.86 GBP. Valid 2027-01-01 to 2027-12-31.",
+      "source_ref": "ds:case_sources@20f588a153ca/$.notes[1]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E7",
+      "evidence_type": "DOCUMENT",
+      "summary": "Source SRC-2303 (authority INFORMAL, status FINAL, effective not stated): NOT_USED",
+      "dataset_id": "case_sources",
+      "source_file": "sources.json",
+      "location": "sources.json, $.notes[2]",
+      "record_type": "note",
+      "record_id": "SRC-2303",
+      "field": "text",
+      "excerpt": "Informational: market rate on 2027-02-26 was 1 EUR = 1.04 USD.",
+      "source_ref": "ds:case_sources@20f588a153ca/$.notes[2]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E8",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured threshold",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7113",
+      "field": "threshold",
+      "excerpt": "10000.0",
+      "source_ref": "ds:case_rule@ab0c1015cad7/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E9",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured firing operator",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7113",
+      "field": "threshold_operator",
+      "excerpt": ">=",
+      "source_ref": "ds:case_rule@ab0c1015cad7/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E10",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured threshold currency",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7113",
+      "field": "currency",
+      "excerpt": "USD",
+      "source_ref": "ds:case_rule@ab0c1015cad7/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E11",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Threshold review as of 2027-03-01: HOLD",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "threshold_review",
+      "excerpt": "The in-force authoritative text does not state the target unambiguously: SRC-2301: EUR 10,000 - no operator (for example 'at or above' or 'or more') is stated for the amount.",
+      "source_ref": null,
+      "untrusted_text": false
+    }
+  ],
+  "hypotheses": [],
+  "proposed_corrections": [],
+  "configuration_differences": [],
+  "missing_information": [
+    {
+      "question_id": "Q1",
+      "question": "Ask the policy owner to state the threshold amount, unit and operator explicitly. Missing: SRC-2301: no operator (for example 'at or above' or 'or more') is stated for the amount.",
+      "why_it_matters": "No threshold change can be recommended until an unambiguous in-force authoritative target exists.",
+      "evidence_refs": [
+        "E8",
+        "E9",
+        "E10",
+        "E5",
+        "E11"
+      ],
+      "suggested_owner": "policy owner"
+    }
+  ],
+  "validation_tests": [],
+  "threshold_review": {
+    "review_date": "2027-03-01",
+    "decision": "HOLD",
+    "reason": "The in-force authoritative text does not state the target unambiguously: SRC-2301: EUR 10,000 - no operator (for example 'at or above' or 'or more') is stated for the amount.",
+    "configured": {
+      "amount": 10000.0,
+      "unit": "USD",
+      "operator": ">="
+    },
+    "target": null,
+    "comparison": null,
+    "stricter_allowed": null,
+    "recommended_change": [],
+    "correction_id": null,
+    "justifying_source_ids": [
+      "SRC-2301"
+    ],
+    "missing": [
+      "SRC-2301: no operator (for example 'at or above' or 'or more') is stated for the amount"
+    ],
+    "sources": [
+      {
+        "source_id": "SRC-2301",
+        "authority": "AUTHORITATIVE",
+        "status": "IN_EFFECT",
+        "effective_date": "2027-01-01",
+        "role": "CURRENT_TARGET",
+        "reason": "authoritative, status IN_EFFECT, effective 2027-01-01 (on or before 2027-03-01)",
+        "evidence_ref": "E5"
+      },
+      {
+        "source_id": "SRC-2302",
+        "authority": "AUTHORITATIVE",
+        "status": "IN_EFFECT",
+        "effective_date": "2027-01-01",
+        "role": "CURRENT_TARGET",
+        "reason": "authoritative, status IN_EFFECT, effective 2027-01-01 (on or before 2027-03-01)",
+        "evidence_ref": "E6"
+      },
+      {
+        "source_id": "SRC-2303",
+        "authority": "INFORMAL",
+        "status": "FINAL",
+        "effective_date": null,
+        "role": "NOT_USED",
+        "reason": "authority INFORMAL cannot set a requirement (facts, requests or opinions only)",
+        "evidence_ref": "E7"
+      }
+    ],
+    "statements": [
+      {
+        "source_id": "SRC-2301",
+        "role": "CURRENT_TARGET",
+        "passage": "Threshold is EUR 10,000.",
+        "value": {
+          "amount": 10000.0,
+          "unit": "EUR",
+          "operator": null
+        },
+        "complete": false,
+        "problem": "no operator (for example 'at or above' or 'or more') is stated for the amount"
+      }
+    ],
+    "not_reviewed": [],
+    "next_step": {
+      "type": "CLARIFY_TARGET",
+      "action": "Ask the policy owner to state the threshold amount, unit and operator explicitly.",
+      "source_ids": [
+        "SRC-2301"
+      ]
+    },
+    "evidence_refs": [
+      "E8",
+      "E9",
+      "E10",
+      "E11"
+    ]
+  },
+  "suggested_analyst_note": "Investigation of RL-7113: status NEEDS_INFORMATION.\n- Threshold review hold: The in-force authoritative text does not state the target unambiguously: SRC-2301: EUR 10,000 - no operator (for example 'at or above' or 'or more') is stated for the amount.\n- Open question: Ask the policy owner to state the threshold amount, unit and operator explicitly. Missing: SRC-2301: no operator (for example 'at or above' or 'or more') is stated for the amount.\nNo configuration was changed by this investigation.",
+  "steps": [
+    {
+      "step": "1. Load rule",
+      "detail": "exact lookup found 1 occurrence(s); 3 note(s) and 0 test record(s) linked by rule_id"
+    },
+    {
+      "step": "2. Understand requirement",
+      "detail": "explicit signals from description: none; claims extracted from 0 note(s)"
+    },
+    {
+      "step": "3. Inspect configuration",
+      "detail": "status=ACTIVE; category=None; rule_type=None; expression=None; security_filter=None; calculation_field=None; threshold=10,000; threshold_unit=UNKNOWN; aggregation=UNKNOWN; grouping=UNKNOWN; portfolios=[]"
+    },
+    {
+      "step": "4. Investigate dependencies",
+      "detail": "direct [], indirect [], missing [], cycles [], unsupported []"
+    },
+    {
+      "step": "5. Search comparable rules",
+      "detail": "0 comparable rule(s): "
+    },
+    {
+      "step": "6. Identify possible blockers",
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence, threshold_review; 1 blocker-level finding(s); threshold review as of 2027-03-01: HOLD (MISSING_AUTHORITATIVE_TARGET), 3 source(s) assessed"
+    },
+    {
+      "step": "7. Develop hypotheses",
+      "detail": "0 hypothesis(es); re-evaluated failed tests none (no structured inputs)"
+    },
+    {
+      "step": "8. Evaluate potential corrections",
+      "detail": "no candidates"
+    },
+    {
+      "step": "9. Identify validation requirements",
+      "detail": "no evaluable candidate configuration; validation depends on missing information"
+    },
+    {
+      "step": "10. Generate report",
+      "detail": "status NEEDS_INFORMATION"
+    }
+  ],
+  "model": {
+    "adapter": "deterministic-engine",
+    "mode": "offline",
+    "model_used": false,
+    "succeeded": true,
+    "error": null,
+    "tool_calls": 0,
+    "rejected_model_claims": []
+  },
+  "narrative": null,
+  "disclaimer": "Synthetic proof of concept. Findings are evidence-linked analysis, not verification; no rule configuration was modified."
+}

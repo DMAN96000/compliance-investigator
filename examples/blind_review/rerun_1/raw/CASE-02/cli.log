@@ -1,0 +1,401 @@
+$ compliance-investigator --home <scratch>/CASE-02/ws ingest <repo>/examples/blind_review/mapping/mapped/CASE-02/rule.json --dataset case_rule --mapping <repo>/examples/blind_review/mapping/mapped/CASE-02/rule.mapping.json
+[exit 0]
+Dataset case_rule <- rule.json: IMPORTED
+  records imported: 1, rejected: 0
+  - table 'rules' as rule: read 1, blank 0, imported 1, rejected 0
+      fields not provided by source: ['expression', 'calculation_field', 'threshold_unit']
+      unmapped source columns (kept as extra): ['window']
+
+$ compliance-investigator --home <scratch>/CASE-02/ws ingest <repo>/examples/blind_review/mapping/mapped/CASE-02/sources.json --dataset case_sources --mapping <repo>/examples/blind_review/mapping/mapped/CASE-02/sources.mapping.json
+[exit 0]
+Dataset case_sources <- sources.json: IMPORTED
+  records imported: 3, rejected: 0
+  - table 'notes' as note: read 3, blank 0, imported 3, rejected 0
+      unmapped source columns (kept as extra): ['title']
+
+$ compliance-investigator --home <scratch>/CASE-02/ws investigate RL-7102 --model offline --context Trigger: Ticket SRC-1201 requests a change. | review_as_of_date: 2027-03-01 --review-date 2027-03-01
+[exit 0]
+INV-RL-7102-e9dac3d5: RL-7102 -> NO_SUPPORTED_RESOLUTION
+  RL-7102 ('Cash Withdrawal Cluster Alert'). No configuration change is supported by the available evidence.
+  Threshold review (2027-03-01): CONFIGURATION_CORRECT; next step NO_CHANGE_NEEDED [SRC-1203]
+  JSON:   <scratch>/CASE-02/ws/investigations/INV-RL-7102-e9dac3d5/result.json
+  Report: <scratch>/CASE-02/ws/investigations/INV-RL-7102-e9dac3d5/report.md
+
+$ compliance-investigator --home <scratch>/CASE-02/ws show INV-RL-7102-e9dac3d5 --format json
+[exit 0]
+{
+  "schema_version": "1.0",
+  "investigation_id": "INV-RL-7102-e9dac3d5",
+  "rule_id": "RL-7102",
+  "created_at": "2026-12-19T02:55:24+00:00",
+  "status": "NO_SUPPORTED_RESOLUTION",
+  "status_rationale": "Threshold review as of 2027-03-01: The configured threshold (at or above USD 25,000) equals the in-force authoritative target (SRC-1203). No configuration change is supported. Parameters outside this review were not assessed: window.",
+  "summary": "RL-7102 ('Cash Withdrawal Cluster Alert'). No configuration change is supported by the available evidence.",
+  "identified_blocker_types": [],
+  "analyst_context": "Trigger: Ticket SRC-1201 requests a change. | review_as_of_date: 2027-03-01",
+  "target_configuration": {
+    "status": "ACTIVE",
+    "category": null,
+    "rule_type": null,
+    "expression": null,
+    "security_filter": null,
+    "calculation_field": null,
+    "threshold": 25000.0,
+    "threshold_unit": "UNKNOWN",
+    "aggregation": "UNKNOWN",
+    "grouping": "UNKNOWN",
+    "portfolios": [],
+    "description": "Alert when cash withdrawals per account in one day reach the policy amount.",
+    "source_ref": "ds:case_rule@32673f170254/$.rules[0]"
+  },
+  "requirement_signals": [
+    {
+      "attribute": "threshold",
+      "value": {
+        "value": 40000.0,
+        "unit": null
+      },
+      "origin": "NOTE",
+      "explicit": false,
+      "passage": "threshold is 40,000,",
+      "evidence_ref": "E2"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F1",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "RL-7102 ('Cash Withdrawal Cluster Alert') loaded from rule.json, $.rules[0]; workflow status ACTIVE.",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E1"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F2",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Rule is ACTIVE but has no test records; testing status is UNKNOWN (not inferred from workflow status).",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E4",
+        "E5"
+      ],
+      "check": "testing_evidence"
+    },
+    {
+      "finding_id": "F3",
+      "kind": "DETERMINISTIC_FINDING",
+      "blocker_type": "CONTEXT",
+      "statement": "The configured threshold (at or above USD 25,000) equals the in-force authoritative target (SRC-1203).",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E8",
+        "E9",
+        "E10",
+        "E7",
+        "E11"
+      ],
+      "check": "threshold_review"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule record RL-7102",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7102",
+      "field": "rule_id",
+      "excerpt": "RL-7102",
+      "source_ref": "ds:case_rule@32673f170254/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E2",
+      "evidence_type": "NOTE",
+      "summary": "Historical note by unknown author (2027-02-18)",
+      "dataset_id": "case_sources",
+      "source_file": "sources.json",
+      "location": "sources.json, $.notes[0]",
+      "record_type": "note",
+      "record_id": "SRC-1201",
+      "field": "text",
+      "excerpt": "Requester writes: 'Policy v3.2 says the threshold is 40,000, but our rule is at 25,000. Please raise it to 40,000.'",
+      "source_ref": "ds:case_sources@00ec57c6ee54/$.notes[0]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E3",
+      "evidence_type": "ANALYST_CONTEXT",
+      "summary": "Blocker description supplied with the investigation request (not source evidence)",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": null,
+      "excerpt": "Trigger: Ticket SRC-1201 requests a change. | review_as_of_date: 2027-03-01",
+      "source_ref": null,
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E4",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Workflow status",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7102",
+      "field": "status",
+      "excerpt": "ACTIVE",
+      "source_ref": "ds:case_rule@32673f170254/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E5",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Testing status derived from test records: UNKNOWN",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "testing_status",
+      "excerpt": "0 test record(s); latest outcome decides; workflow status not used",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E6",
+      "evidence_type": "DOCUMENT",
+      "summary": "Source SRC-1202 (authority NONE, status SUPERSEDED, effective 2025-07-01): NOT_USED",
+      "dataset_id": "case_sources",
+      "source_file": "sources.json",
+      "location": "sources.json, $.notes[1]",
+      "record_type": "note",
+      "record_id": "SRC-1202",
+      "field": "text",
+      "excerpt": "Threshold: USD 40,000 per account per day.",
+      "source_ref": "ds:case_sources@00ec57c6ee54/$.notes[1]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E7",
+      "evidence_type": "DOCUMENT",
+      "summary": "Source SRC-1203 (authority AUTHORITATIVE, status IN_EFFECT, effective 2027-01-01): CURRENT_TARGET",
+      "dataset_id": "case_sources",
+      "source_file": "sources.json",
+      "location": "sources.json, $.notes[2]",
+      "record_type": "note",
+      "record_id": "SRC-1203",
+      "field": "text",
+      "excerpt": "Supersedes v3.2 in full. Threshold: USD 25,000 per account per day, at or above.",
+      "source_ref": "ds:case_sources@00ec57c6ee54/$.notes[2]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E8",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured threshold",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7102",
+      "field": "threshold",
+      "excerpt": "25000.0",
+      "source_ref": "ds:case_rule@32673f170254/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E9",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured firing operator",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7102",
+      "field": "threshold_operator",
+      "excerpt": ">=",
+      "source_ref": "ds:case_rule@32673f170254/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E10",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured threshold currency",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7102",
+      "field": "currency",
+      "excerpt": "USD",
+      "source_ref": "ds:case_rule@32673f170254/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E11",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Threshold review as of 2027-03-01: CONFIGURATION_CORRECT",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "threshold_review",
+      "excerpt": "The configured threshold (at or above USD 25,000) equals the in-force authoritative target (SRC-1203).",
+      "source_ref": null,
+      "untrusted_text": false
+    }
+  ],
+  "hypotheses": [],
+  "proposed_corrections": [],
+  "configuration_differences": [],
+  "missing_information": [],
+  "validation_tests": [],
+  "threshold_review": {
+    "review_date": "2027-03-01",
+    "decision": "CONFIGURATION_CORRECT",
+    "reason": "The configured threshold (at or above USD 25,000) equals the in-force authoritative target (SRC-1203).",
+    "configured": {
+      "amount": 25000.0,
+      "unit": "USD",
+      "operator": ">="
+    },
+    "target": {
+      "amount": 25000.0,
+      "unit": "USD",
+      "operator": ">="
+    },
+    "comparison": "EQUAL",
+    "stricter_allowed": true,
+    "recommended_change": [],
+    "correction_id": null,
+    "justifying_source_ids": [
+      "SRC-1203"
+    ],
+    "missing": [],
+    "sources": [
+      {
+        "source_id": "SRC-1201",
+        "authority": "INFORMAL",
+        "status": "OPEN",
+        "effective_date": null,
+        "role": "NOT_USED",
+        "reason": "authority INFORMAL cannot set a requirement (facts, requests or opinions only)",
+        "evidence_ref": "E2"
+      },
+      {
+        "source_id": "SRC-1202",
+        "authority": "NONE",
+        "status": "SUPERSEDED",
+        "effective_date": "2025-07-01",
+        "role": "NOT_USED",
+        "reason": "authority NONE cannot set a requirement (facts, requests or opinions only)",
+        "evidence_ref": "E6"
+      },
+      {
+        "source_id": "SRC-1203",
+        "authority": "AUTHORITATIVE",
+        "status": "IN_EFFECT",
+        "effective_date": "2027-01-01",
+        "role": "CURRENT_TARGET",
+        "reason": "authoritative, status IN_EFFECT, effective 2027-01-01 (on or before 2027-03-01)",
+        "evidence_ref": "E7"
+      }
+    ],
+    "statements": [
+      {
+        "source_id": "SRC-1203",
+        "role": "CURRENT_TARGET",
+        "passage": "Threshold: USD 25,000 per account per day, at or above.",
+        "value": {
+          "amount": 25000.0,
+          "unit": "USD",
+          "operator": ">="
+        },
+        "complete": true,
+        "problem": null
+      }
+    ],
+    "not_reviewed": [
+      "window"
+    ],
+    "next_step": {
+      "type": "NO_CHANGE_NEEDED",
+      "action": "Leave the threshold unchanged; close the request with no action.",
+      "source_ids": [
+        "SRC-1203"
+      ]
+    },
+    "evidence_refs": [
+      "E8",
+      "E9",
+      "E10",
+      "E11"
+    ]
+  },
+  "suggested_analyst_note": "Investigation of RL-7102: status NO_SUPPORTED_RESOLUTION.\nNo configuration was changed by this investigation.",
+  "steps": [
+    {
+      "step": "1. Load rule",
+      "detail": "exact lookup found 1 occurrence(s); 3 note(s) and 0 test record(s) linked by rule_id"
+    },
+    {
+      "step": "2. Understand requirement",
+      "detail": "explicit signals from description: none; claims extracted from 1 note(s)"
+    },
+    {
+      "step": "3. Inspect configuration",
+      "detail": "status=ACTIVE; category=None; rule_type=None; expression=None; security_filter=None; calculation_field=None; threshold=25,000; threshold_unit=UNKNOWN; aggregation=UNKNOWN; grouping=UNKNOWN; portfolios=[]"
+    },
+    {
+      "step": "4. Investigate dependencies",
+      "detail": "direct [], indirect [], missing [], cycles [], unsupported []"
+    },
+    {
+      "step": "5. Search comparable rules",
+      "detail": "0 comparable rule(s): "
+    },
+    {
+      "step": "6. Identify possible blockers",
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence, threshold_review; 0 blocker-level finding(s); threshold review as of 2027-03-01: CONFIGURATION_CORRECT, 3 source(s) assessed"
+    },
+    {
+      "step": "7. Develop hypotheses",
+      "detail": "0 hypothesis(es); re-evaluated failed tests none (no structured inputs)"
+    },
+    {
+      "step": "8. Evaluate potential corrections",
+      "detail": "no candidates"
+    },
+    {
+      "step": "9. Identify validation requirements",
+      "detail": "no evaluable candidate configuration; validation depends on missing information"
+    },
+    {
+      "step": "10. Generate report",
+      "detail": "status NO_SUPPORTED_RESOLUTION"
+    }
+  ],
+  "model": {
+    "adapter": "deterministic-engine",
+    "mode": "offline",
+    "model_used": false,
+    "succeeded": true,
+    "error": null,
+    "tool_calls": 0,
+    "rejected_model_claims": []
+  },
+  "narrative": null,
+  "disclaimer": "Synthetic proof of concept. Findings are evidence-linked analysis, not verification; no rule configuration was modified."
+}
