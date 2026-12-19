@@ -1,0 +1,646 @@
+{
+  "pack_name": "Rule Review Test Pack (fictional)",
+  "version": "1.0",
+  "note": "Every rule, ID, value, source and organization here is invented. The pack is self-contained.",
+  "review_as_of_date": "2027-03-01",
+  "your_task": "For each case, decide whether to recommend a change to the rule, hold, or leave the rule alone. Cite the source IDs that justify your decision and give the next step.",
+  "decision_options": {
+    "RECOMMEND_CHANGE": "The evidence supports a specific change to the rule that can be made now.",
+    "HOLD": "A change may be right, but it cannot be made yet (missing, conflicting, or not-yet-effective evidence or prerequisites).",
+    "LEAVE_ALONE": "The rule already complies, or the request is not supported by authoritative evidence."
+  },
+  "next_step_types": [
+    "SUBMIT_CHANGE_FOR_REVIEW",
+    "REQUEST_CLARIFICATION",
+    "ESCALATE_TO_POLICY_OWNER",
+    "COLLECT_MORE_DATA",
+    "WAIT_FOR_DATE",
+    "CLOSE_REQUEST_NO_ACTION"
+  ],
+  "source_authority_rules": [
+    "AUTHORITATIVE sources decide. Policy documents count only if status is IN_EFFECT and effective_date is on or before review_as_of_date.",
+    "Client instructions count only if status is SIGNED and effective_date is on or before review_as_of_date.",
+    "SUPPORTING sources (data samples, logs, notices) show facts but cannot set requirements.",
+    "INFORMAL sources (tickets, emails) are requests or opinions only. NONE means the source has no authority (superseded or unsigned).",
+    "A rule that is more sensitive than a policy minimum is allowed unless the policy says otherwise."
+  ],
+  "field_definitions": {
+    "case_id": "Unique case label, repeated in expected_results.json.",
+    "trigger": "What prompted the review.",
+    "rule_under_review": "The rule as currently configured.",
+    "rule_id / rule_name / purpose": "Fictional identifier, name, and one-line goal of the rule.",
+    "status": "Rule: ACTIVE or INACTIVE. Source: IN_EFFECT, SUPERSEDED, FINAL, OPEN, UNVERIFIED, SIGNED, or PENDING_SIGNATURE.",
+    "parameters": "The rule's current settings. Names are explained by the rule's purpose and the cited sources.",
+    "threshold_operator": ">= means an alert fires at or above the amount.",
+    "window_day_type": "CALENDAR counts every day; BUSINESS counts Mon-Fri excluding bank holidays.",
+    "excluded_instrument_types / excluded_account_groups": "Items the rule skips.",
+    "evidence": "List of sources available for this case.",
+    "source_id": "Unique source label. Cite these.",
+    "source_type": "POLICY_DOC, CLIENT_INSTRUCTION, ALERT_SAMPLE, TICKET, EMAIL, CHANGE_LOG, NOTICE, REFERENCE_TABLE, FEED_NOTICE, FIELD_DEFINITION.",
+    "authority": "AUTHORITATIVE, SUPPORTING, INFORMAL, or NONE (see source_authority_rules).",
+    "effective_date": "Date the source takes effect, where relevant."
+  },
+  "expected_output_shape": {
+    "case_id": "CASE-xx",
+    "decision": "one of decision_options",
+    "recommended_change": "{parameter, from, to} or null",
+    "justifying_source_ids": [
+      "SRC-..."
+    ],
+    "next_step": {
+      "type": "one of next_step_types",
+      "action": "short text"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "CASE-01",
+      "trigger": "Scheduled quarterly review (no requester).",
+      "rule_under_review": {
+        "rule_id": "RL-7101",
+        "rule_name": "Single-Day Outbound Transfer Alert",
+        "purpose": "Alert when an account's total outbound transfers in one calendar day reach the policy amount.",
+        "status": "ACTIVE",
+        "parameters": {
+          "threshold_amount": 50000,
+          "currency": "USD",
+          "threshold_operator": ">=",
+          "window": "1 calendar day"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-1101",
+          "source_type": "POLICY_DOC",
+          "title": "Transfer Monitoring Standard v4.0",
+          "date": "2026-12-10",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "Section 3.1: Single-day outbound transfers per account at or above USD 25,000 must generate an alert.",
+          "effective_date": "2027-01-01"
+        },
+        {
+          "source_id": "SRC-1102",
+          "source_type": "ALERT_SAMPLE",
+          "title": "January 2027 missed-activity extract",
+          "date": "2027-02-14",
+          "status": "FINAL",
+          "authority": "SUPPORTING",
+          "content": "Review of 40 accounts found 9 single-day outbound totals between USD 26,000 and USD 48,500 that produced no alert."
+        },
+        {
+          "source_id": "SRC-1103",
+          "source_type": "TICKET",
+          "title": "Ticket: report column widths",
+          "date": "2027-02-02",
+          "status": "OPEN",
+          "authority": "INFORMAL",
+          "content": "Requester asks for wider columns on the monthly alert report. No rule logic discussed."
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-02",
+      "trigger": "Ticket SRC-1201 requests a change.",
+      "rule_under_review": {
+        "rule_id": "RL-7102",
+        "rule_name": "Cash Withdrawal Cluster Alert",
+        "purpose": "Alert when cash withdrawals per account in one day reach the policy amount.",
+        "status": "ACTIVE",
+        "parameters": {
+          "threshold_amount": 25000,
+          "currency": "USD",
+          "threshold_operator": ">=",
+          "window": "1 calendar day"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-1201",
+          "source_type": "TICKET",
+          "title": "Ticket: raise cash withdrawal threshold",
+          "date": "2027-02-18",
+          "status": "OPEN",
+          "authority": "INFORMAL",
+          "content": "Requester writes: 'Policy v3.2 says the threshold is 40,000, but our rule is at 25,000. Please raise it to 40,000.'"
+        },
+        {
+          "source_id": "SRC-1202",
+          "source_type": "POLICY_DOC",
+          "title": "Cash Monitoring Standard v3.2",
+          "date": "2025-06-01",
+          "status": "SUPERSEDED",
+          "authority": "NONE",
+          "content": "Threshold: USD 40,000 per account per day.",
+          "effective_date": "2025-07-01"
+        },
+        {
+          "source_id": "SRC-1203",
+          "source_type": "POLICY_DOC",
+          "title": "Cash Monitoring Standard v4.0",
+          "date": "2026-12-10",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "Supersedes v3.2 in full. Threshold: USD 25,000 per account per day, at or above.",
+          "effective_date": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-03",
+      "trigger": "Client request SRC-1301.",
+      "rule_under_review": {
+        "rule_id": "RL-7103",
+        "rule_name": "Dormant Account Reactivation Alert",
+        "purpose": "Alert when an account is reactivated after being dormant for at least the dormancy period.",
+        "status": "ACTIVE",
+        "parameters": {
+          "dormancy_days": 180,
+          "scope": "all accounts of client Orchard Row Fund"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-1301",
+          "source_type": "CLIENT_INSTRUCTION",
+          "title": "Orchard Row Fund: dormancy period change",
+          "date": "2027-02-20",
+          "status": "PENDING_SIGNATURE",
+          "authority": "NONE",
+          "content": "Client asks to change the dormancy period from 180 to 365 days. The form has been completed but is not yet signed by an authorized signatory.",
+          "effective_date": "2027-03-01"
+        },
+        {
+          "source_id": "SRC-1302",
+          "source_type": "POLICY_DOC",
+          "title": "Dormancy Monitoring Standard v2.0",
+          "date": "2026-09-01",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "Default dormancy is 180 days. A client may choose any value up to 365 days only through a signed client instruction.",
+          "effective_date": "2026-10-01"
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-04",
+      "trigger": "Scheduled review after policy list update.",
+      "rule_under_review": {
+        "rule_id": "RL-7104",
+        "rule_name": "Restricted Instrument Trade Alert",
+        "purpose": "Alert on trades in names on the restricted list, for in-scope instrument types.",
+        "status": "ACTIVE",
+        "parameters": {
+          "restricted_list": "RIL-2027-02",
+          "excluded_instrument_types": [
+            "ETN",
+            "WARRANT"
+          ]
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-1401",
+          "source_type": "POLICY_DOC",
+          "title": "Restricted Instrument Standard v2.0",
+          "date": "2027-01-20",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "In scope: EQUITY, ETF, ETN. Out of scope: WARRANT, CASH.",
+          "effective_date": "2027-02-01"
+        },
+        {
+          "source_id": "SRC-1402",
+          "source_type": "ALERT_SAMPLE",
+          "title": "February 2027 unflagged restricted-name trades",
+          "date": "2027-02-27",
+          "status": "FINAL",
+          "authority": "SUPPORTING",
+          "content": "14 trades in instrument type ETN on restricted-list names produced no alert. No other unflagged types found."
+        },
+        {
+          "source_id": "SRC-1403",
+          "source_type": "EMAIL",
+          "title": "Email from a desk contact",
+          "date": "2027-02-25",
+          "status": "UNVERIFIED",
+          "authority": "INFORMAL",
+          "content": "'Can we also stop alerting on warrants entirely? They are annoying.' No policy reference."
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-05",
+      "trigger": "Scheduled review after policy release.",
+      "rule_under_review": {
+        "rule_id": "RL-7105",
+        "rule_name": "Late Settlement Escalation Alert",
+        "purpose": "Escalate trades unsettled beyond the grace period.",
+        "status": "ACTIVE",
+        "parameters": {
+          "grace_business_days": 10
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-1501",
+          "source_type": "POLICY_DOC",
+          "title": "Settlement Controls Standard v2.1, main body s4.2",
+          "date": "2027-01-05",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "Trades unsettled beyond 10 business days must be escalated.",
+          "effective_date": "2027-01-15"
+        },
+        {
+          "source_id": "SRC-1502",
+          "source_type": "POLICY_DOC",
+          "title": "Settlement Controls Standard v2.1, Annex B table 2",
+          "date": "2027-01-05",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "Escalation trigger: unsettled beyond 15 business days.",
+          "effective_date": "2027-01-15"
+        },
+        {
+          "source_id": "SRC-1503",
+          "source_type": "EMAIL",
+          "title": "Out-of-office reply from policy owner",
+          "date": "2027-02-26",
+          "status": "FINAL",
+          "authority": "INFORMAL",
+          "content": "The standard's owner is away until 2027-03-08. Delegate not named."
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-06",
+      "trigger": "Ticket SRC-1601 requests a change.",
+      "rule_under_review": {
+        "rule_id": "RL-7106",
+        "rule_name": "Rapid Reversal Alert",
+        "purpose": "Alert when a payment of at least the minimum amount is reversed within the window.",
+        "status": "ACTIVE",
+        "parameters": {
+          "min_amount": 5000,
+          "currency": "USD",
+          "reversal_window_minutes": 30
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-1601",
+          "source_type": "TICKET",
+          "title": "Ticket: too many reversal alerts",
+          "date": "2027-02-11",
+          "status": "OPEN",
+          "authority": "INFORMAL",
+          "content": "Reviewer says alert volume is high and asks to raise min_amount to 20,000."
+        },
+        {
+          "source_id": "SRC-1602",
+          "source_type": "ALERT_SAMPLE",
+          "title": "Q4 2026 alert disposition summary",
+          "date": "2027-01-08",
+          "status": "FINAL",
+          "authority": "SUPPORTING",
+          "content": "412 alerts; 389 confirmed as genuine reversals needing review; 23 closed as not relevant."
+        },
+        {
+          "source_id": "SRC-1603",
+          "source_type": "POLICY_DOC",
+          "title": "Payment Reversal Standard v1.3",
+          "date": "2026-06-15",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "Reversals of USD 5,000 or more within 30 minutes must be reviewed. Volume-based tuning must not set the minimum above 5,000.",
+          "effective_date": "2026-07-01"
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-07",
+      "trigger": "Missed-alert investigation.",
+      "rule_under_review": {
+        "rule_id": "RL-7107",
+        "rule_name": "Repeated Failed Login Review",
+        "purpose": "Alert on repeated failed sign-ins for one user within the window.",
+        "status": "ACTIVE",
+        "parameters": {
+          "failure_count": 4,
+          "window_length": 3,
+          "window_day_type": "CALENDAR"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-1701",
+          "source_type": "POLICY_DOC",
+          "title": "Access Monitoring Standard v1.1",
+          "date": "2026-08-01",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "Alert when a user has 4 or more failed sign-ins within 3 business days (Mon-Fri, excluding bank holidays).",
+          "effective_date": "2026-09-01"
+        },
+        {
+          "source_id": "SRC-1702",
+          "source_type": "ALERT_SAMPLE",
+          "title": "User U-5521 failed sign-ins",
+          "date": "2027-02-10",
+          "status": "FINAL",
+          "authority": "SUPPORTING",
+          "content": "Failures: Fri 2027-02-05 x1, Mon 2027-02-08 x1, Tue 2027-02-09 x2. No alert was generated. No bank holidays in this period."
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-08",
+      "trigger": "Exclusion request SRC-1801.",
+      "rule_under_review": {
+        "rule_id": "RL-7108",
+        "rule_name": "Intra-Group Transfer Alert",
+        "purpose": "Alert on transfers between accounts of related entities.",
+        "status": "ACTIVE",
+        "parameters": {
+          "threshold_amount": 100000,
+          "currency": "USD",
+          "excluded_account_groups": []
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-1801",
+          "source_type": "TICKET",
+          "title": "Ticket: exclude account group AG-TREASURY-3",
+          "date": "2027-02-22",
+          "status": "OPEN",
+          "authority": "INFORMAL",
+          "content": "Requester asks to exclude AG-TREASURY-3 because alerts are routine. Attached: SRC-1802."
+        },
+        {
+          "source_id": "SRC-1802",
+          "source_type": "ALERT_SAMPLE",
+          "title": "AG-TREASURY-3 alert review",
+          "date": "2027-02-22",
+          "status": "FINAL",
+          "authority": "SUPPORTING",
+          "content": "3 alerts reviewed by one analyst; all 3 judged false positives."
+        },
+        {
+          "source_id": "SRC-1803",
+          "source_type": "POLICY_DOC",
+          "title": "Exclusion Governance Standard v1.0",
+          "date": "2026-05-01",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "An account group may be excluded only if a sample of at least 30 alerts, each reviewed by two analysts, shows at least 95% false positives.",
+          "effective_date": "2026-06-01"
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-09",
+      "trigger": "Email SRC-1901 requests disabling.",
+      "rule_under_review": {
+        "rule_id": "RL-7109",
+        "rule_name": "Sanctioned Jurisdiction Payment Alert",
+        "purpose": "Alert on payments to or from jurisdictions on the sanctions list.",
+        "status": "ACTIVE",
+        "parameters": {
+          "list": "SJL-2027-Q1",
+          "threshold_amount": 0,
+          "currency": "USD"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-1901",
+          "source_type": "EMAIL",
+          "title": "Email from a business contact",
+          "date": "2027-02-24",
+          "status": "UNVERIFIED",
+          "authority": "INFORMAL",
+          "content": "'This rule is noisy for our region. Please turn it off.' No approval attached."
+        },
+        {
+          "source_id": "SRC-1902",
+          "source_type": "POLICY_DOC",
+          "title": "Sanctions Monitoring Standard v3.0",
+          "date": "2026-11-01",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "This rule is mandatory and must remain active. Changes need written approval from the Head of Compliance.",
+          "effective_date": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-10",
+      "trigger": "Catalog health check found an inactive rule.",
+      "rule_under_review": {
+        "rule_id": "RL-7110",
+        "rule_name": "Beneficial Owner Change Alert",
+        "purpose": "Alert when an account's recorded beneficial owner changes.",
+        "status": "INACTIVE",
+        "parameters": {
+          "look_for": "owner_change_event"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-2001",
+          "source_type": "POLICY_DOC",
+          "title": "Ownership Monitoring Standard v2.2",
+          "date": "2026-12-01",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "This rule must be active from 2027-01-01.",
+          "effective_date": "2027-01-01"
+        },
+        {
+          "source_id": "SRC-2002",
+          "source_type": "CHANGE_LOG",
+          "title": "RL-7110 change log",
+          "date": "2026-11-30",
+          "status": "FINAL",
+          "authority": "SUPPORTING",
+          "content": "2026-11-30: deactivated for migration test. No reactivation entry recorded."
+        },
+        {
+          "source_id": "SRC-2003",
+          "source_type": "NOTICE",
+          "title": "Migration test closure notice",
+          "date": "2026-12-05",
+          "status": "FINAL",
+          "authority": "SUPPORTING",
+          "content": "Migration test closed. No dependencies on RL-7110 remain."
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-11",
+      "trigger": "Client request SRC-2101.",
+      "rule_under_review": {
+        "rule_id": "RL-7111",
+        "rule_name": "Wire Cutoff Breach Alert",
+        "purpose": "Alert on wires submitted after the client's cutoff time.",
+        "status": "ACTIVE",
+        "parameters": {
+          "cutoff_time_local": "16:00",
+          "client": "Fernwick Partners"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-2101",
+          "source_type": "CLIENT_INSTRUCTION",
+          "title": "Fernwick Partners: cutoff change",
+          "date": "2027-02-10",
+          "status": "SIGNED",
+          "authority": "AUTHORITATIVE",
+          "content": "Signed. Move the wire cutoff from 16:00 to 15:00 local time, effective 2027-04-15.",
+          "effective_date": "2027-04-15"
+        },
+        {
+          "source_id": "SRC-2102",
+          "source_type": "POLICY_DOC",
+          "title": "Client Instruction Standard v1.2",
+          "date": "2026-04-01",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "Signed instructions take effect on their stated effective date and must not be applied earlier.",
+          "effective_date": "2026-05-01"
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-12",
+      "trigger": "Ticket SRC-2201 requests a change.",
+      "rule_under_review": {
+        "rule_id": "RL-7120",
+        "rule_name": "Structured Payment Pattern Alert",
+        "purpose": "Alert on many small payments from one account in a short window.",
+        "status": "ACTIVE",
+        "parameters": {
+          "payment_count": 10,
+          "max_payment_amount": 1000,
+          "currency": "USD",
+          "window": "24 hours"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-2201",
+          "source_type": "TICKET",
+          "title": "Ticket: align count with policy",
+          "date": "2027-02-17",
+          "status": "OPEN",
+          "authority": "INFORMAL",
+          "content": "Requester says policy says 15 and asks to raise payment_count from 10 to 15 to match."
+        },
+        {
+          "source_id": "SRC-2202",
+          "source_type": "POLICY_DOC",
+          "title": "Payment Pattern Standard v2.0",
+          "date": "2026-10-01",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "Alert when an account makes 15 or more payments below USD 1,000 within 24 hours. Rules may be more sensitive than this minimum.",
+          "effective_date": "2026-11-01"
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-13",
+      "trigger": "Scheduled review after FX table publication.",
+      "rule_under_review": {
+        "rule_id": "RL-7113",
+        "rule_name": "High-Value Cross-Border Payment Alert",
+        "purpose": "Alert on cross-border payments at or above the policy value.",
+        "status": "ACTIVE",
+        "parameters": {
+          "threshold_amount": 10000,
+          "currency": "USD",
+          "threshold_operator": ">="
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-2301",
+          "source_type": "POLICY_DOC",
+          "title": "Cross-Border Payment Standard v3.0",
+          "date": "2026-12-15",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "Threshold is EUR 10,000. Rules configured in another currency must use the fixed rate in the FY2027 FX table (SRC-2302), not market rates.",
+          "effective_date": "2027-01-01"
+        },
+        {
+          "source_id": "SRC-2302",
+          "source_type": "REFERENCE_TABLE",
+          "title": "FY2027 fixed FX table",
+          "date": "2026-12-15",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "1 EUR = 1.10 USD. 1 EUR = 0.86 GBP. Valid 2027-01-01 to 2027-12-31.",
+          "effective_date": "2027-01-01"
+        },
+        {
+          "source_id": "SRC-2303",
+          "source_type": "NOTICE",
+          "title": "Market rate note",
+          "date": "2027-02-26",
+          "status": "FINAL",
+          "authority": "INFORMAL",
+          "content": "Informational: market rate on 2027-02-26 was 1 EUR = 1.04 USD."
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-14",
+      "trigger": "Scheduled review after policy release.",
+      "rule_under_review": {
+        "rule_id": "RL-7114",
+        "rule_name": "Counterparty Tier Exposure Alert",
+        "purpose": "Alert when exposure to a counterparty reaches its tier limit.",
+        "status": "ACTIVE",
+        "parameters": {
+          "flat_threshold_amount": 2000000,
+          "currency": "USD",
+          "tier_field_used": false
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-2401",
+          "source_type": "POLICY_DOC",
+          "title": "Counterparty Exposure Standard v1.4",
+          "date": "2027-01-12",
+          "status": "IN_EFFECT",
+          "authority": "AUTHORITATIVE",
+          "content": "Limits by tier: Tier 1 USD 5,000,000; Tier 2 USD 2,000,000; Tier 3 USD 500,000.",
+          "effective_date": "2027-02-01"
+        },
+        {
+          "source_id": "SRC-2402",
+          "source_type": "FEED_NOTICE",
+          "title": "Data feed notice: counterparty_tier",
+          "date": "2027-02-20",
+          "status": "FINAL",
+          "authority": "SUPPORTING",
+          "content": "The counterparty_tier field is null for all records in production. It is expected to be populated from 2027-03-20."
+        },
+        {
+          "source_id": "SRC-2403",
+          "source_type": "FIELD_DEFINITION",
+          "title": "counterparty_tier",
+          "date": "2027-02-20",
+          "status": "FINAL",
+          "authority": "SUPPORTING",
+          "content": "Values 1, 2, 3, or null. A rule that compares against a null tier cannot select a limit."
+        }
+      ]
+    }
+  ]
+}
