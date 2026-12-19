@@ -3,6 +3,9 @@
 What is proved: for the DMAN_R023 missing-issuer HOLD the relevant guide page is cited with title and page, an
 unrelated page is not used, an absent or empty guide directory leaves the original HOLD, guide text never reaches the
 model, a value printed in a guide never becomes case evidence, and the other two demo decisions are unchanged.
+Cited page numbers are physical positions: a page object that appears twice in the page tree (a repeated cover)
+occupies two positions, and a page whose position cannot be verified (a loop, a broken entry or a wrong /Count in
+the page tree) is not cited.
 Scripted model turns, no network; no PDF is committed.
 """
 
@@ -25,7 +28,7 @@ from compliance_investigator.service import Workspace
 from compliance_investigator.synthetic import dman_scripted_replies as S
 from compliance_investigator.synthetic.dman import AS_OF, fixture_data, write_dman_fixture
 
-from guide_pdf_fixture import GUIDE_PAGES, GUIDE_TITLE, plain_pdf, write_guides
+from guide_pdf_fixture import GUIDE_PAGES, GUIDE_TITLE, plain_pdf, tree_pdf, write_guides
 
 UNRELATED = [["Travel and expenses", "Submit receipts within thirty days.",
               "Missing receipts require a manager signature."],
@@ -279,3 +282,91 @@ def test_lookup_code_is_generic_and_keeps_no_index(tmp_path):
     # generic code: no product token syntax and no case or fixture identifiers
     assert not re.search(r"\$[a-z]+_[a-z_]+|DMAN|SEC0\d\d|Northwind", src)
     assert GUIDE_PAGES  # fixture text is fictional and lives only in tests
+
+
+# --------------------------------------------------------------------- physical page positions
+COVER, PRICING, ISSUER = 0, 1, 2  # indexes into GUIDE_PAGES; the issuer page is the relevant one
+
+
+def _tree_guides(d: Path, kids, count=None, name="northwind-reference-data.pdf") -> Path:
+    d.mkdir(parents=True, exist_ok=True)
+    (d / name).write_bytes(tree_pdf(GUIDE_TITLE, GUIDE_PAGES[:3], kids, count))
+    return d
+
+
+def _recording_model(monkeypatch) -> list:
+    sent: list = []
+    original = ScriptedAdapter.complete
+
+    def complete(self, system, transcript, tools):
+        sent.append(json.dumps({"system": system, "transcript": [repr(i) for i in transcript]}))
+        return original(self, system, transcript, tools)
+
+    monkeypatch.setattr(ScriptedAdapter, "complete", complete)
+    return sent
+
+
+@pytest.mark.parametrize("kids", [
+    [COVER, COVER, PRICING, ISSUER],              # the same cover page object listed twice
+    [[COVER], [COVER, PRICING], ISSUER],          # the repeat sits in a different intermediate node
+], ids=["flat", "nested"])
+def test_cli_repeated_cover_cites_the_physical_page(tmp_path, capsys, monkeypatch, kids):
+    guides = _tree_guides(tmp_path / "guides", kids)
+    assert len(read_pdf(guides / "northwind-reference-data.pdf").pages) == 4
+    sent = _recording_model(monkeypatch)
+    rc, out, session = _cli_r023(tmp_path, capsys, ["--guides-dir", str(guides)])
+    assert rc == 0 and "DMAN_R023: HOLD (" in out
+    assert all(t["status"] == "ACCEPTED" for t in session["turns"])
+    g = session["guide_lookup"]
+    assert g["status"] == "FOUND" and g["decision"] == "HOLD" and g["decision_changed"] is False
+    [m] = g["missing_inputs"]
+    assert [h["page"] for h in m["pages"]] == [4]
+    assert f"- {GUIDE_TITLE}, page 4 [northwind-reference-data.pdf;" in out
+    assert f"start with {GUIDE_TITLE}, page 4)" in out
+    assert f"{GUIDE_TITLE}, page 3" not in out
+    assert g["library"]["order_unverified"] == []
+    # guide text never reached the model
+    assert sent and not any(w in r for r in sent for w in ("Northwind", "UNASSIGNED", "Issuer Link"))
+
+
+@pytest.mark.parametrize("kids,count,from_page,problem", [
+    ([COVER, PRICING, "self", ISSUER], None, 3, "refers back to itself"),
+    ([COVER, PRICING, ["self", ISSUER]], None, 3, "refers back to itself"),
+    ([COVER, "missing", PRICING, ISSUER], None, 2, "does not resolve to a page"),
+    ([COVER, PRICING, ISSUER], 5, 1, "does not match"),
+], ids=["loop", "nested-loop", "broken-entry", "wrong-count"])
+def test_cli_unverifiable_page_order_withholds_the_citation(tmp_path, capsys, monkeypatch, kids, count,
+                                                             from_page, problem):
+    guides = _tree_guides(tmp_path / "guides", kids, count)
+    sent = _recording_model(monkeypatch)
+    rc, out, session = _cli_r023(tmp_path, capsys, ["--guides-dir", str(guides)])
+    assert rc == 0 and "DMAN_R023: HOLD (" in out
+    g = session["guide_lookup"]
+    assert g["status"] == "WITHHELD" and g["decision"] == "HOLD" and g["decision_changed"] is False
+    [u] = g["library"]["order_unverified"]
+    assert u["file"] == "northwind-reference-data.pdf" and u["from_page"] == from_page and problem in u["problem"]
+    [m] = g["missing_inputs"]
+    assert m["pages"] == [] and [w["file"] for w in m["withheld"]] == ["northwind-reference-data.pdf"]
+    assert not re.search(rf"{re.escape(GUIDE_TITLE)}, page \d", out)  # no page number is cited
+    assert "Withheld (" in out and "Page order not verified: northwind-reference-data.pdf" in out
+    assert "replay DMAN_TEST_023 unchanged" in out and "stays HOLD" in out
+    assert sent and not any("Northwind" in r or "UNASSIGNED" in r for r in sent)
+
+
+def test_verified_pages_are_still_cited_beside_a_withheld_file(ws, tmp_path):
+    d = tmp_path / "guides"
+    write_guides(d)                                                     # ordinary guide, relevant page 3
+    _tree_guides(d, [COVER, "self", ISSUER], name="looped-copy.pdf")    # position unknown after the loop
+    s, first, _ = r023(ws, d)
+    g = s.guide_lookup
+    [m] = g["missing_inputs"]
+    assert [(h["file"], h["page"]) for h in m["pages"]] == [("northwind-reference-data.pdf", 3)]
+    assert [w["file"] for w in m["withheld"]] == ["looped-copy.pdf"]
+    assert g["status"] == "FOUND" and effective_decision(first) == "HOLD"
+
+
+def test_pages_before_a_broken_entry_keep_their_verified_positions(tmp_path):
+    p = tmp_path / "g.pdf"
+    p.write_bytes(tree_pdf(GUIDE_TITLE, GUIDE_PAGES[:3], [ISSUER, COVER, "missing", PRICING]))
+    lib = G.GuideLibrary(tmp_path)
+    assert [(x.page, x.position_verified) for x in lib.pages] == [(1, True), (2, True), (3, False)]

@@ -139,3 +139,45 @@ def write_guides(directory: Path, *, pages=None, style: str = "plain", name: str
     path = directory / name
     path.write_bytes(writer(title, GUIDE_PAGES if pages is None else pages))
     return path
+
+
+def tree_pdf(title: str, pages: list[list[str]], kids: list, count=None) -> bytes:
+    """An uncompressed PDF whose page tree is given explicitly, to test physical page positions.
+
+    ``kids`` is the root node's Kids array. Each item is a 0-based index into ``pages`` (repeating an index repeats
+    the same page object), a nested list (an intermediate Pages node), ``"self"`` (a reference back to the node that
+    contains it: a cycle) or ``"missing"`` (a reference to an object that does not exist). ``count`` overrides the
+    root node's /Count; by default it is the number of page positions.
+    """
+    n = len(pages)
+    objs = [b"<< /Type /Catalog /Pages 2 0 R >>", b"",
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+            b"<< /Title (" + _esc(title) + b") /Producer (fictional test writer) >>"]
+    for i, lines in enumerate(pages):
+        content = b"BT /F1 11 Tf 14 TL 72 720 Td " + b" T* ".join(b"(" + _esc(l) + b") Tj" for l in lines) + b" ET"
+        objs.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents {6 + 2 * i} 0 R >>".encode())
+        objs.append(_stream(content))
+
+    def leaves(items) -> int:
+        return sum(leaves(k) if isinstance(k, list) else 1 if isinstance(k, int) else 0 for k in items)
+
+    def node(items, num: int, parent, cnt) -> bytes:
+        refs = []
+        for k in items:
+            if isinstance(k, int):
+                refs.append(f"{5 + 2 * k} 0 R")
+            elif k == "self":
+                refs.append(f"{num} 0 R")
+            elif k == "missing":
+                refs.append("9999 0 R")
+            else:
+                objs.append(b"")
+                child = len(objs)
+                objs[child - 1] = node(k, child, num, leaves(k))
+                refs.append(f"{child} 0 R")
+        up = f" /Parent {parent} 0 R" if parent else ""
+        return (f"<< /Type /Pages{up} /Kids [{' '.join(refs)}] /Count {cnt} "
+                "/Resources << /Font << /F1 3 0 R >> >> >>").encode()
+
+    objs[1] = node(kids, 2, None, leaves(kids) if count is None else count)
+    return _assemble(objs, 1, 4)

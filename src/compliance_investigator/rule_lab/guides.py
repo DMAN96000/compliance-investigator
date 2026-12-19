@@ -86,6 +86,7 @@ class GuidePage:
     title_source: str
     page: int
     text: str
+    position_verified: bool = True
 
 
 class GuideLibrary:
@@ -96,6 +97,7 @@ class GuideLibrary:
         self.pages: list[GuidePage] = []
         self.files: list[str] = []
         self.unreadable: list[dict[str, str]] = []
+        self.order_unverified: list[dict[str, Any]] = []
         self.error: Optional[str] = None
         if not self.directory.is_dir():
             self.error = f"{self.directory} is not a directory"
@@ -113,14 +115,18 @@ class GuideLibrary:
             self.files.append(rel)
             if doc.problem:
                 self.unreadable.append({"file": rel, "problem": doc.problem})
+            if doc.order_problem and (doc.order_verified or 0) < len(doc.pages):
+                self.order_unverified.append({"file": rel, "from_page": (doc.order_verified or 0) + 1,
+                                              "problem": doc.order_problem})
             title, source = guide_title(doc.metadata_title, p)
             for i, text in enumerate(doc.pages, 1):
                 if text.strip():
-                    self.pages.append(GuidePage(rel, title, source, i, text))
+                    verified = doc.order_verified is None or i <= doc.order_verified
+                    self.pages.append(GuidePage(rel, title, source, i, text, verified))
 
     def summary(self) -> dict[str, Any]:
         return {"directory": str(self.directory), "files": len(self.files), "pages_with_text": len(self.pages),
-                "unreadable": self.unreadable, "error": self.error}
+                "unreadable": self.unreadable, "order_unverified": self.order_unverified, "error": self.error}
 
 
 def _near(rx_a: re.Pattern, rx_b: re.Pattern, s: str) -> bool:
@@ -138,11 +144,13 @@ def _sentences(text: str) -> list[str]:
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9'\"(•])|\s•\s", flat) if s.strip()]
 
 
-def search(library: GuideLibrary, terms: set[str], context: set[str]) -> list[dict[str, Any]]:
-    """Pages whose sentences tie a term to a missing/unassigned or required value, best first."""
+def search(library: GuideLibrary, terms: set[str], context: set[str]) -> tuple[list[dict[str, Any]],
+                                                                             list[dict[str, Any]]]:
+    """Pages whose sentences tie a term to a missing/unassigned or required value, best first, and the files whose
+    matching pages are withheld because their physical position could not be verified (no page number is cited)."""
     term_rx, ctx_rx = _word_rx(terms), _word_rx(context)
     if term_rx is None:
-        return []
+        return [], []
     scored = []
     for page in library.pages:
         hits = []
@@ -158,16 +166,19 @@ def search(library: GuideLibrary, terms: set[str], context: set[str]) -> list[di
                 hits.sort(key=lambda h: -h[0])
                 scored.append((total, page, [h[1] for h in hits[:2]]))
     scored.sort(key=lambda x: (-x[0], x[1].file, x[1].page))
-    out, per_file = [], {}
+    problems = {u["file"]: u["problem"] for u in library.order_unverified}
+    out, withheld, per_file = [], {}, {}
     for total, page, sents in scored:
-        if per_file.get(page.file, 0) >= MAX_PER_FILE:
+        if not page.position_verified:
+            withheld.setdefault(page.file, {"file": page.file, "title": page.title, "title_source": page.title_source,
+                                            "reason": f"page order not verified: {problems.get(page.file)}"})
+            continue
+        if per_file.get(page.file, 0) >= MAX_PER_FILE or len(out) >= MAX_HITS:
             continue
         per_file[page.file] = per_file.get(page.file, 0) + 1
         out.append({"file": page.file, "title": page.title, "title_source": page.title_source, "page": page.page,
                     "score": total, "passages": [s if len(s) <= 400 else s[:397] + "..." for s in sents]})
-        if len(out) >= MAX_HITS:
-            break
-    return out
+    return out, [w for f, w in sorted(withheld.items()) if f not in per_file]
 
 
 def _missing_inputs(case) -> list[dict[str, Any]]:
@@ -226,11 +237,12 @@ def lookup(case, decision: str, guides_dir: str | Path) -> dict[str, Any]:
         result["status"] = "UNAVAILABLE"
         result["reason"] = library.error
         return result
-    found_any = False
+    found_any = withheld_any = False
     for m in missing:
         terms, context = _terms(case, m["field"]), _context(m)
-        hits = search(library, terms, context)
+        hits, withheld = search(library, terms, context)
         found_any = found_any or bool(hits)
+        withheld_any = withheld_any or bool(withheld)
         who = m["security_id"] or m["position_id"]
         term = sorted(terms, key=len)[0] if terms else m["field"]
         a_term = ("an " if term[:1].lower() in "aeiou" else "a ") + term
@@ -240,6 +252,10 @@ def lookup(case, decision: str, guides_dir: str | Path) -> dict[str, Any]:
             actions.append(f"Look up the {term} of {who} at the authoritative source the cited pages describe "
                            f"(start with {first['title']}, page {first['page']}). Confirm whether {who} is "
                            f"expected to carry {a_term}, and what an unassigned {term} looks like there.")
+        elif withheld:
+            w = withheld[0]
+            actions.append(f"Open {w['title']} ({w['file']}) and find the passage on a missing {term} yourself; its "
+                           "page number could not be verified, so no page is cited.")
         actions.append(f"Do not assign or infer {a_term} for {who} from a guide, a name or other holdings; obtain "
                        "it from the authoritative data owner.")
         actions.append(f"When authoritative {term} data for {who} is supplied, replay {m['test_id']} unchanged. "
@@ -247,6 +263,6 @@ def lookup(case, decision: str, guides_dir: str | Path) -> dict[str, Any]:
         result["missing_inputs"].append({
             "test_id": m["test_id"], "position_id": m["position_id"], "security_id": m["security_id"],
             "field": m["field"], "search_terms": sorted(terms), "context_terms": sorted(context),
-            "pages": hits, "next_actions": actions})
-    result["status"] = "FOUND" if found_any else "NO_RELEVANT_PAGE"
+            "pages": hits, "withheld": withheld, "next_actions": actions})
+    result["status"] = "FOUND" if found_any else "WITHHELD" if withheld_any else "NO_RELEVANT_PAGE"
     return result

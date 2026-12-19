@@ -174,8 +174,11 @@ Do not commit guide PDFs, extracted text or anything built from them. `.gitignor
 write fictional PDFs at run time (`tests/guide_pdf_fixture.py`, `tests/test_rule_lab_guides.py`).
 
 Limits: no OCR, so scanned pages are skipped. Matching is wording-based and can miss a relevant page that phrases
-things differently, or cite a page that uses similar wording for another purpose. Page numbers are PDF page
-positions (1 = first page), which can differ from the numbers printed on the page. Very large or unusual PDFs may
+things differently, or cite a page that uses similar wording for another purpose. Page numbers are physical PDF
+page positions (1 = first page), which can differ from the numbers printed on the page. A page object the PDF lists
+more than once (for example a repeated cover) counts at each position. When the page tree cannot be trusted (it loops
+back on itself, an entry does not resolve to a page, or its /Count disagrees with the pages found), pages from that
+point on have no verified position: a match there is reported as withheld, with the file but no page number. Very large or unusual PDFs may
 read imperfectly; the reader reports problems instead of failing the case.
 
 ## Limitations

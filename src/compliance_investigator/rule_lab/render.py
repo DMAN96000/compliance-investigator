@@ -76,6 +76,9 @@ def guide_lines(g: dict[str, Any]) -> list[str]:
                  f"read from {g['guides_dir']}")
     for u in lib.get("unreadable") or []:
         lines.append(f"  Not readable: {u['file']} ({u['problem']})")
+    for u in lib.get("order_unverified") or []:
+        lines.append(f"  Page order not verified: {u['file']} from page {u['from_page']} on ({u['problem']}); no page "
+                     "there is cited.")
     if g["status"] == "UNAVAILABLE":
         return lines + [f"  Guides unavailable: {g['reason']}. The case result above stands."]
     for m in g["missing_inputs"]:
@@ -88,7 +91,11 @@ def guide_lines(g: dict[str, Any]) -> list[str]:
             for h in m["pages"]:
                 lines.append(f"    - {h['title']}, page {h['page']} [{h['file']}; title from {h['title_source']}]")
                 lines += [f"        \"{p}\"" for p in h["passages"]]
-        else:
+        if m.get("withheld"):
+            lines.append("  Withheld (a matching passage is on a page whose position could not be verified, so no "
+                         "page number is cited):")
+            lines += [f"    - {w['title']} [{w['file']}]: {w['reason']}" for w in m["withheld"]]
+        if not m["pages"] and not m.get("withheld"):
             lines.append("  No guide page in this directory addresses this missing input; nothing is cited.")
         lines.append("  Next analyst action:")
         lines += [f"    {i}. {a}" for i, a in enumerate(m["next_actions"], 1)]

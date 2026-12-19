@@ -17,6 +17,11 @@ from pathlib import Path
 from typing import Any, Optional, Union
 
 
+MAX_PAGES = 20000  # page positions read from one file
+MAX_TREE_DEPTH = 64
+_TOO_BIG = "the page tree is too deep or too large to verify"
+
+
 class PdfError(ValueError):
     pass
 
@@ -322,6 +327,14 @@ class PdfDocument:
         return {}
 
     def pages(self) -> list[dict]:
+        """Page dictionaries in physical order: one entry per position in the page tree.
+
+        A page object listed more than once (for example a repeated cover) fills each position it is listed at.
+        Loops are cut by checking each node against its own ancestors only. Where the tree cannot be trusted (a loop,
+        an entry that does not resolve to a page or page node, a /Count that disagrees with the pages found, or a
+        tree that is too deep or too large), ``order_verified`` is the number of leading pages whose position is
+        still certain and ``order_problem`` says why.
+        """
         root = None
         for t in reversed(self._trailers()):
             root = self.get(t.get("Root"))
@@ -332,25 +345,44 @@ class PdfDocument:
         if not isinstance(root, dict):
             raise PdfError("no document catalog")
         out: list[dict] = []
-        self._walk(self.get(root.get("Pages")), {}, out, set())
+        problems: list[tuple[int, str]] = []
+        self._walk(self.get(root.get("Pages")), {}, out, (), problems)
+        first = min(problems) if problems else None
+        self.order_verified = first[0] if first else len(out)
+        self.order_problem = first[1] if first else None
         return out
 
-    def _walk(self, node: Any, inherited: dict, out: list, seen: set) -> None:
-        if not isinstance(node, dict) or id(node) in seen:
+    def _walk(self, node: Any, inherited: dict, out: list, ancestors: tuple, problems: list) -> None:
+        here = len(out)
+        if not isinstance(node, dict):
+            problems.append((here, "a page-tree entry does not resolve to a page"))
             return
-        seen.add(id(node))
+        if id(node) in ancestors:
+            problems.append((here, "the page tree refers back to itself"))
+            return
+        if len(ancestors) >= MAX_TREE_DEPTH or here >= MAX_PAGES:
+            if not problems or problems[-1][1] != _TOO_BIG:
+                problems.append((here, _TOO_BIG))
+            return
         inh = dict(inherited)
         for k in ("Resources", "MediaBox"):
             if k in node:
                 inh[k] = node[k]
         kids = self.get(node.get("Kids"))
         if node.get("Type") == "Page" or (kids is None and "Contents" in node):
-            page = dict(node)
+            page = dict(node)  # a fresh entry per position, even when the same page object is listed again
             page.setdefault("Resources", inh.get("Resources"))
             out.append(page)
             return
-        for k in kids or []:
-            self._walk(self.get(k), inh, out, seen)
+        if not isinstance(kids, list):
+            problems.append((here, "a page-tree node has no list of kids"))
+            return
+        for k in kids:
+            self._walk(self.get(k), inh, out, ancestors + (id(node),), problems)
+        count = self.get(node.get("Count"))
+        if isinstance(count, int) and not isinstance(count, bool) and count != len(out) - here:
+            problems.append((here, f"the page tree's /Count ({count}) does not match the {len(out) - here} "
+                                   "pages it lists"))
 
 
 # ------------------------------------------------------------------ fonts
@@ -618,10 +650,15 @@ class PdfText:
     metadata_title: str
     pages: list[str] = field(default_factory=list)
     problem: Optional[str] = None
+    order_verified: Optional[int] = None  # leading pages whose physical position is verified; None: all of them
+    order_problem: Optional[str] = None
 
 
 def read_pdf(path: Union[str, Path]) -> PdfText:
-    """Text of each page (1-based page n is ``pages[n-1]``). Problems are returned, not raised."""
+    """Text of each physical page (page n is ``pages[n-1]``). Problems are returned, not raised.
+
+    When the page tree cannot be trusted, pages from ``order_verified + 1`` on have no verified position.
+    """
     p = Path(path)
     try:
         doc = PdfDocument(p.read_bytes())
@@ -640,4 +677,5 @@ def read_pdf(path: Union[str, Path]) -> PdfText:
     except (PdfError, RecursionError) as exc:
         return PdfText(p, "", [], f"could not read: {exc}")
     problem = None if any(pages) else "no extractable text (scanned or image-only?)"
-    return PdfText(p, title, pages, problem)
+    verified = None if doc.order_problem is None else doc.order_verified
+    return PdfText(p, title, pages, problem, verified, doc.order_problem)
