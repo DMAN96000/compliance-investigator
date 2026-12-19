@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "investigation_id": "INV-RL-7106-7cd49ee0",
+  "rule_id": "RL-7106",
+  "created_at": "2026-12-19T02:31:41+00:00",
+  "status": "NO_SUPPORTED_RESOLUTION",
+  "status_rationale": "Deterministic checks found no configuration defect that explains the blocker. No configuration change is supported by the evidence.",
+  "summary": "RL-7106 ('Rapid Reversal Alert'). No configuration change is supported by the available evidence.",
+  "identified_blocker_types": [],
+  "analyst_context": "Trigger: Ticket SRC-1601 requests a change. | review_as_of_date: 2027-03-01",
+  "target_configuration": {
+    "status": "ACTIVE",
+    "category": null,
+    "rule_type": null,
+    "expression": null,
+    "security_filter": null,
+    "calculation_field": null,
+    "threshold": null,
+    "threshold_unit": "UNKNOWN",
+    "aggregation": "UNKNOWN",
+    "grouping": "UNKNOWN",
+    "portfolios": [],
+    "description": "Alert when a payment of at least the minimum amount is reversed within the window.",
+    "source_ref": "ds:case_rule@6756234aea42/$.rules[0]"
+  },
+  "requirement_signals": [
+    {
+      "attribute": "bound_direction",
+      "value": "LOWER",
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "at least",
+      "evidence_ref": "E2"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F1",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "RL-7106 ('Rapid Reversal Alert') loaded from rule.json, $.rules[0]; workflow status ACTIVE.",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E1"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F2",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Rule is ACTIVE but has no test records; testing status is UNKNOWN (not inferred from workflow status).",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E4",
+        "E5"
+      ],
+      "check": "testing_evidence"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule record RL-7106",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7106",
+      "field": "rule_id",
+      "excerpt": "RL-7106",
+      "source_ref": "ds:case_rule@6756234aea42/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E2",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule description (explicit requirement wording)",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7106",
+      "field": "description",
+      "excerpt": "Alert when a payment of at least the minimum amount is reversed within the window.",
+      "source_ref": "ds:case_rule@6756234aea42/$.rules[0]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E3",
+      "evidence_type": "ANALYST_CONTEXT",
+      "summary": "Blocker description supplied with the investigation request (not source evidence)",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": null,
+      "excerpt": "Trigger: Ticket SRC-1601 requests a change. | review_as_of_date: 2027-03-01",
+      "source_ref": null,
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E4",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Workflow status",
+      "dataset_id": "case_rule",
+      "source_file": "rule.json",
+      "location": "rule.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RL-7106",
+      "field": "status",
+      "excerpt": "ACTIVE",
+      "source_ref": "ds:case_rule@6756234aea42/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E5",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Testing status derived from test records: UNKNOWN",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "testing_status",
+      "excerpt": "0 test record(s); latest outcome decides; workflow status not used",
+      "source_ref": null,
+      "untrusted_text": false
+    }
+  ],
+  "hypotheses": [],
+  "proposed_corrections": [],
+  "configuration_differences": [],
+  "missing_information": [],
+  "validation_tests": [],
+  "suggested_analyst_note": "Investigation of RL-7106: status NO_SUPPORTED_RESOLUTION.\nNo configuration was changed by this investigation.",
+  "steps": [
+    {
+      "step": "1. Load rule",
+      "detail": "exact lookup found 1 occurrence(s); 3 note(s) and 0 test record(s) linked by rule_id"
+    },
+    {
+      "step": "2. Understand requirement",
+      "detail": "explicit signals from description: bound_direction=LOWER; claims extracted from 0 note(s)"
+    },
+    {
+      "step": "3. Inspect configuration",
+      "detail": "status=ACTIVE; category=None; rule_type=None; expression=None; security_filter=None; calculation_field=None; threshold=None; threshold_unit=UNKNOWN; aggregation=UNKNOWN; grouping=UNKNOWN; portfolios=[]"
+    },
+    {
+      "step": "4. Investigate dependencies",
+      "detail": "direct [], indirect [], missing [], cycles [], unsupported []"
+    },
+    {
+      "step": "5. Search comparable rules",
+      "detail": "0 comparable rule(s): "
+    },
+    {
+      "step": "6. Identify possible blockers",
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence; 0 blocker-level finding(s)"
+    },
+    {
+      "step": "7. Develop hypotheses",
+      "detail": "0 hypothesis(es); re-evaluated failed tests none (no structured inputs)"
+    },
+    {
+      "step": "8. Evaluate potential corrections",
+      "detail": "no candidates"
+    },
+    {
+      "step": "9. Identify validation requirements",
+      "detail": "no evaluable candidate configuration; validation depends on missing information"
+    },
+    {
+      "step": "10. Generate report",
+      "detail": "status NO_SUPPORTED_RESOLUTION"
+    }
+  ],
+  "model": {
+    "adapter": "deterministic-engine",
+    "mode": "offline",
+    "model_used": false,
+    "succeeded": true,
+    "error": null,
+    "tool_calls": 0,
+    "rejected_model_claims": []
+  },
+  "narrative": null,
+  "disclaimer": "Synthetic proof of concept. Findings are evidence-linked analysis, not verification; no rule configuration was modified."
+}

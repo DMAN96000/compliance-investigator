@@ -1,0 +1,14 @@
+{
+  "cli": "compliance-investigator 0.1.0",
+  "mode": "offline",
+  "anthropic_api_key_in_env": false,
+  "git_commit": "7f131536d46dedc40a5499ae3bd53a990338c1f8",
+  "cases": 14,
+  "completed": 14,
+  "unmappable": 0,
+  "decisions": {
+    "NO_SUPPORTED_RESOLUTION": 14
+  },
+  "cases_whose_decision_basis_cites_source_ids": 0,
+  "cases_with_every_input_in_an_engine_field": 0
+}
