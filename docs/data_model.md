@@ -46,8 +46,8 @@ else changes. Mapping synonyms: `operator`/`comparison_operator`/`trigger_operat
 Units: `CURRENCY`, `PERCENT` (0–100), `RATIO`, `BPS`, `COUNT`, `DAYS`, `UNKNOWN`.
 
 **Validation outcomes.** Each `ValidationTest` result has `outcome` (`PASS`, `BREACH`,
-`NO_POSITIONS_IN_SCOPE`, `HOLD` for a missing input, or `ERROR`), `detail`, `calculation` (audit trail
-lines) and `missing_inputs`. `HOLD` and `ERROR` are never counted as a difference between configurations.
+`NO_POSITIONS_IN_SCOPE`, `HOLD` for a missing or conflicting input, or `ERROR`), `detail`, `calculation`
+(audit trail lines), `missing_inputs` and `conflicting_inputs` (portfolio-level fields a position contradicts). `HOLD` and `ERROR` are never counted as a difference between configurations.
 
 **Workflow status vs testing status.** `ComplianceRule.status` is the workflow label as imported.
 Testing status (`TESTED_SUCCESSFULLY`, `TESTING_FAILED`, `UNKNOWN`) is derived only from `TestResult`

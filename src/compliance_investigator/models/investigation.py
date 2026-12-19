@@ -177,6 +177,7 @@ class ScenarioOutcome(BaseModel):
     detail: str
     calculation: list[str] = Field(default_factory=list)  # audit trail: inputs substituted, aggregation, comparison
     missing_inputs: list[str] = Field(default_factory=list)
+    conflicting_inputs: list[str] = Field(default_factory=list)  # portfolio-level fields a position contradicts
 
 
 class ValidationTest(BaseModel):

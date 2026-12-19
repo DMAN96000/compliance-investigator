@@ -743,7 +743,8 @@
             "portfolio: SUM(D1 70, D2 40) = 110; passes if 110 <= 100 -> BREACH",
             "  for comparison, each position alone: D1 70 within the limit, D2 40 within the limit (the rule tests the portfolio total)"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         },
         {
           "label": "C1",
@@ -757,7 +758,8 @@
             "portfolio: SUM(D1 70, D2 -40) = 30; passes if 30 <= 100 -> PASS",
             "  for comparison, each position alone: D1 70 within the limit, D2 -40 within the limit (the rule tests the portfolio total)"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         }
       ],
       "discriminating": true,
@@ -846,7 +848,8 @@
             "portfolio: SUM(P1 80, P2 40) = 120; passes if 120 <= 100 -> BREACH",
             "  for comparison, each position alone: P1 80 within the limit, P2 40 within the limit (the rule tests the portfolio total)"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         },
         {
           "label": "C1",
@@ -861,7 +864,8 @@
             "portfolio: SUM(P1 80, P2 -40) = 40; passes if 40 <= 100 -> PASS",
             "  for comparison, each position alone: P1 80 within the limit, P2 -40 within the limit (the rule tests the portfolio total)"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         }
       ],
       "discriminating": true,

@@ -1601,7 +1601,9 @@ class InvestigationEngine:
             interp = []
             for c, ev in results:
                 if ev.outcome == "HOLD":
-                    interp.append(f"{c.label} yields HOLD: missing {', '.join(ev.missing_inputs)}; no PASS or BREACH is computed.")
+                    why = ([f"missing {', '.join(ev.missing_inputs)}"] if ev.missing_inputs else []) + (
+                        [f"conflicting {', '.join(ev.conflicting_inputs)}"] if ev.conflicting_inputs else [])
+                    interp.append(f"{c.label} yields HOLD: {'; '.join(why)}; no PASS or BREACH is computed.")
                 elif ev.outcome == "ERROR":
                     interp.append(f"{c.label} could not be evaluated: {ev.error}.")
                 else:

@@ -198,7 +198,8 @@ def search_discriminating_scenario(
 
 def outcomes(results: list[tuple[NamedConfig, RuleEvaluation]]) -> list[ScenarioOutcome]:
     return [ScenarioOutcome(label=c.label, configuration=c.description, outcome=ev.outcome, detail=ev.summary(),
-                            calculation=list(ev.trace), missing_inputs=list(ev.missing_inputs))
+                            calculation=list(ev.trace), missing_inputs=list(ev.missing_inputs),
+                            conflicting_inputs=list(ev.conflicting_inputs))
             for c, ev in results]
 
 

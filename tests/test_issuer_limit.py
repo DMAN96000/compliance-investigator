@@ -333,3 +333,83 @@ def test_cli_named_issuers_still_group_and_aggregate(tmp_path, capsys, monkeypat
     cur = _current_result(_cli_issuer_run(tmp_path, capsys, second_issuer, p2_value), capsys)
     assert cur["outcome"] == outcome and cur["missing_inputs"] == []
     assert any(line.startswith("issuer ISS_FERN: SUM(") and total in line for line in cur["calculation"])
+
+
+# ---------------------------------------------------------------- portfolio NAV scope (offline CLI, end to end)
+def _cli_scenario(tmp_path, capsys, portfolio, positions):
+    """Through the CLI: the demo rule set to a 5% issuer cap, one supplied scenario; returns the current
+    configuration's saved result."""
+    home = str(tmp_path / "ws")
+    files = demo.write_issuer_limit_demo(tmp_path / "data")
+    rules = copy.deepcopy(demo.RULES)
+    rules["rules"][0].update(threshold=5, expression="CALC_POSITION_WEIGHT_PCT_NAV <= 5")
+    files["rules.json"].write_text(json.dumps(rules), encoding="utf-8")
+    sc = tmp_path / "sc.json"
+    sc.write_text(json.dumps({"scenarios": [{"scenario_id": "S", "portfolio": portfolio, "positions": positions}]}),
+                  encoding="utf-8")
+    assert main(["--home", home, "ingest", str(files["manifest.json"]), "--manifest"]) == 0
+    assert main(["--home", home, "investigate", demo.RULE_ID, "--model", "offline", "--scenarios", str(sc)]) == 0
+    return _current_result(home, capsys)
+
+
+def _p(pid, value, issuer="ISS_FERN", **extra):
+    p = {"position_id": pid, "FIELD_ASSET_CLASS": "EQUITY", "FIELD_POSITION_VALUE": value}
+    if issuer is not _ABSENT:
+        p["FIELD_ISSUER_ID"] = issuer
+    p.update(extra)
+    return p
+
+
+NAV_1M = {"FIELD_PORTFOLIO_NAV": 1_000_000}
+
+
+@pytest.mark.parametrize("portfolio, positions, outcome, missing, conflicting", [
+    # same issuer, 3% + 3% = 6% on the portfolio NAV: breaches the 5% cap
+    (NAV_1M, [_p("P1", 30_000), _p("P2", 30_000)], "BREACH", [], []),
+    # $2m NAV on one position only would make it 3% + 1.5% = 4.5% (a pass); it conflicts, so HOLD
+    (NAV_1M, [_p("P1", 30_000), _p("P2", 30_000, FIELD_PORTFOLIO_NAV=2_000_000)], "HOLD", [], ["FIELD_PORTFOLIO_NAV"]),
+    # a position copy equal to the portfolio NAV is consistent: the normal 6% breach
+    (NAV_1M, [_p("P1", 30_000), _p("P2", 30_000, FIELD_PORTFOLIO_NAV=1_000_000)], "BREACH", [], []),
+    # no portfolio NAV: position-level NAV must not stand in for it
+    ({}, [_p("P1", 30_000, FIELD_PORTFOLIO_NAV=1_000_000), _p("P2", 30_000, FIELD_PORTFOLIO_NAV=1_000_000)],
+     "HOLD", ["FIELD_PORTFOLIO_NAV"], []),
+    ({}, [_p("P1", 30_000), _p("P2", 30_000, FIELD_PORTFOLIO_NAV=2_000_000)], "HOLD", ["FIELD_PORTFOLIO_NAV"], []),
+    # exactly 5% still passes
+    (NAV_1M, [_p("P1", 20_000), _p("P2", 30_000)], "PASS", [], []),
+    # blank issuer id still holds
+    (NAV_1M, [_p("P1", 30_000), _p("P2", 30_000, issuer="  ")], "HOLD", ["FIELD_ISSUER_ID"], []),
+], ids=["breach-6pct", "conflicting-position-nav", "consistent-position-nav", "nav-only-on-positions",
+        "nav-on-one-position", "exact-5pct", "blank-issuer"])
+def test_cli_portfolio_nav_comes_only_from_the_portfolio(tmp_path, capsys, monkeypatch, portfolio, positions, outcome,
+                                                          missing, conflicting):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    cur = _cli_scenario(tmp_path, capsys, portfolio, positions)
+    assert cur["outcome"] == outcome, cur
+    assert cur["missing_inputs"] == missing
+    assert cur.get("conflicting_inputs", []) == conflicting
+    calc = "\n".join(cur["calculation"])
+    if outcome != "HOLD":
+        assert "/ 1,000,000 * 100" in calc and "2,000,000" not in calc  # the portfolio NAV is the denominator
+    for field in missing + conflicting:
+        assert field in cur["detail"] and field in calc
+    if conflicting:
+        assert "P2" in calc and "2,000,000" in calc and "1,000,000" in calc
+    if portfolio == {} and any("FIELD_PORTFOLIO_NAV" in p for p in positions):
+        assert "position-level" in calc
+
+
+def test_ordinary_fields_still_resolve_from_the_position_first():
+    # an ordinary field on both levels: the position's value wins, as before (here it decides the filter)
+    cfg = RuleConfig("CALC_POSITION_WEIGHT_PCT_NAV", "FIELD_ASSET_CLASS == 'EQUITY'", "<=", 5, aggregation="SUM", grouping="ISSUER")
+    sc = {"portfolio": {"FIELD_PORTFOLIO_NAV": 1_000_000, "FIELD_ASSET_CLASS": "BOND"},
+          "positions": [dict(pos("P1", "ISS_X", 30_000), FIELD_ASSET_CLASS="EQUITY"),
+                        dict(pos("P2", "ISS_X", 30_000), FIELD_ASSET_CLASS="EQUITY")]}
+    assert evaluate_rule(cfg, sc, DEFS).outcome == "BREACH"
+
+
+def test_position_copy_of_a_portfolio_field_the_formula_does_not_read_is_ignored():
+    # FIELD_PORTFOLIO_TOTAL_MV is not in the NAV formula, so a differing copy on a position changes nothing
+    sc = scenario(dict(pos("P1", "ISS_X", 30_000), FIELD_PORTFOLIO_TOTAL_MV=9), pos("P2", "ISS_X", 30_000))
+    sc["portfolio"]["FIELD_PORTFOLIO_TOTAL_MV"] = 1_200_000
+    ev = evaluate_rule(limit(5), sc, DEFS)
+    assert ev.outcome == "BREACH" and ev.conflicting_inputs == []

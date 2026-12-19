@@ -49,6 +49,33 @@ class MissingInput(EvaluationError):
         self.field = field_name
 
 
+# Portfolio-level fields (the NAV and total market value denominators) are read only from the scenario's
+# portfolio inputs. A copy on a position never stands in for a missing portfolio value, and a copy that
+# differs from the portfolio value is a conflict (HOLD), so one position cannot change the denominator.
+PORTFOLIO_FIELD_PREFIX = "FIELD_PORTFOLIO_"
+
+
+def _portfolio_scoped(name: str) -> bool:
+    return isinstance(name, str) and name.startswith(PORTFOLIO_FIELD_PREFIX)
+
+
+class _ReadTracking(dict):
+    """The values one position is evaluated with; records which fields the formula and filter actually read."""
+
+    def __init__(self, *args: Any, **kwargs: Any):
+        super().__init__(*args, **kwargs)
+        self.read: set[str] = set()
+
+    def __contains__(self, key: object) -> bool:
+        if isinstance(key, str):
+            self.read.add(key)
+        return super().__contains__(key)
+
+    def __getitem__(self, key: str) -> Any:
+        self.read.add(key)
+        return super().__getitem__(key)
+
+
 # Outcomes that carry no PASS/BREACH result: an error, or a hold for missing inputs.
 NOT_EVALUATED = ("ERROR", "HOLD")
 # A group value this close to the threshold (relative) is treated as equal to it, so binary floating point
@@ -241,6 +268,7 @@ class RuleEvaluation:
     selected_positions: list[str] = field(default_factory=list)
     error: Optional[str] = None
     missing_inputs: list[str] = field(default_factory=list)
+    conflicting_inputs: list[str] = field(default_factory=list)  # portfolio-level fields a position contradicts
     # Audit trail: each input substituted into the formula, each group's aggregation and the comparison.
     trace: list[str] = field(default_factory=list)
 
@@ -248,7 +276,9 @@ class RuleEvaluation:
         if self.outcome == "ERROR":
             return f"ERROR ({self.error})"
         if self.outcome == "HOLD":
-            return f"HOLD (missing input: {', '.join(self.missing_inputs)}; no result is computed)"
+            why = ([f"missing input: {', '.join(self.missing_inputs)}"] if self.missing_inputs else []) + (
+                [f"conflicting input: {', '.join(self.conflicting_inputs)}"] if self.conflicting_inputs else [])
+            return f"HOLD ({'; '.join(why)}; no result is computed)"
         parts = []
         for g in self.groups:
             val = "n/a" if g.value is None else f"{g.value:,.4g}" if abs(g.value) < 1000 else f"{g.value:,.0f}"
@@ -267,6 +297,13 @@ def _filter_ast(security_filter: Optional[str]) -> Optional[Node]:
     if not result.supported:
         raise EvaluationError(f"security filter uses unsupported syntax: {result.issues[0].message}")
     return result.ast
+
+
+def _same(a: Any, b: Any) -> bool:
+    """Equal values; numbers compare numerically (1000000 and 1000000.0 are the same NAV)."""
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool) and not isinstance(b, bool):
+        return float(a) == float(b)
+    return a == b
 
 
 def _blank(value: Any) -> bool:
@@ -293,9 +330,12 @@ def evaluate_rule(config: RuleConfig, scenario: dict[str, Any], defs: Definition
         trace.append(f"{config.calculation_field} = {to_text(formula)}")
         selected: list[tuple[str, str, float]] = []  # (position id, group key, value)
         missing: dict[str, list[str]] = {}
+        conflicts: dict[str, list[str]] = {}  # field -> trace notes
+        ignored: dict[str, list[str]] = {}    # portfolio-level field -> positions whose copy was not used
         for i, pos in enumerate(positions):
             pid = str(pos.get("position_id", f"P{i + 1}"))
-            values = {**portfolio, **pos}
+            # ordinary fields: the position's value wins, as before; portfolio-level fields: the portfolio's only
+            values = _ReadTracking({**portfolio, **{k: v for k, v in pos.items() if not _portfolio_scoped(k)}})
             try:
                 if filt is not None and not _bool(evaluate(filt, values, defs)):
                     trace.append(f"{pid}: out of scope (security filter {config.security_filter} is false)")
@@ -306,15 +346,32 @@ def evaluate_rule(config: RuleConfig, scenario: dict[str, Any], defs: Definition
             except MissingInput as exc:
                 missing.setdefault(exc.field, []).append(pid)
                 continue
+            finally:
+                for k in sorted(values.read):
+                    if not _portfolio_scoped(k) or k not in pos:
+                        continue
+                    if k in portfolio and portfolio[k] is not None and not _same(pos[k], portfolio[k]):
+                        conflicts.setdefault(k, []).append(
+                            f"{pid} gives {_n(pos[k]) if isinstance(pos[k], (int, float)) else repr(pos[k])}, "
+                            f"the portfolio gives {_n(portfolio[k]) if isinstance(portfolio[k], (int, float)) else repr(portfolio[k])}")
+                    elif k not in portfolio or portfolio[k] is None:
+                        ignored.setdefault(k, []).append(pid)
             key = "PORTFOLIO" if config.grouping == "PORTFOLIO" else pid if config.grouping == "POSITION" else str(values[group_field])
             selected.append((pid, key, value))
             where = f" [{group_field}={key}]" if group_field else ""
             trace.append(f"{pid}{where}: {_substitute(formula, values)} = {_n(value)}")
-        if missing:
+        if missing or conflicts:
             for fld, pids in sorted(missing.items()):
-                trace.append(f"HOLD: {fld} is missing (needed by {', '.join(pids)}); no value is assumed and no result is computed")
-            return RuleEvaluation(outcome="HOLD", missing_inputs=sorted(missing), trace=trace,
-                                  error="missing input: " + ", ".join(sorted(missing)))
+                note = (f"; the position-level value on {', '.join(ignored[fld])} is not used, because portfolio-level "
+                        f"fields come only from the portfolio inputs" if fld in ignored else "")
+                trace.append(f"HOLD: {fld} is missing (needed by {', '.join(pids)}){note}; no value is assumed and "
+                             "no result is computed")
+            for fld, notes in sorted(conflicts.items()):
+                trace.append(f"HOLD: {fld} conflicts ({'; '.join(notes)}); a portfolio-level field must have one value, "
+                             "so no result is computed")
+            why = ", ".join(sorted(missing) + sorted(conflicts))
+            return RuleEvaluation(outcome="HOLD", missing_inputs=sorted(missing), conflicting_inputs=sorted(conflicts),
+                                  trace=trace, error=f"missing or conflicting input: {why}")
         groups: dict[str, list[tuple[str, float]]] = {}
         if config.grouping == "PORTFOLIO":
             groups["PORTFOLIO"] = []

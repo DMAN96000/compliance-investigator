@@ -1049,7 +1049,8 @@
             "portfolio: SUM(D1 20, D2 10) = 30; passes if 30 <= 250,000,000 -> PASS",
             "  for comparison, each position alone: D1 20 within the limit, D2 10 within the limit (the rule tests the portfolio total)"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         },
         {
           "label": "C1",
@@ -1064,7 +1065,8 @@
             "portfolio: SUM(D1 200,000,000, D2 100,000,000) = 300,000,000; passes if 300,000,000 <= 250,000,000 -> BREACH",
             "  for comparison, each position alone: D1 200,000,000 within the limit, D2 100,000,000 within the limit (the rule tests the portfolio total)"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         },
         {
           "label": "C2",
@@ -1079,7 +1081,8 @@
             "portfolio: SUM(D1 200,000,000, D2 -100,000,000) = 100,000,000; passes if 100,000,000 <= 250,000,000 -> PASS",
             "  for comparison, each position alone: D1 200,000,000 within the limit, D2 -100,000,000 within the limit (the rule tests the portfolio total)"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         }
       ],
       "discriminating": true,
@@ -1170,7 +1173,8 @@
             "portfolio: SUM(P1 20, P2 10) = 30; passes if 30 <= 250,000,000 -> PASS",
             "  for comparison, each position alone: P1 20 within the limit, P2 10 within the limit (the rule tests the portfolio total)"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         },
         {
           "label": "C1",
@@ -1185,7 +1189,8 @@
             "portfolio: SUM(P1 200,000,000, P2 100,000,000) = 300,000,000; passes if 300,000,000 <= 250,000,000 -> BREACH",
             "  for comparison, each position alone: P1 200,000,000 within the limit, P2 100,000,000 within the limit (the rule tests the portfolio total)"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         },
         {
           "label": "C2",
@@ -1200,7 +1205,8 @@
             "portfolio: SUM(P1 200,000,000, P2 -100,000,000) = 100,000,000; passes if 100,000,000 <= 250,000,000 -> PASS",
             "  for comparison, each position alone: P1 200,000,000 within the limit, P2 -100,000,000 within the limit (the rule tests the portfolio total)"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         }
       ],
       "discriminating": true,

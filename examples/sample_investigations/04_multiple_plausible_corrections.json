@@ -972,7 +972,8 @@
             "issuer ISS_1001: SUM(E1 30,000,000) = 30,000,000; passes if 30,000,000 <= 5 -> BREACH",
             "issuer ISS_1002: SUM(E2 20,000,000) = 20,000,000; passes if 20,000,000 <= 5 -> BREACH"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         },
         {
           "label": "C1",
@@ -986,7 +987,8 @@
             "issuer ISS_1001: SUM(E1 3) = 3; passes if 3 <= 5 -> PASS",
             "issuer ISS_1002: SUM(E2 2) = 2; passes if 2 <= 5 -> PASS"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         },
         {
           "label": "C2",
@@ -1000,7 +1002,8 @@
             "issuer ISS_1001: SUM(E1 2.4) = 2.4; passes if 2.4 <= 5 -> PASS",
             "issuer ISS_1002: SUM(E2 1.6) = 1.6; passes if 1.6 <= 5 -> PASS"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         }
       ],
       "discriminating": true,
@@ -1128,7 +1131,8 @@
             "issuer ISS_D: SUM(P4 25,000,000) = 25,000,000; passes if 25,000,000 <= 5 -> BREACH",
             "issuer ISS_E: SUM(P5 25,000,000) = 25,000,000; passes if 25,000,000 <= 5 -> BREACH"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         },
         {
           "label": "C1",
@@ -1148,7 +1152,8 @@
             "issuer ISS_D: SUM(P4 2.5) = 2.5; passes if 2.5 <= 5 -> PASS",
             "issuer ISS_E: SUM(P5 2.5) = 2.5; passes if 2.5 <= 5 -> PASS"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         },
         {
           "label": "C2",
@@ -1168,7 +1173,8 @@
             "issuer ISS_D: SUM(P4 2) = 2; passes if 2 <= 5 -> PASS",
             "issuer ISS_E: SUM(P5 2) = 2; passes if 2 <= 5 -> PASS"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         }
       ],
       "discriminating": true,

@@ -48,8 +48,12 @@ without guessing.
    inputs substituted into it, each group's aggregation (with each position's own value for comparison)
    and the comparison with the threshold. A missing input gives outcome `HOLD` with `missing_inputs`;
    a position without its grouping field (for example no issuer id) is a missing input too, not a
-   separate group. When a supplied scenario already separates every configuration, no generated
-   scenario is added.
+   separate group (an empty or whitespace-only id counts as missing). Portfolio-level fields
+   (`FIELD_PORTFOLIO_...`, such as the NAV denominator) are read only from the scenario's `portfolio`:
+   a copy on a position never stands in for a missing portfolio value, and a copy that differs from
+   the portfolio value of a field the formula reads gives `HOLD` with `conflicting_inputs`. Ordinary
+   fields resolve as before (a position's value overrides a portfolio value). When a supplied scenario
+   already separates every configuration, no generated scenario is added.
 
    Scenario file: `{"scenarios": [{"scenario_id", "description"?, "portfolio": {FIELD_...: value},
    "positions": [{"position_id", FIELD_...: value, ...}]}]}`. Ids must be unique, values must be single

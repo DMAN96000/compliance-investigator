@@ -395,7 +395,8 @@
             "  for comparison, each position alone: P1 3 within the limit, P2 3 within the limit (the rule tests the issuer total)",
             "issuer ISS_ALDER: SUM(P3 4) = 4; passes if 4 <= 7 -> PASS"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         },
         {
           "label": "C1",
@@ -411,7 +412,8 @@
             "  for comparison, each position alone: P1 3 within the limit, P2 3 within the limit (the rule tests the issuer total)",
             "issuer ISS_ALDER: SUM(P3 4) = 4; passes if 4 <= 5 -> PASS"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         }
       ],
       "discriminating": true,
@@ -473,7 +475,8 @@
             "  for comparison, each position alone: P1 2 within the limit, P2 3 within the limit (the rule tests the issuer total)",
             "issuer ISS_ALDER: SUM(P3 4) = 4; passes if 4 <= 7 -> PASS"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         },
         {
           "label": "C1",
@@ -489,7 +492,8 @@
             "  for comparison, each position alone: P1 2 within the limit, P2 3 within the limit (the rule tests the issuer total)",
             "issuer ISS_ALDER: SUM(P3 4) = 4; passes if 4 <= 5 -> PASS"
           ],
-          "missing_inputs": []
+          "missing_inputs": [],
+          "conflicting_inputs": []
         }
       ],
       "discriminating": false,
@@ -546,7 +550,8 @@
           ],
           "missing_inputs": [
             "FIELD_PORTFOLIO_NAV"
-          ]
+          ],
+          "conflicting_inputs": []
         },
         {
           "label": "C1",
@@ -559,7 +564,8 @@
           ],
           "missing_inputs": [
             "FIELD_PORTFOLIO_NAV"
-          ]
+          ],
+          "conflicting_inputs": []
         }
       ],
       "discriminating": false,
