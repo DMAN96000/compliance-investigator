@@ -269,6 +269,12 @@ def _filter_ast(security_filter: Optional[str]) -> Optional[Node]:
     return result.ast
 
 
+def _blank(value: Any) -> bool:
+    """A grouping key that names nothing: absent, null, empty or whitespace-only. Such a position is a missing
+    input (HOLD), never its own unnamed group. Named keys are used exactly as supplied."""
+    return value is None or (isinstance(value, str) and not value.strip())
+
+
 def evaluate_rule(config: RuleConfig, scenario: dict[str, Any], defs: Definitions) -> RuleEvaluation:
     trace: list[str] = []
     try:
@@ -294,7 +300,7 @@ def evaluate_rule(config: RuleConfig, scenario: dict[str, Any], defs: Definition
                 if filt is not None and not _bool(evaluate(filt, values, defs)):
                     trace.append(f"{pid}: out of scope (security filter {config.security_filter} is false)")
                     continue
-                if group_field is not None and values.get(group_field) is None:
+                if group_field is not None and _blank(values.get(group_field)):
                     raise MissingInput(group_field)
                 value = _num(evaluate(calc, values, defs))
             except MissingInput as exc:

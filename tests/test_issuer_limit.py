@@ -275,3 +275,61 @@ def test_currency_code_attaches_to_the_number_after_it_when_one_follows():
     assert read("Alerts fire for payments at or above Tier 1 USD 5,000,000.") == [(5_000_000.0, "USD", ">=")]
     # other side: a trailing code with no number after it still belongs to the number before it
     assert read("Alerts fire for payments of 5,000 USD or more.") == [(5000.0, "USD", ">=")]
+
+
+# ---------------------------------------------------------------- blank issuer ids (offline CLI, end to end)
+_ABSENT = object()
+
+
+def _cli_issuer_run(tmp_path, capsys, second_issuer, p2_value=30_000):
+    """Through the CLI: ingest the demo rule set to a 5% issuer cap, then evaluate one scenario with P1
+    $30,000 on ISS_FERN and P2 on ``second_issuer`` (absent, null, blank or named), NAV $1,000,000."""
+    home = str(tmp_path / "ws")
+    files = demo.write_issuer_limit_demo(tmp_path / "data")
+    rules = copy.deepcopy(demo.RULES)
+    rules["rules"][0].update(threshold=5, expression="CALC_POSITION_WEIGHT_PCT_NAV <= 5")
+    files["rules.json"].write_text(json.dumps(rules), encoding="utf-8")
+    p2 = {"position_id": "P2", "FIELD_ASSET_CLASS": "EQUITY", "FIELD_POSITION_VALUE": p2_value}
+    if second_issuer is not _ABSENT:
+        p2["FIELD_ISSUER_ID"] = second_issuer
+    sc = tmp_path / "sc.json"
+    sc.write_text(json.dumps({"scenarios": [{"scenario_id": "S", "portfolio": {"FIELD_PORTFOLIO_NAV": 1_000_000},
+                                             "positions": [{"position_id": "P1", "FIELD_ASSET_CLASS": "EQUITY",
+                                                            "FIELD_ISSUER_ID": "ISS_FERN", "FIELD_POSITION_VALUE": 30_000},
+                                                           p2]}]}), encoding="utf-8")
+    assert main(["--home", home, "ingest", str(files["manifest.json"]), "--manifest"]) == 0
+    assert main(["--home", home, "investigate", demo.RULE_ID, "--model", "offline", "--scenarios", str(sc)]) == 0
+    return home
+
+
+def _current_result(home, capsys):
+    capsys.readouterr()
+    assert main(["--home", home, "investigations"]) == 0
+    inv_id = capsys.readouterr().out.split()[0]
+    assert main(["--home", home, "show", inv_id, "--format", "json"]) == 0
+    shown = json.loads(capsys.readouterr().out)
+    (vt,) = [v for v in shown["validation_tests"] if v["basis"].startswith("supplied synthetic scenario S ")]
+    (cur,) = [o for o in vt["results"] if o["label"] == "current"]
+    return cur
+
+
+@pytest.mark.parametrize("second_issuer", ["", "   ", "\t \n", None, _ABSENT], ids=["empty", "spaces", "whitespace", "null", "absent"])
+def test_cli_blank_issuer_id_is_a_hold_not_a_pass(tmp_path, capsys, monkeypatch, second_issuer):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    cur = _current_result(_cli_issuer_run(tmp_path, capsys, second_issuer), capsys)
+    assert cur["outcome"] == "HOLD", cur
+    assert cur["missing_inputs"] == ["FIELD_ISSUER_ID"]
+    assert any("FIELD_ISSUER_ID is missing (needed by P2)" in line for line in cur["calculation"])
+    assert "PASS" not in cur["detail"] and not any("issuer :" in line or "issuer  " in line for line in cur["calculation"])
+
+
+@pytest.mark.parametrize("second_issuer, p2_value, outcome, total", [
+    ("ISS_FERN", 30_000, "BREACH", "= 6;"),  # same issuer: 3% + 3% = 6% breaches the 5% cap
+    ("ISS_FERN", 20_000, "PASS", "= 5;"),    # exactly 5% passes
+    ("ISS_ALDER", 30_000, "PASS", "= 3;"),   # different issuers: each 3%, valid grouping unchanged
+])
+def test_cli_named_issuers_still_group_and_aggregate(tmp_path, capsys, monkeypatch, second_issuer, p2_value, outcome, total):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    cur = _current_result(_cli_issuer_run(tmp_path, capsys, second_issuer, p2_value), capsys)
+    assert cur["outcome"] == outcome and cur["missing_inputs"] == []
+    assert any(line.startswith("issuer ISS_FERN: SUM(") and total in line for line in cur["calculation"])
