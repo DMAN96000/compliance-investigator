@@ -335,7 +335,7 @@ def cmd_demo_issuer_limit(args: argparse.Namespace) -> int:
 
 
 def _rule_lab_run(ws, rule_id: str, question: str, follow_ups: list[str], adapter, as_of: Optional[str],
-                  detail: bool = False) -> dict:
+                  detail: bool = False, guides_dir: Optional[str] = None) -> dict:
     from .rule_lab import effective_decision
     from .rule_lab.render import card
 
@@ -345,6 +345,8 @@ def _rule_lab_run(ws, rule_id: str, question: str, follow_ups: list[str], adapte
         if first["status"] == "REJECTED" and session.case is None:
             break
         session.ask(q)
+    if guides_dir:
+        session.look_up_guides(guides_dir)  # after the model turns; guide text never reaches the model
     data = session.to_dict()
     paths = ws.save_rule_lab(session)
     print(card(data) if not detail else Path(paths["markdown"]).read_text(encoding="utf-8"))
@@ -371,7 +373,8 @@ def cmd_rule_lab(args: argparse.Namespace) -> int:
         return 2
     ws = _ws(args)
     try:
-        out = _rule_lab_run(ws, args.rule_id, args.question, args.follow_up or [], adapter, args.as_of, args.detail)
+        out = _rule_lab_run(ws, args.rule_id, args.question, args.follow_up or [], adapter, args.as_of, args.detail,
+                            args.guides_dir)
     finally:
         ws.close()
     return 0 if all(t["status"] == "ACCEPTED" for t in out["turns"]) else 3
@@ -402,7 +405,8 @@ def cmd_demo_rule_lab(args: argparse.Namespace) -> int:
             for q in follow_ups:
                 print(f"Follow-up: {q}")
             print("-" * 100)
-            out = _rule_lab_run(ws, rule_id, question, follow_ups, ScriptedAdapter(steps()), AS_OF, args.detail)
+            out = _rule_lab_run(ws, rule_id, question, follow_ups, ScriptedAdapter(steps()), AS_OF, args.detail,
+                                args.guides_dir)
             results.append((rule_id, out))
     finally:
         ws.close()
@@ -414,6 +418,10 @@ def cmd_demo_rule_lab(args: argparse.Namespace) -> int:
 
 
 # ------------------------------------------------------------------ parser
+_GUIDES_HELP = ("local directory of guide PDFs for a read-only lookup when the case is on HOLD for a missing input; "
+                "guide text is never sent to the model and never changes the decision")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="compliance-investigator",
@@ -438,6 +446,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp = add("demo-rule-lab", cmd_demo_rule_lab,
              "Offline Rule Lab demo: three fictional DMAN cases with scripted model replies and R015 follow-ups.")
     sp.add_argument("--detail", action="store_true", help="print the detailed report instead of the short card")
+    sp.add_argument("--guides-dir", default=None, help=_GUIDES_HELP)
     sp = add("rule-lab", cmd_rule_lab,
              "Ask Rule Lab about a rule: a model investigates with read-only tools; the answer is validated.")
     sp.add_argument("rule_id")
@@ -450,6 +459,7 @@ def build_parser() -> argparse.ArgumentParser:
                     help="anthropic to let a live model investigate (optional extra and credentials needed)")
     sp.add_argument("--model-name", default=None, help="model id for --model anthropic")
     sp.add_argument("--detail", action="store_true", help="print the detailed report instead of the short card")
+    sp.add_argument("--guides-dir", default=None, help=_GUIDES_HELP)
     sp = add("generate-synthetic", cmd_generate, "Write the fictional synthetic dataset to a directory.")
     sp.add_argument("out", help="output directory")
 

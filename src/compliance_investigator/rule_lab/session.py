@@ -90,6 +90,7 @@ class RuleLabSession:
         self.turns: list[dict[str, Any]] = []
         self.accepted: Optional[Recommendation] = None
         self._pending: list[str] = []
+        self.guide_lookup: Optional[dict[str, Any]] = None
 
     # ----------------------------------------------------------------- public API
     def start(self, rule_id: str, question: str) -> dict[str, Any]:
@@ -124,7 +125,17 @@ class RuleLabSession:
                 "configuration_notice": CONFIG_NOTICE, "turns": self.turns,
                 "tool_log": self.tools.log if self.tools else [],
                 "checks": self.tools.checks if self.tools else {}, "impacts": self.tools.impacts if self.tools else {},
-                "retrieved_ids": sorted(self.tools.retrieved) if self.tools else []}
+                "retrieved_ids": sorted(self.tools.retrieved) if self.tools else [],
+                **({"guide_lookup": self.guide_lookup} if self.guide_lookup is not None else {})}
+
+    def look_up_guides(self, guides_dir) -> dict[str, Any]:
+        """Read-only guide lookup after the investigation. It never enters the model transcript and never changes
+        a turn, a decision or a replay."""
+        from .guides import lookup
+
+        first = self.turns[0] if self.turns else None
+        self.guide_lookup = lookup(self.case, effective_decision(first) if first else "HOLD", guides_dir)
+        return self.guide_lookup
 
     # ----------------------------------------------------------------- internals
     def _turn(self, kind: str, question: str, **kw: Any) -> dict[str, Any]:

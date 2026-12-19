@@ -15,3 +15,9 @@ work-data/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+# Guide PDFs and anything derived from them stay in the analyst's own workspace, never in this repository.
+# Tests write their fictional PDFs at run time.
+*.pdf
+*.PDF
+guides/
+guide-text/

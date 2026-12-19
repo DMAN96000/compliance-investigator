@@ -65,6 +65,36 @@ def _policy_date_lines(session: dict[str, Any]) -> list[str]:
             "No policy can validate a change or LEAVE_AS_IS until then."]
 
 
+def guide_lines(g: dict[str, Any]) -> list[str]:
+    """The guide lookup, kept apart from what the case evidence and replay show."""
+    if g["status"] == "NOT_RUN":
+        return ["", f"Guide lookup: not run ({g['reason']}; decision {g['decision']})."]
+    lines = ["", "Guide lookup (separate from the case evidence and replay above; the decision is unchanged: "
+             f"{g['decision']})", f"  {g['notice']}"]
+    lib = g.get("library") or {}
+    lines.append(f"  Guides: {lib.get('files', 0)} PDF files, {lib.get('pages_with_text', 0)} pages with text, "
+                 f"read from {g['guides_dir']}")
+    for u in lib.get("unreadable") or []:
+        lines.append(f"  Not readable: {u['file']} ({u['problem']})")
+    if g["status"] == "UNAVAILABLE":
+        return lines + [f"  Guides unavailable: {g['reason']}. The case result above stands."]
+    for m in g["missing_inputs"]:
+        who = m["security_id"] or m["position_id"]
+        lines.append(f"  Missing input (from replay of {m['test_id']}): {m['field']} for {who}; searched for "
+                     f"{', '.join(m['search_terms'])}" + (f" with context {', '.join(m['context_terms'])}"
+                                                           if m["context_terms"] else ""))
+        if m["pages"]:
+            lines.append("  Relevant guide pages (what the guide says, verbatim):")
+            for h in m["pages"]:
+                lines.append(f"    - {h['title']}, page {h['page']} [{h['file']}; title from {h['title_source']}]")
+                lines += [f"        \"{p}\"" for p in h["passages"]]
+        else:
+            lines.append("  No guide page in this directory addresses this missing input; nothing is cited.")
+        lines.append("  Next analyst action:")
+        lines += [f"    {i}. {a}" for i, a in enumerate(m["next_actions"], 1)]
+    return lines
+
+
 def card(session: dict[str, Any]) -> str:
     """Short analyst-facing summary of every turn."""
     lines: list[str] = []
@@ -72,6 +102,8 @@ def card(session: dict[str, Any]) -> str:
     for turn in session["turns"]:
         if turn["kind"] == "investigation":
             lines += _investigation_card(session, turn, checks)
+            if session.get("guide_lookup") is not None:
+                lines += guide_lines(session["guide_lookup"])
         else:
             lines += ["", f"Q: {turn['question']}"]
             if turn["status"] == "ACCEPTED":
@@ -195,5 +227,7 @@ def report(session: dict[str, Any]) -> str:
         for s in imp.get("shared_definitions_left_unchanged", []):
             out.append(f"- unchanged shared definition {s['definition_id']} is also used by {', '.join(s['other_rules'])}")
         out.append("")
+    if session.get("guide_lookup") is not None:
+        out += ["## Guide lookup (not case evidence)", "", "```"] + guide_lines(session["guide_lookup"])[1:] + ["```", ""]
     out += ["## Identifiers returned by tools", "", ", ".join(session.get("retrieved_ids", [])), ""]
     return "\n".join(out)

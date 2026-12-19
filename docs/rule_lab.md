@@ -135,6 +135,49 @@ validator (policy support, policy date and status, reproduction, impact binding)
   groupings; the original value is kept and shown. The requirement-signal pattern for grouping now also accepts
   "single corporate issuer".
 
+## Guide lookup (`--guides-dir`): setup note
+
+When a case ends on HOLD because replay finds a missing input (DMAN_R023: SEC020 has no issuer), Rule Lab can look
+through a local directory of guide PDFs and point the analyst to the pages that explain how that input is recorded,
+what an unassigned value looks like and what to check. Code: `rule_lab/pdf_text.py` (standard-library PDF text
+reader) and `rule_lab/guides.py` (the lookup).
+
+The guide output is reported apart from the case result: the relevant guide pages (file, title, page and verbatim
+sentences) and then the next analyst action. It is not case evidence. It runs after the model turns and the
+validator. It does not supply, suggest or infer a value for the missing input, does not govern the rule and never
+changes the decision or the replay. Guide text is never sent to the model adapter. It appears only in the local card,
+report and session JSON. The lookup runs only for a HOLD with a missing input. For other decisions it prints "not
+run".
+
+Setup:
+
+1. Keep the guides in a directory you are allowed to use, outside this repository (for example an extracted copy in
+   your own workspace). Nothing is written next to them and no index is kept; each run reads the PDFs again.
+2. Run the demo or a single case with `--guides-dir`:
+
+   ```
+   compliance-investigator --home <scratch-home> demo-rule-lab --guides-dir "<path to your extracted guides>"
+   compliance-investigator --home <scratch-home> rule-lab DMAN_R023 "<question>" --script <turns.json> \
+       --as-of 2026-12-08 --guides-dir "<path to your extracted guides>"
+   ```
+
+3. Read the "Guide lookup" block under the case result. If no page qualifies it says so and cites nothing. If the
+   directory is missing or holds no PDFs it says so and the case result stands. Files that cannot be read
+   (encrypted, damaged, scanned with no text layer) are listed by name.
+
+Matching is deterministic: a sentence must mention the missing field's data-dictionary term and, within five words,
+say that the value is missing or unassigned (or that it is required or should be mapped). The held position's own
+descriptive values (for example its asset class) add weight. At most one page per file and four pages in all are
+cited. The title comes from the PDF's title metadata, or from the file name when that is empty or generic.
+
+Do not commit guide PDFs, extracted text or anything built from them. `.gitignore` excludes `*.pdf`, and the tests
+write fictional PDFs at run time (`tests/guide_pdf_fixture.py`, `tests/test_rule_lab_guides.py`).
+
+Limits: no OCR, so scanned pages are skipped. Matching is wording-based and can miss a relevant page that phrases
+things differently, or cite a page that uses similar wording for another purpose. Page numbers are PDF page
+positions (1 = first page), which can differ from the numbers printed on the page. Very large or unusual PDFs may
+read imperfectly; the reader reports problems instead of failing the case.
+
 ## Limitations
 
 - A scripted pass proves the workflow and the validator, not model quality. Live model reasoning is unverified.
