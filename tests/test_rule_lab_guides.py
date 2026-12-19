@@ -276,5 +276,6 @@ def test_lookup_code_is_generic_and_keeps_no_index(tmp_path):
     G.GuideLibrary(tmp_path / "guides").summary()
     assert sorted(p.name for p in (tmp_path / "guides").iterdir()) == ["northwind-reference-data.pdf"]
     src = Path(G.__file__).read_text(encoding="utf-8") + Path(read_pdf.__code__.co_filename).read_text(encoding="utf-8")
-    assert not re.search(r"aladdin|blackrock|\$im_|security master", src, re.IGNORECASE)
+    # generic code: no product token syntax and no case or fixture identifiers
+    assert not re.search(r"\$[a-z]+_[a-z_]+|DMAN|SEC0\d\d|Northwind", src)
     assert GUIDE_PAGES  # fixture text is fictional and lives only in tests
