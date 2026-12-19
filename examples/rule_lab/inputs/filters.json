@@ -1,0 +1,17 @@
+{
+  "_synthetic_notice": "SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.",
+  "filters": [
+    {
+      "filter_id": "FILTER_CORPORATE_ISSUER",
+      "name": "Corporate issuers",
+      "description": "Securities whose issuer is a corporate (government issuers excluded).",
+      "expression": "FIELD_ISSUER_TYPE == 'CORPORATE'"
+    },
+    {
+      "filter_id": "FILTER_EQUITY_EXPOSURE_SCOPE",
+      "name": "Equity exposure scope",
+      "description": "Physical equities (common and preferred) and equity derivatives.",
+      "expression": "FIELD_ASSET_CLASS IN ('EQUITY', 'EQUITY_DERIVATIVE')"
+    }
+  ]
+}

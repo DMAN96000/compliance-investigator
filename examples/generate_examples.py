@@ -2,7 +2,8 @@
 
 Run from the repository root:  python examples/generate_examples.py
 Outputs are deterministic (fixed clock and investigation ids). Existing files are replaced
-only inside examples/synthetic_data, examples/sample_investigations and examples/issuer_limit_demo.
+only inside examples/synthetic_data, examples/sample_investigations, examples/issuer_limit_demo and
+examples/rule_lab.
 """
 
 from __future__ import annotations
@@ -51,7 +52,35 @@ def main() -> int:
         finally:
             ws.close()
     write_issuer_limit_example(HERE / "issuer_limit_demo")
+    write_rule_lab_example(HERE / "rule_lab")
     return 0
+
+
+def write_rule_lab_example(out_dir: Path) -> None:
+    """The DMAN fixture and the detailed Rule Lab reports, as ``compliance-investigator demo-rule-lab`` produces them
+    (scripted model replies; see synthetic/dman_scripted_replies.py)."""
+    from compliance_investigator.agents.scripted import ScriptedAdapter
+    from compliance_investigator.rule_lab.render import report
+    from compliance_investigator.synthetic.dman import AS_OF, write_dman_fixture
+    from compliance_investigator.synthetic.dman_scripted_replies import DEMO_CASES
+
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    files = write_dman_fixture(out_dir / "inputs")
+    (out_dir / "reports").mkdir()
+    with tempfile.TemporaryDirectory() as tmp:
+        ws = Workspace(tmp)
+        try:
+            ws.ingest_manifest(files["manifest.json"])
+            for rule_id, question, follow_ups, steps in DEMO_CASES:
+                session = ws.rule_lab(ScriptedAdapter(steps()), as_of=AS_OF)
+                first = session.start(rule_id, question)
+                for q in follow_ups:
+                    session.ask(q)
+                (out_dir / "reports" / f"{rule_id}.md").write_text(report(session.to_dict()), encoding="utf-8")
+                print(f"rule_lab: {rule_id} -> {first['answer']['decision'] if first['answer'] else first['status']}")
+        finally:
+            ws.close()
 
 
 def write_issuer_limit_example(out_dir: Path) -> None:

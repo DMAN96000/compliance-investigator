@@ -116,6 +116,11 @@ def validate_arguments(spec: ToolSpec, args: Any) -> dict[str, Any]:
                 raise ToolArgumentError(f"{key} is not a valid identifier")
             if key == "source_ref" and not SOURCE_REF.match(value):
                 raise ToolArgumentError("source_ref must look like ds:<dataset>@<version>/<location>")
+        elif p["type"] == "number":
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or value != value or value in (float("inf"), float("-inf")):
+                raise ToolArgumentError(f"{key} must be a finite number")
+            if not p.get("minimum", float("-inf")) <= value <= p.get("maximum", float("inf")):
+                raise ToolArgumentError(f"{key} is out of range")
         elif p["type"] == "integer":
             if isinstance(value, bool) or not isinstance(value, int):
                 raise ToolArgumentError(f"{key} must be an integer")

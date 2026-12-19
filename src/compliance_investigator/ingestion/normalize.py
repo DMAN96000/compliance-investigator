@@ -73,10 +73,10 @@ AGG_ALIASES = {
 }
 GROUP_ALIASES = {
     "portfolio": Grouping.PORTFOLIO, "fund": Grouping.PORTFOLIO, "account": Grouping.PORTFOLIO,
-    "issuer": Grouping.ISSUER, "per_issuer": Grouping.ISSUER,
+    "issuer": Grouping.ISSUER, "per_issuer": Grouping.ISSUER, "issuer_id": Grouping.ISSUER,
     "sector": Grouping.SECTOR, "industry": Grouping.SECTOR,
     "country": Grouping.COUNTRY,
-    "position": Grouping.POSITION, "security": Grouping.POSITION,
+    "position": Grouping.POSITION, "security": Grouping.POSITION, "security_id": Grouping.POSITION,
 }
 OUTCOME_ALIASES = {
     "pass": TestOutcome.PASS, "passed": TestOutcome.PASS, "ok": TestOutcome.PASS, "success": TestOutcome.PASS,

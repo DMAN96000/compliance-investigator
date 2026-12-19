@@ -59,6 +59,29 @@ class Workspace:
         agent = InvestigationAgent(self.engine, adapter, **agent_kwargs)
         return agent.investigate(rule_id, analyst_context, review_date=review_date, scenarios=scenarios)
 
+    def rule_lab(self, adapter: ModelAdapter, as_of: Optional[str] = None, **kwargs: Any):
+        """A Rule Lab session over this workspace's records (read-only tools; see ``rule_lab``)."""
+        from .rule_lab import RuleLabSession
+
+        return RuleLabSession(self.store, self.retrieval, adapter, as_of=as_of, **kwargs)
+
+    def save_rule_lab(self, session) -> dict[str, Path]:
+        """Persist a Rule Lab session to ``rule_lab/<id>/session.json`` + ``report.md`` (never overwrites)."""
+        import datetime as _dt
+        import json
+        import uuid
+
+        from .rule_lab.render import report
+        from .storage.files import safe_component, safe_join
+
+        data = session.to_dict()
+        stamp = _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")  # naming only; never used in decisions
+        sid = f"RL-{data.get('rule_id') or 'unknown'}-{stamp}-{uuid.uuid4().hex[:6]}"
+        out_dir = safe_join(self.layout.dir("rule_lab"), safe_component(sid))
+        json_path = write_new_file(out_dir / "session.json", json.dumps(data, indent=2, default=str) + "\n")
+        md_path = write_new_file(out_dir / "report.md", report(data))
+        return {"id": sid, "json": json_path, "markdown": md_path}
+
     def save(self, result: InvestigationResult) -> dict[str, Path]:
         """Persist a validated result: ``investigations/<id>/result.json`` + ``report.md`` and the SQLite index."""
         json_text = render_json(result)  # re-validates before anything is written

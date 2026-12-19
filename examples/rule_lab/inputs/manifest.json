@@ -1,0 +1,54 @@
+{
+  "notice": "SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.",
+  "generator": "compliance_investigator.synthetic.dman",
+  "files": [
+    {
+      "file": "rules.json",
+      "format": "json",
+      "ingest": {
+        "dataset": "dman_rules",
+        "record_type": "rule"
+      }
+    },
+    {
+      "file": "calculations.json",
+      "format": "json",
+      "ingest": {
+        "dataset": "dman_calculations",
+        "record_type": "calculation"
+      }
+    },
+    {
+      "file": "filters.json",
+      "format": "json",
+      "ingest": {
+        "dataset": "dman_filters",
+        "record_type": "filter"
+      }
+    },
+    {
+      "file": "notes.json",
+      "format": "json",
+      "ingest": {
+        "dataset": "dman_notes",
+        "record_type": "note"
+      }
+    },
+    {
+      "file": "tests.json",
+      "format": "json",
+      "ingest": {
+        "dataset": "dman_tests",
+        "record_type": "test_result"
+      }
+    },
+    {
+      "file": "dictionary.json",
+      "format": "json",
+      "ingest": {
+        "dataset": "dman_dictionary",
+        "record_type": "dictionary_term"
+      }
+    }
+  ]
+}

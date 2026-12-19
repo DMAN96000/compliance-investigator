@@ -1,0 +1,189 @@
+{
+  "_synthetic_notice": "SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.",
+  "tests": [
+    {
+      "test_id": "DMAN_TEST_015",
+      "rule_id": "DMAN_R015",
+      "portfolio": "DMAN_GE",
+      "rule_version": "3",
+      "date": "2026-12-03",
+      "scenario": "Global Equity holdings: FERN common (SEC001) and FERN preferred (SEC002), SPRUCE common (SEC022) and a US government bond (SEC006).",
+      "expected_result": "BREACH",
+      "actual_result": "PASS",
+      "outcome": "FAIL",
+      "scenario_inputs": {
+        "portfolio": {
+          "FIELD_PORTFOLIO_NAV": 100000000
+        },
+        "positions": [
+          {
+            "position_id": "SEC001",
+            "FIELD_SECURITY_ID": "SEC001",
+            "FIELD_ISSUER_ID": "FERN",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_MV": 3000000,
+            "FIELD_PHYSICAL_EQUITY_MV": 3000000,
+            "FIELD_DERIVATIVE_NOTIONAL": 0,
+            "FIELD_DELTA": 0
+          },
+          {
+            "position_id": "SEC002",
+            "FIELD_SECURITY_ID": "SEC002",
+            "FIELD_ISSUER_ID": "FERN",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_MV": 4000000,
+            "FIELD_PHYSICAL_EQUITY_MV": 4000000,
+            "FIELD_DERIVATIVE_NOTIONAL": 0,
+            "FIELD_DELTA": 0
+          },
+          {
+            "position_id": "SEC022",
+            "FIELD_SECURITY_ID": "SEC022",
+            "FIELD_ISSUER_ID": "SPRUCE",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_MV": 2000000,
+            "FIELD_PHYSICAL_EQUITY_MV": 2000000,
+            "FIELD_DERIVATIVE_NOTIONAL": 0,
+            "FIELD_DELTA": 0
+          },
+          {
+            "position_id": "SEC006",
+            "FIELD_SECURITY_ID": "SEC006",
+            "FIELD_ISSUER_ID": "GOV_US",
+            "FIELD_ISSUER_TYPE": "GOVERNMENT",
+            "FIELD_ASSET_CLASS": "BOND",
+            "FIELD_POSITION_MV": 6000000,
+            "FIELD_PHYSICAL_EQUITY_MV": 0,
+            "FIELD_DERIVATIVE_NOTIONAL": 0,
+            "FIELD_DELTA": 0
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "DMAN_TEST_023",
+      "rule_id": "DMAN_R023",
+      "portfolio": "DMAN_EM",
+      "rule_version": "2",
+      "date": "2026-11-21",
+      "scenario": "Emerging Markets holdings: ALDER common (SEC004), CEDAR common (SEC008) and SEC020, a common equity received from the fictional feed without an issuer.",
+      "expected_result": "PASS",
+      "actual_result": "ERROR: issuer not populated",
+      "outcome": "ERROR",
+      "scenario_inputs": {
+        "portfolio": {
+          "FIELD_PORTFOLIO_NAV": 75000000
+        },
+        "positions": [
+          {
+            "position_id": "SEC004",
+            "FIELD_SECURITY_ID": "SEC004",
+            "FIELD_ISSUER_ID": "ALDER",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_MV": 6000000,
+            "FIELD_PHYSICAL_EQUITY_MV": 6000000,
+            "FIELD_DERIVATIVE_NOTIONAL": 0,
+            "FIELD_DELTA": 0
+          },
+          {
+            "position_id": "SEC008",
+            "FIELD_SECURITY_ID": "SEC008",
+            "FIELD_ISSUER_ID": "CEDAR",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_MV": 4500000,
+            "FIELD_PHYSICAL_EQUITY_MV": 4500000,
+            "FIELD_DERIVATIVE_NOTIONAL": 0,
+            "FIELD_DELTA": 0
+          },
+          {
+            "position_id": "SEC020",
+            "FIELD_SECURITY_ID": "SEC020",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_MV": 3000000,
+            "FIELD_PHYSICAL_EQUITY_MV": 3000000,
+            "FIELD_DERIVATIVE_NOTIONAL": 0,
+            "FIELD_DELTA": 0
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "DMAN_TEST_026",
+      "rule_id": "DMAN_R026",
+      "portfolio": "DMAN_MA",
+      "rule_version": "4",
+      "date": "2026-11-28",
+      "scenario": "Multi-Asset holdings: FERN and ALDER common equity, a CEDAR equity option, an FX forward and a FERN corporate bond.",
+      "expected_result": "PASS",
+      "actual_result": "BREACH",
+      "outcome": "FAIL",
+      "scenario_inputs": {
+        "portfolio": {
+          "FIELD_PORTFOLIO_NAV": 150000000
+        },
+        "positions": [
+          {
+            "position_id": "SEC001",
+            "FIELD_SECURITY_ID": "SEC001",
+            "FIELD_ISSUER_ID": "FERN",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_MV": 50000000,
+            "FIELD_PHYSICAL_EQUITY_MV": 50000000,
+            "FIELD_DERIVATIVE_NOTIONAL": 0,
+            "FIELD_DELTA": 0
+          },
+          {
+            "position_id": "SEC004",
+            "FIELD_SECURITY_ID": "SEC004",
+            "FIELD_ISSUER_ID": "ALDER",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_MV": 40000000,
+            "FIELD_PHYSICAL_EQUITY_MV": 40000000,
+            "FIELD_DERIVATIVE_NOTIONAL": 0,
+            "FIELD_DELTA": 0
+          },
+          {
+            "position_id": "SEC018",
+            "FIELD_SECURITY_ID": "SEC018",
+            "FIELD_ISSUER_ID": "CEDAR",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_ASSET_CLASS": "EQUITY_DERIVATIVE",
+            "FIELD_POSITION_MV": 1200000,
+            "FIELD_PHYSICAL_EQUITY_MV": 0,
+            "FIELD_DERIVATIVE_NOTIONAL": 30000000,
+            "FIELD_DELTA": 0.5
+          },
+          {
+            "position_id": "SEC019",
+            "FIELD_SECURITY_ID": "SEC019",
+            "FIELD_ISSUER_ID": "FX_COUNTERPARTY",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_ASSET_CLASS": "FX_DERIVATIVE",
+            "FIELD_POSITION_MV": 0,
+            "FIELD_PHYSICAL_EQUITY_MV": 0,
+            "FIELD_DERIVATIVE_NOTIONAL": 20000000,
+            "FIELD_DELTA": 1.0
+          },
+          {
+            "position_id": "SEC003",
+            "FIELD_SECURITY_ID": "SEC003",
+            "FIELD_ISSUER_ID": "FERN",
+            "FIELD_ISSUER_TYPE": "CORPORATE",
+            "FIELD_ASSET_CLASS": "BOND",
+            "FIELD_POSITION_MV": 45000000,
+            "FIELD_PHYSICAL_EQUITY_MV": 0,
+            "FIELD_DERIVATIVE_NOTIONAL": 0,
+            "FIELD_DELTA": 0
+          }
+        ]
+      }
+    }
+  ]
+}

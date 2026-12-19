@@ -1,0 +1,50 @@
+{
+  "_synthetic_notice": "SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.",
+  "terms": [
+    {
+      "term": "issuer",
+      "field": "FIELD_ISSUER_ID",
+      "description": "Issuer identifier from the fictional DMAN security master. Every security must map to one issuer."
+    },
+    {
+      "term": "issuer type",
+      "field": "FIELD_ISSUER_TYPE",
+      "description": "CORPORATE or GOVERNMENT."
+    },
+    {
+      "term": "security",
+      "field": "FIELD_SECURITY_ID",
+      "description": "Security identifier; each position in the fictional feed is one security, keyed by position_id."
+    },
+    {
+      "term": "asset class",
+      "field": "FIELD_ASSET_CLASS",
+      "description": "EQUITY, EQUITY_DERIVATIVE, BOND, FX_DERIVATIVE or CASH."
+    },
+    {
+      "term": "position market value",
+      "field": "FIELD_POSITION_MV",
+      "description": "Market value in USD."
+    },
+    {
+      "term": "portfolio NAV",
+      "field": "FIELD_PORTFOLIO_NAV",
+      "description": "Net asset value of the portfolio in USD."
+    },
+    {
+      "term": "physical equity market value",
+      "field": "FIELD_PHYSICAL_EQUITY_MV",
+      "description": "Market value of a physical equity holding in USD; zero for derivatives."
+    },
+    {
+      "term": "derivative notional",
+      "field": "FIELD_DERIVATIVE_NOTIONAL",
+      "description": "Notional of a derivative in USD; zero for physical holdings."
+    },
+    {
+      "term": "delta",
+      "field": "FIELD_DELTA",
+      "description": "Option or future delta; zero for physical holdings."
+    }
+  ]
+}

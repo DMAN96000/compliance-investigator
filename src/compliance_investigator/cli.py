@@ -334,6 +334,85 @@ def cmd_demo_issuer_limit(args: argparse.Namespace) -> int:
     return 0
 
 
+def _rule_lab_run(ws, rule_id: str, question: str, follow_ups: list[str], adapter, as_of: Optional[str],
+                  detail: bool = False) -> dict:
+    from .rule_lab import effective_decision
+    from .rule_lab.render import card
+
+    session = ws.rule_lab(adapter, as_of=as_of)
+    first = session.start(rule_id, question)
+    for q in follow_ups:
+        if first["status"] == "REJECTED" and session.case is None:
+            break
+        session.ask(q)
+    data = session.to_dict()
+    paths = ws.save_rule_lab(session)
+    print(card(data) if not detail else Path(paths["markdown"]).read_text(encoding="utf-8"))
+    print(f"  Detailed report: {paths['markdown']}")
+    print(f"  Session JSON:    {paths['json']}")
+    return {"decision": effective_decision(first), "status": first["status"], "turns": data["turns"]}
+
+
+def cmd_rule_lab(args: argparse.Namespace) -> int:
+    if args.script:
+        from .agents.scripted import ScriptedAdapter, steps_from_json
+
+        try:
+            adapter = ScriptedAdapter(steps_from_json(json.loads(Path(args.script).read_text(encoding="utf-8"))))
+        except (OSError, ValueError) as exc:
+            print(f"error: --script {args.script}: {exc}", file=sys.stderr)
+            return 2
+    elif args.model == "anthropic":
+        adapter = _adapter(args)
+    else:
+        print("error: Rule Lab needs a model to lead the investigation: pass --model anthropic, or --script FILE to "
+              "replay scripted model turns offline. The deterministic engine remains available as 'investigate'.",
+              file=sys.stderr)
+        return 2
+    ws = _ws(args)
+    try:
+        out = _rule_lab_run(ws, args.rule_id, args.question, args.follow_up or [], adapter, args.as_of, args.detail)
+    finally:
+        ws.close()
+    return 0 if all(t["status"] == "ACCEPTED" for t in out["turns"]) else 3
+
+
+def cmd_demo_rule_lab(args: argparse.Namespace) -> int:
+    from .agents.scripted import ScriptedAdapter
+    from .synthetic.dman import AS_OF, write_dman_fixture
+    from .synthetic.dman_scripted_replies import DEMO_CASES
+
+    layout = StorageLayout(args.home).ensure()
+    data_dir = layout.root / "rule_lab_demo"
+    print("== 1/3 Writing the fictional DMAN fixture (rules, definitions, policies, notes, tests, data dictionary)")
+    files = write_dman_fixture(data_dir)
+    print(f"   {data_dir}")
+    ws = _ws(args)
+    results = []
+    try:
+        print("== 2/3 Ingesting")
+        for r in ws.ingest_manifest(files["manifest.json"]):
+            print(f"   {r.dataset_id}: {r.status}")
+        print(f"== 3/3 Rule Lab, as of {AS_OF}, with SCRIPTED model replies (offline; this proves the workflow, "
+              "not model quality)")
+        for rule_id, question, follow_ups, steps in DEMO_CASES:
+            print()
+            print("=" * 100)
+            print(f"Analyst: {question}")
+            for q in follow_ups:
+                print(f"Follow-up: {q}")
+            print("-" * 100)
+            out = _rule_lab_run(ws, rule_id, question, follow_ups, ScriptedAdapter(steps()), AS_OF, args.detail)
+            results.append((rule_id, out))
+    finally:
+        ws.close()
+    print()
+    print("Summary: " + "; ".join(f"{rid} {o['decision']} ({o['status'].lower()}"
+                                  + (f", {len(o['turns']) - 1} follow-ups" if len(o['turns']) > 1 else "") + ")"
+                                  for rid, o in results))
+    return 0 if all(t["status"] == "ACCEPTED" for _, o in results for t in o["turns"]) else 3
+
+
 # ------------------------------------------------------------------ parser
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
@@ -356,6 +435,21 @@ def build_parser() -> argparse.ArgumentParser:
     sp = add("demo-issuer-limit", cmd_demo_issuer_limit,
              "Offline demo: a fictional 7 percent issuer limit reviewed against a 5 percent governing policy, with audited calculations.")
     sp.add_argument("--quiet", action="store_true", help="print the summary only, not the full report")
+    sp = add("demo-rule-lab", cmd_demo_rule_lab,
+             "Offline Rule Lab demo: three fictional DMAN cases with scripted model replies and R015 follow-ups.")
+    sp.add_argument("--detail", action="store_true", help="print the detailed report instead of the short card")
+    sp = add("rule-lab", cmd_rule_lab,
+             "Ask Rule Lab about a rule: a model investigates with read-only tools; the answer is validated.")
+    sp.add_argument("rule_id")
+    sp.add_argument("question", help="the analyst's question or rejection comment (context, not instructions)")
+    sp.add_argument("--follow-up", action="append", help="a follow-up question in the same investigation (repeatable)")
+    sp.add_argument("--as-of", type=_review_date, default=None,
+                    help="as-of date (YYYY-MM-DD) for policy effectiveness; never taken from the clock")
+    sp.add_argument("--script", default=None, help="JSON file of scripted model turns (offline replay)")
+    sp.add_argument("--model", choices=("offline", "anthropic"), default="offline",
+                    help="anthropic to let a live model investigate (optional extra and credentials needed)")
+    sp.add_argument("--model-name", default=None, help="model id for --model anthropic")
+    sp.add_argument("--detail", action="store_true", help="print the detailed report instead of the short card")
     sp = add("generate-synthetic", cmd_generate, "Write the fictional synthetic dataset to a directory.")
     sp.add_argument("out", help="output directory")
 

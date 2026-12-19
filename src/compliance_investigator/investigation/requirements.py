@@ -33,7 +33,7 @@ _ABSOLUTE = re.compile(r"\babsolute\b", re.IGNORECASE)
 _GROSS = re.compile(r"\bgross\b", re.IGNORECASE)
 _NET = re.compile(r"\bnet\b(?!\s+asset)", re.IGNORECASE)
 _GROUPING = [
-    (re.compile(r"\b(?:single|any one|any|each|per|every)\s+issuer", re.IGNORECASE), "ISSUER"),
+    (re.compile(r"\b(?:single|any one|any|each|per|every)\s+(?:corporate\s+)?issuer", re.IGNORECASE), "ISSUER"),
     (re.compile(r"\b(?:single|any one|each|per|every)\s+sector", re.IGNORECASE), "SECTOR"),
     (re.compile(r"\b(?:single|any one|each|per|every)\s+country", re.IGNORECASE), "COUNTRY"),
 ]

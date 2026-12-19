@@ -1,0 +1,50 @@
+{
+  "_synthetic_notice": "SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.",
+  "calculations": [
+    {
+      "definition_id": "CALC_HOLDING_MV",
+      "name": "Holding market value",
+      "description": "Market value of the holding in USD, as supplied by the fictional DMAN position feed.",
+      "expression": "FIELD_POSITION_MV",
+      "unit": "currency",
+      "scale": "USD",
+      "dependencies": "FIELD_POSITION_MV"
+    },
+    {
+      "definition_id": "CALC_HOLDING_WEIGHT_PCT_NAV",
+      "name": "Holding weight (% of NAV)",
+      "description": "Holding market value divided by portfolio NAV, times 100.",
+      "expression": "CALC_HOLDING_MV / FIELD_PORTFOLIO_NAV * 100",
+      "unit": "percent",
+      "scale": "0-100",
+      "dependencies": "CALC_HOLDING_MV; FIELD_PORTFOLIO_NAV"
+    },
+    {
+      "definition_id": "CALC_DELTA_ADJUSTED_EXPOSURE",
+      "name": "Delta-adjusted derivative exposure",
+      "description": "Derivative notional times delta. Zero for physical holdings, whose derivative fields are zero.",
+      "expression": "FIELD_DERIVATIVE_NOTIONAL * FIELD_DELTA",
+      "unit": "currency",
+      "scale": "USD",
+      "dependencies": "FIELD_DERIVATIVE_NOTIONAL; FIELD_DELTA"
+    },
+    {
+      "definition_id": "CALC_EQUITY_EXPOSURE",
+      "name": "Equity exposure",
+      "description": "Physical equity market value plus applicable delta-adjusted equity derivative exposure.",
+      "expression": "FIELD_PHYSICAL_EQUITY_MV + CALC_DELTA_ADJUSTED_EXPOSURE",
+      "unit": "currency",
+      "scale": "USD",
+      "dependencies": "FIELD_PHYSICAL_EQUITY_MV; CALC_DELTA_ADJUSTED_EXPOSURE"
+    },
+    {
+      "definition_id": "CALC_EQUITY_EXPOSURE_PCT_NAV",
+      "name": "Equity exposure (% of NAV)",
+      "description": "Equity exposure divided by portfolio NAV, times 100.",
+      "expression": "CALC_EQUITY_EXPOSURE / FIELD_PORTFOLIO_NAV * 100",
+      "unit": "percent",
+      "scale": "0-100",
+      "dependencies": "CALC_EQUITY_EXPOSURE; FIELD_PORTFOLIO_NAV"
+    }
+  ]
+}

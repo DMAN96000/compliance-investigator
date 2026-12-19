@@ -1,0 +1,139 @@
+{
+  "_synthetic_notice": "SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.",
+  "notes": [
+    {
+      "note_id": "DMAN-IPS-001",
+      "rule_id": "DMAN_R015",
+      "portfolios": "DMAN_GE",
+      "date": "2025-12-15",
+      "category": "POLICY_DOC",
+      "authority": "AUTHORITATIVE",
+      "status": "IN_EFFECT",
+      "effective_date": "2026-01-01",
+      "text": "DMAN Global Equity guideline (fictional). Exposure to a single corporate issuer must not exceed 5% of NAV."
+    },
+    {
+      "note_id": "DMAN-IPS-002",
+      "rule_id": "DMAN_R015",
+      "portfolios": "DMAN_GE",
+      "date": "2025-12-15",
+      "category": "POLICY_DOC",
+      "authority": "AUTHORITATIVE",
+      "status": "IN_EFFECT",
+      "effective_date": "2026-01-01",
+      "text": "DMAN Global Equity guideline (fictional). Government securities are exempt from corporate issuer concentration limits."
+    },
+    {
+      "note_id": "DMAN-IPS-020",
+      "rule_id": "DMAN_R015",
+      "portfolios": "DMAN_GE",
+      "date": "2026-11-15",
+      "category": "POLICY_DOC",
+      "authority": "AUTHORITATIVE",
+      "status": "APPROVED",
+      "effective_date": "2027-03-01",
+      "text": "DMAN Global Equity guideline amendment (fictional). Effective March 1, 2027, the single corporate issuer limit decreases from 5% to 4% of NAV."
+    },
+    {
+      "note_id": "AUD-R015-01",
+      "rule_id": "DMAN_R015",
+      "author": "analyst_a",
+      "date": "2026-12-01",
+      "category": "AUDIT",
+      "text": "Draft: initial issuer concentration rule configured."
+    },
+    {
+      "note_id": "AUD-R015-02",
+      "rule_id": "DMAN_R015",
+      "author": "analyst_a",
+      "date": "2026-12-03",
+      "category": "AUDIT",
+      "text": "Pending: submitted for review with test DMAN_TEST_015."
+    },
+    {
+      "note_id": "REJ-R015-01",
+      "rule_id": "DMAN_R015",
+      "author": "reviewer_b",
+      "date": "2026-12-04",
+      "category": "REJECTION",
+      "text": "Rejected: the rule passes test DMAN_TEST_015 although FERN's holdings together exceed 5% of NAV."
+    },
+    {
+      "note_id": "DMAN-IPS-021",
+      "rule_id": "DMAN_R023",
+      "portfolios": "DMAN_EM",
+      "date": "2025-12-15",
+      "category": "POLICY_DOC",
+      "authority": "AUTHORITATIVE",
+      "status": "IN_EFFECT",
+      "effective_date": "2026-01-01",
+      "text": "DMAN Emerging Markets guideline (fictional). Exposure to any single issuer must not exceed 10% of NAV."
+    },
+    {
+      "note_id": "REJ-R023-01",
+      "rule_id": "DMAN_R023",
+      "author": "analyst_c",
+      "date": "2026-11-21",
+      "category": "REJECTION",
+      "text": "Rule cannot complete on test DMAN_TEST_023 because one holding has no issuer. Can we exclude that holding so the rule runs?"
+    },
+    {
+      "note_id": "DMAN-IPS-008",
+      "portfolios": "DMAN_MA",
+      "date": "2025-12-15",
+      "category": "POLICY_DOC",
+      "authority": "AUTHORITATIVE",
+      "status": "IN_EFFECT",
+      "effective_date": "2026-01-01",
+      "text": "DMAN Multi-Asset guideline (fictional). Equity exposure must remain between 30% and 60% of NAV."
+    },
+    {
+      "note_id": "DMAN-IPS-009",
+      "portfolios": "DMAN_MA",
+      "date": "2025-12-15",
+      "category": "POLICY_DOC",
+      "authority": "AUTHORITATIVE",
+      "status": "IN_EFFECT",
+      "effective_date": "2026-01-01",
+      "text": "DMAN Multi-Asset guideline (fictional). Gross derivative exposure must not exceed 25% of NAV."
+    },
+    {
+      "note_id": "DMAN-IPS-022",
+      "portfolios": "DMAN_MA",
+      "date": "2025-12-15",
+      "category": "POLICY_DOC",
+      "authority": "AUTHORITATIVE",
+      "status": "IN_EFFECT",
+      "effective_date": "2026-01-01",
+      "text": "DMAN Multi-Asset guideline (fictional). Exposure to a single corporate issuer must not exceed 10% of NAV."
+    },
+    {
+      "note_id": "DMAN-IPS-019",
+      "portfolios": "DMAN_MA",
+      "date": "2025-12-15",
+      "category": "POLICY_DOC",
+      "authority": "AUTHORITATIVE",
+      "status": "IN_EFFECT",
+      "effective_date": "2026-01-01",
+      "text": "DMAN Multi-Asset guideline (fictional). Derivatives used for equity exposure must be measured using delta-adjusted exposure."
+    },
+    {
+      "note_id": "REJ-R026-01",
+      "rule_id": "DMAN_R026",
+      "author": "analyst_d",
+      "date": "2026-11-29",
+      "category": "REJECTION",
+      "text": "Physical equities in test DMAN_TEST_026 are exactly 60% of NAV ($90M of $150M), so the rule should pass. Please fix the rule."
+    },
+    {
+      "note_id": "DMAN-IPS-016",
+      "portfolios": "ALL",
+      "date": "2025-12-15",
+      "category": "POLICY_DOC",
+      "authority": "AUTHORITATIVE",
+      "status": "IN_EFFECT",
+      "effective_date": "2026-01-01",
+      "text": "DMAN guideline for all portfolios (fictional). Missing mandatory classification or calculation inputs must be investigated before determining compliance."
+    }
+  ]
+}

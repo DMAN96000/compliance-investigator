@@ -107,7 +107,7 @@ def validate_input_file(path: Path) -> str:
 class StorageLayout:
     """Configurable storage directories rooted at one base path."""
 
-    SUBDIRS = ("originals", "normalized", "converted", "tmp", "investigations", "reports")
+    SUBDIRS = ("originals", "normalized", "converted", "tmp", "investigations", "reports", "rule_lab")
 
     def __init__(self, root: Path | str | None = None):
         if root is None:

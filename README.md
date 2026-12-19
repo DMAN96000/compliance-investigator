@@ -56,6 +56,26 @@ compliance-investigator show <INVESTIGATION_ID>            # Markdown report
 compliance-investigator show <INVESTIGATION_ID> --format json
 ```
 
+### Rule Lab: ask about a rule, get a validated recommendation
+
+```bash
+compliance-investigator demo-rule-lab           # three fictional DMAN cases, scripted model replies, R015 follow-ups
+compliance-investigator demo-rule-lab --detail  # the detailed report for each case instead of the short card
+compliance-investigator rule-lab DMAN_R015 "Rejected: passes although FERN is over 5%" \
+    --follow-up "Should I lower the threshold?" --as-of 2026-12-08 --model anthropic   # live model (unverified)
+compliance-investigator rule-lab DMAN_R023 "..." --as-of 2026-12-08 --script turns.json  # replay your own model turns
+```
+
+An analyst gives a rule ID and a question or rejection comment. A model chooses which read-only tools to call
+(configuration, policies, notes, tests, dependencies, test replay, change impact) and answers `PROPOSE_CHANGE`,
+`HOLD` or `LEAVE_AS_IS` with evidence IDs, the exact change and what stays the same, and how to retest. A
+deterministic validator re-runs the replays and rejects invented or unrelated citations, invented fields, unsupported
+thresholds, excluded or inferred missing data, and retest or impact claims that the executed checks do not show.
+A rejected answer is withheld and shown as `HOLD` with the reasons. Nothing is applied. Follow-up questions run in the
+same investigation. Locally executed checks are labelled separately from proposed target-engine tests. Details,
+limitations and the validation rules: [docs/rule_lab.md](docs/rule_lab.md). Committed demo output:
+[examples/rule_lab/reports](examples/rule_lab/reports).
+
 The workspace defaults to `./work-data`. Override it with `--home DIR` or `COMPLIANCE_INVESTIGATOR_HOME`.
 Each investigation is saved to `work-data/investigations/<id>/result.json` and `report.md`, and is
 indexed in SQLite.
@@ -140,10 +160,11 @@ src/compliance_investigator/
   investigation/ evidence ledger, requirement signals, validation scenarios, 10-step engine
   reporting/     Markdown report and JSON export
   agents/        model adapter interface, tool registry, bounded agent loop, Claude adapter
+  rule_lab/      analyst question -> model-led investigation with read-only tools -> validated recommendation
   integrations/  enterprise platform seam (documented stub)
   synthetic/     deterministic fictional dataset generator
   service.py     Workspace: wires everything together;  cli.py: command line
-examples/        synthetic_data/, mappings/, sample_investigations/, issuer_limit_demo/, blind_review/
+examples/        synthetic_data/, mappings/, sample_investigations/, issuer_limit_demo/, blind_review/, rule_lab/
 docs/            architecture, data model, investigation workflow, integration guide, deployment notes
 ```
 
