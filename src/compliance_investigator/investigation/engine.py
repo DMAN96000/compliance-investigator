@@ -30,7 +30,7 @@ from ..expressions.dependencies import (
     rule_shape,
     rules_using_definition,
 )
-from ..expressions.evaluator import RuleConfig, RuleEvaluation, evaluate_rule
+from ..expressions.evaluator import NOT_EVALUATED, RuleConfig, RuleEvaluation, evaluate_rule
 from ..expressions.parser import BinOp, BoolOp, Compare, InList, Node, Num, Ref, Str, parse, to_text
 from ..ingestion.pipeline import utc_now
 from ..models.investigation import (
@@ -71,9 +71,10 @@ from ..retrieval.service import RetrievalService, is_stated, rule_config, rule_c
 from ..storage.database import Store
 from .evidence import EvidenceLedger, looks_like_instruction
 from .requirements import TextSignals, canonical_threshold, extract
-from .threshold_review import Outcome, applies as threshold_review_applies, review_threshold
+from .threshold_review import PASS_WHEN_FIRES_IS, Outcome, applies as threshold_review_applies, review_threshold
 from .validation import (
     NamedConfig,
+    check_scenarios,
     is_discriminating,
     outcome_distinct,
     outcomes,
@@ -153,6 +154,7 @@ class _Ctx:
         self.review_date = review_date
         self.threshold_review: Optional[Outcome] = None
         self.threshold_refs: dict[str, Any] = {}
+        self.scenarios: list[dict[str, Any]] = []
         self.store = engine.store
         self.retrieval = engine.retrieval
         self.index: DefinitionIndex = engine.retrieval.index
@@ -267,8 +269,12 @@ class InvestigationEngine:
         self.max_similar = max_similar
 
     # ================================================================ entry
-    def investigate(self, rule_id: str, blocker: Optional[str] = None, review_date: Optional[str] = None) -> InvestigationResult:
-        """``review_date`` (YYYY-MM-DD) is the as-of date for source effectiveness; it is never taken from the clock."""
+    def investigate(self, rule_id: str, blocker: Optional[str] = None, review_date: Optional[str] = None,
+                    scenarios: Optional[list[dict[str, Any]]] = None) -> InvestigationResult:
+        """``review_date`` (YYYY-MM-DD) is the as-of date for source effectiveness; it is never taken from the clock.
+        ``scenarios`` are analyst-supplied synthetic inputs (see ``validation.check_scenarios``); each is evaluated
+        against the current configuration and every evaluable candidate, with the calculation shown."""
+        scenarios = check_scenarios(scenarios) if scenarios else []
         self.retrieval.refresh()
         created = self.clock()
         inv_id = self.id_factory(rule_id)
@@ -276,6 +282,7 @@ class InvestigationEngine:
         if not occurrences:
             return self._not_found(inv_id, rule_id, created, blocker)
         ctx = _Ctx(self, occurrences[0], occurrences, blocker, review_date)
+        ctx.scenarios = scenarios
 
         self._step1_load(ctx)
         self._step2_requirement(ctx)
@@ -1296,7 +1303,9 @@ class InvestigationEngine:
         if not threshold_review_applies(r, ctx.notes):
             return
         others = [(c.key, ch[2]) for c in ctx.cands.values() for ch in c.changes if ch[0] == "threshold"]
-        out = review_threshold(r, ctx.notes, ctx.review_date, others)
+        out = review_threshold(r, ctx.notes, ctx.review_date, others,
+                               expression_operator=ctx.shape.operator if ctx.shape.supported else None,
+                               expression_threshold=ctx.shape.threshold if ctx.shape.supported else None)
         ctx.threshold_review = out
         src_refs: dict[str, str] = {}
         for v in out.sources:
@@ -1307,6 +1316,8 @@ class InvestigationEngine:
         rule_refs = [ctx.rule_ev("threshold", "Configured threshold")]
         if r.threshold_operator is not None:
             rule_refs.append(ctx.rule_ev("threshold_operator", "Configured firing operator"))
+        if out.operator_source == "expression":
+            rule_refs.append(ctx.rule_ev("expression", "Rule expression (pass condition; the rule fires on its complement)"))
         if r.currency is not None:
             rule_refs.append(ctx.rule_ev("currency", "Configured threshold currency"))
         elif _unit(r, "threshold_unit"):
@@ -1320,12 +1331,15 @@ class InvestigationEngine:
                         BlockerType.INCORRECT_THRESHOLD, out.reason, rule_refs + just + [chk], "BLOCKER", "threshold_review")
             h = ctx.hyp("threshold_review", f"The threshold does not meet the in-force authoritative target ({', '.join(out.justifying)}).",
                         BlockerType.INCORRECT_THRESHOLD, True, just + [chk])
+            changes, config = self._threshold_review_changes(ctx, out)
             ctx.cand(_Cand(
-                key="threshold_review", hyp=h.key, target_type="rule", target_id=r.rule_id, changes=list(out.changes),
+                key="threshold_review", hyp=h.key, target_type="rule", target_id=r.rule_id, changes=changes,
+                config=config, unit=_unit(r, "threshold_unit"),
                 support=Support.SUPPORTED, reason=out.reason, supporting=just + [chk],
-                impact=f"Only the threshold of {r.rule_id} changes; other parameters are not reviewed by this path"
+                impact=f"Only the threshold of {r.rule_id} changes" + _kept_parameters(r, changes, ctx.index.definitions())
+                       + "; other parameters are not reviewed by this path"
                        + (f" ({', '.join(out.not_reviewed)})" if out.not_reviewed else "") + ".",
-                validation="Run one case just below and one at the target in the target engine; only the latter should fire.",
+                validation=_boundary_validation(out.target),
                 uncertainty=f"Decided as of {out.review_date} from typed source metadata; the source text was parsed "
                             "conservatively and should be confirmed by the reviewer."))
         elif out.decision == "CONFIGURATION_CORRECT":
@@ -1343,6 +1357,32 @@ class InvestigationEngine:
             ctx.finding(FindingKind.OBSERVED_FACT, BlockerType.CONTEXT,
                         f"A future authoritative target is not applied before its effective date: {out.future_note}.",
                         fut + [chk], "INFO", "threshold_review")
+
+    @staticmethod
+    def _threshold_review_changes(ctx: _Ctx, out: Outcome) -> tuple[list[tuple[str, Any, Any]], Optional[RuleConfig]]:
+        """Rule fields to change, and the changed configuration when the rule is evaluable.
+
+        Only the threshold (and, if the target requires it, the operator) changes. Calculation, filter,
+        aggregation and grouping are carried over unchanged. When the operator lives in the expression, the
+        expression text is updated to the same values."""
+        r = ctx.rule
+        new_thr = next((b for p, a, b in out.changes if p == "threshold"), r.threshold)
+        new_fire = next((b for p, a, b in out.changes if p == "threshold_operator"), None)
+        changes = [c for c in out.changes if c[0] == "threshold"]
+        if new_fire is not None and out.operator_source == "threshold_operator":
+            changes.append(("threshold_operator", r.threshold_operator, new_fire))
+        if out.operator_source != "expression" or not ctx.shape.supported:
+            return changes, None
+        cur_pass = ctx.shape.operator
+        new_pass = PASS_WHEN_FIRES_IS[new_fire] if new_fire else cur_pass
+        expr = r.expression or ""
+        new_expr = re.sub(rf"(<=|>=|<|>)\s*{re.escape(_fmt_expr(ctx.shape.threshold))}\s*$",
+                          f"{new_pass} {_fmt_expr(new_thr)}", expr)
+        if new_expr != expr:
+            changes.append(("expression", expr, new_expr))
+        if not r.calculation_field:
+            return changes, None
+        return changes, ctx.config_with(threshold=new_thr, operator=new_pass)
 
     def _threshold_review_result(self, ctx: _Ctx, status: InvestigationStatus, corrections: list[ProposedCorrection],
                                  key_to_cid: dict[str, str]) -> Optional[ThresholdReview]:
@@ -1377,7 +1417,8 @@ class InvestigationEngine:
             review_date=out.review_date, decision=ThresholdDecision(decision), reason=reason,
             configured=ThresholdValue(**out.configured), target=tv(out.target), comparison=out.comparison,  # type: ignore[arg-type]
             stricter_allowed=out.stricter_allowed,
-            recommended_change=[ParameterChange(parameter=p, current=a, proposed=b) for p, a, b in out.changes]
+            recommended_change=[ParameterChange(parameter=ch.field, current=ch.current, proposed=ch.proposed)
+                                for c in corrections if c.correction_id == cid for ch in c.changes]
             if decision == "CHANGE_SUPPORTED" else [],
             correction_id=cid if decision == "CHANGE_SUPPORTED" else None,
             justifying_source_ids=list(out.justifying), missing=missing,
@@ -1403,7 +1444,7 @@ class InvestigationEngine:
             cur = evaluate_rule(ctx.current_config(), t.scenario_inputs or {}, defs)
             info = {"expected": exp, "actual": act, "current": cur, "ref": t_ref}
             ctx.reproductions[t.test_id] = info
-            if cur.outcome == "ERROR":
+            if cur.outcome in NOT_EVALUATED:
                 chk = ctx.ledger.check(f"reproduce:{t.test_id}", f"Current configuration could not be evaluated on {t.test_id}", cur.error)
                 ctx.finding(FindingKind.DETERMINISTIC_FINDING, BlockerType.CONTEXT,
                             f"The supported-subset evaluator could not evaluate the current configuration on {t.test_id}'s inputs: {cur.error}.",
@@ -1428,7 +1469,7 @@ class InvestigationEngine:
                 if c.config is None:
                     continue
                 ev = evaluate_rule(c.config, t.scenario_inputs or {}, defs)
-                if ev.outcome == "ERROR":
+                if ev.outcome in NOT_EVALUATED:
                     continue
                 cref = ctx.ledger.check(f"reproduce:{t.test_id}:{c.key}", f"Candidate {c.key} on {t.test_id} inputs: {ev.outcome} "
                                         f"(expected {exp})", ev.summary())
@@ -1497,12 +1538,14 @@ class InvestigationEngine:
         defs = ctx.index.definitions()
         # contradicted alternatives are kept: showing their outcome helps the analyst rule them out
         viable = [c for c in sorted(ctx.cands.values(), key=self._rank) if c.config is not None][:4]
-        if not viable:
-            ctx.step("9. Identify validation requirements", "no evaluable candidate configuration; validation depends on missing information")
-            return
         current = NamedConfig("current", f"current configuration of {ctx.rule.rule_id}", ctx.current_config(), _unit(ctx.rule, "threshold_unit"))
         named = [current] + [NamedConfig(c.key, "; ".join(f"{f}: {_fmt(a)} -> {_fmt(b)}" for f, a, b in c.changes if f != "expression"),
                                          c.config, c.unit) for c in viable]  # type: ignore[arg-type]
+        supplied_disc = self._supplied_scenarios(ctx, named, viable, defs)
+        if not viable:
+            ctx.step("9. Identify validation requirements", "no evaluable candidate configuration; validation depends on missing information"
+                     + (f"; {len(ctx.vtests)} supplied scenario(s) evaluated against the current configuration" if ctx.vtests else ""))
+            return
         # (a) recorded test inputs
         for tid, info in ctx.reproductions.items():
             t = next(t for t in ctx.tests if t.test_id == tid)
@@ -1513,7 +1556,7 @@ class InvestigationEngine:
             for c, ev in results:
                 if info["expected"] and ev.outcome == info["expected"]:
                     interp.append(f"{c.label} yields {ev.outcome}, matching the recorded expectation.")
-                elif ev.outcome != "ERROR":
+                elif ev.outcome not in NOT_EVALUATED:
                     interp.append(f"{c.label} yields {ev.outcome}" + (", matching the observed result." if ev.outcome == info["actual"] else "."))
             if not disc:
                 interp.append("These inputs do not separate every configuration; see the generated scenario.")
@@ -1523,8 +1566,8 @@ class InvestigationEngine:
                                              interpretation=interp))
             for c in viable:
                 c.test_ids.append(vt_id)
-        # (b) generated discriminating scenario
-        found = search_discriminating_scenario(named, ctx.index)
+        # (b) generated discriminating scenario, unless a supplied scenario already separates every configuration
+        found = None if supplied_disc else search_discriminating_scenario(named, ctx.index)
         if found:
             scenario, results = found
             vt_id = f"VT{len(ctx.vtests) + 1}"
@@ -1543,7 +1586,41 @@ class InvestigationEngine:
             for c in viable:
                 c.test_ids.append(vt_id)
         ctx.step("9. Identify validation requirements", f"{len(ctx.vtests)} validation test(s); discriminating: "
-                 f"{[v.test_id for v in ctx.vtests if v.discriminating]}")
+                 f"{[v.test_id for v in ctx.vtests if v.discriminating]}"
+                 + (f"; no generated scenario (supplied {', '.join(supplied_disc)} already separate(s) every configuration)"
+                    if supplied_disc else ""))
+
+    def _supplied_scenarios(self, ctx: _Ctx, named: list[NamedConfig], viable: list[_Cand], defs: Any) -> list[str]:
+        """Evaluate analyst-supplied synthetic scenarios on every configuration. Inputs are shown as supplied.
+        Returns the ids of the supplied tests that separate every configuration."""
+        disc_ids: list[str] = []
+        for sc in ctx.scenarios:
+            scenario = {"portfolio": sc["portfolio"], "positions": sc["positions"]}
+            results = run_configs(named, scenario, defs)
+            vt_id = f"VT{len(ctx.vtests) + 1}"
+            interp = []
+            for c, ev in results:
+                if ev.outcome == "HOLD":
+                    interp.append(f"{c.label} yields HOLD: missing {', '.join(ev.missing_inputs)}; no PASS or BREACH is computed.")
+                elif ev.outcome == "ERROR":
+                    interp.append(f"{c.label} could not be evaluated: {ev.error}.")
+                else:
+                    interp.append(f"{c.label} yields {ev.outcome}: {ev.summary()}.")
+            evaluated = {ev.outcome for _, ev in results if ev.outcome not in NOT_EVALUATED}
+            if len(evaluated) > 1:
+                interp.append("The configurations disagree on this scenario.")
+            elif evaluated and len(results) > 1:
+                interp.append("Every configuration gives the same outcome on this scenario (a control).")
+            ctx.vtests.append(ValidationTest(
+                test_id=vt_id, purpose=f"Supplied scenario {sc['scenario_id']}" + (f": {sc['description']}" if sc["description"] else ""),
+                basis=f"supplied synthetic scenario {sc['scenario_id']} (analyst input, not source evidence)",
+                distinguishes=[c.label for c in named], scenario=scenario, results=outcomes(results),
+                discriminating=is_discriminating(results), interpretation=interp))
+            if ctx.vtests[-1].discriminating and len(results) > 1:
+                disc_ids.append(vt_id)
+            for c in viable:
+                c.test_ids.append(vt_id)
+        return disc_ids
 
     # ============================================================== step 10
     def _step10_assemble(self, ctx: _Ctx, inv_id: str, created: str) -> InvestigationResult:
@@ -1675,6 +1752,35 @@ class InvestigationEngine:
             lines.append(f"- Open question: {q.question}")
         lines.append("No configuration was changed by this investigation.")
         return "\n".join(lines)
+
+
+def _kept_parameters(r: Any, changes: list[tuple[str, Any, Any]], defs: Any = None) -> str:
+    """' (kept as configured: grouping ISSUER, ...)' for the evaluated parameters a threshold change leaves as they are.
+    The calculation is shown with its definition, so the denominator it divides by is visible."""
+    changed = {c[0] for c in changes}
+    kept = []
+    for name in ("calculation_field", "aggregation", "grouping", "security_filter"):
+        v = getattr(r, name, None)
+        if name in changed or v in (None, ""):
+            continue
+        text = f"{name} {getattr(v, 'value', v)}"
+        if name == "calculation_field" and defs is not None:
+            formula = defs.calculation(v)
+            if formula:
+                text += f" = {formula}"
+        kept.append(text)
+    return f" (kept as configured: {', '.join(kept)})" if kept else ""
+
+
+def _boundary_validation(target: Optional[dict[str, Any]]) -> str:
+    """Which two cases separate the old and new threshold, given the target's firing operator."""
+    op = (target or {}).get("operator")
+    pair = {">": ("one exactly at the target", "one just above it"), ">=": ("one just below the target", "one exactly at it"),
+            "<": ("one exactly at the target", "one just below it"), "<=": ("one just above the target", "one exactly at it")}
+    if op not in pair:
+        return "Run cases on both sides of the target in the target engine."
+    quiet, fires = pair[op]
+    return f"Run {quiet} and {fires} in the target engine; only the latter should fire."
 
 
 def _fmt_expr(v: Optional[float]) -> str:

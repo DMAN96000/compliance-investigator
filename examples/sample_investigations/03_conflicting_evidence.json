@@ -735,13 +735,29 @@
           "label": "current",
           "configuration": "current configuration of RULE_01100",
           "outcome": "BREACH",
-          "detail": "BREACH [PORTFOLIO=110 BREACH] (2 position(s) in scope)"
+          "detail": "BREACH [PORTFOLIO=110 BREACH] (2 position(s) in scope)",
+          "calculation": [
+            "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV = ABS(FIELD_NOTIONAL) / FIELD_PORTFOLIO_NAV * 100",
+            "D1: ABS(700,000,000) / 1,000,000,000 * 100 = 70",
+            "D2: ABS(-400,000,000) / 1,000,000,000 * 100 = 40",
+            "portfolio: SUM(D1 70, D2 40) = 110; passes if 110 <= 100 -> BREACH",
+            "  for comparison, each position alone: D1 70 within the limit, D2 40 within the limit (the rule tests the portfolio total)"
+          ],
+          "missing_inputs": []
         },
         {
           "label": "C1",
           "configuration": "calculation_field: CALC_GROSS_DERIV_EXPOSURE_PCT_NAV -> CALC_NET_DERIV_EXPOSURE_PCT_NAV",
           "outcome": "PASS",
-          "detail": "PASS [PORTFOLIO=30 ok] (2 position(s) in scope)"
+          "detail": "PASS [PORTFOLIO=30 ok] (2 position(s) in scope)",
+          "calculation": [
+            "CALC_NET_DERIV_EXPOSURE_PCT_NAV = FIELD_NOTIONAL / FIELD_PORTFOLIO_NAV * 100",
+            "D1: 700,000,000 / 1,000,000,000 * 100 = 70",
+            "D2: -400,000,000 / 1,000,000,000 * 100 = -40",
+            "portfolio: SUM(D1 70, D2 -40) = 30; passes if 30 <= 100 -> PASS",
+            "  for comparison, each position alone: D1 70 within the limit, D2 -40 within the limit (the rule tests the portfolio total)"
+          ],
+          "missing_inputs": []
         }
       ],
       "discriminating": true,
@@ -821,13 +837,31 @@
           "label": "current",
           "configuration": "current configuration of RULE_01100",
           "outcome": "BREACH",
-          "detail": "BREACH [PORTFOLIO=120 BREACH] (2 position(s) in scope)"
+          "detail": "BREACH [PORTFOLIO=120 BREACH] (2 position(s) in scope)",
+          "calculation": [
+            "CALC_GROSS_DERIV_EXPOSURE_PCT_NAV = ABS(FIELD_NOTIONAL) / FIELD_PORTFOLIO_NAV * 100",
+            "P1: ABS(800,000,000) / 1,000,000,000 * 100 = 80",
+            "P2: ABS(-400,000,000) / 1,000,000,000 * 100 = 40",
+            "P3: out of scope (security filter FILTER_DERIVATIVES is false)",
+            "portfolio: SUM(P1 80, P2 40) = 120; passes if 120 <= 100 -> BREACH",
+            "  for comparison, each position alone: P1 80 within the limit, P2 40 within the limit (the rule tests the portfolio total)"
+          ],
+          "missing_inputs": []
         },
         {
           "label": "C1",
           "configuration": "calculation_field: CALC_GROSS_DERIV_EXPOSURE_PCT_NAV -> CALC_NET_DERIV_EXPOSURE_PCT_NAV",
           "outcome": "PASS",
-          "detail": "PASS [PORTFOLIO=40 ok] (2 position(s) in scope)"
+          "detail": "PASS [PORTFOLIO=40 ok] (2 position(s) in scope)",
+          "calculation": [
+            "CALC_NET_DERIV_EXPOSURE_PCT_NAV = FIELD_NOTIONAL / FIELD_PORTFOLIO_NAV * 100",
+            "P1: 800,000,000 / 1,000,000,000 * 100 = 80",
+            "P2: -400,000,000 / 1,000,000,000 * 100 = -40",
+            "P3: out of scope (security filter FILTER_DERIVATIVES is false)",
+            "portfolio: SUM(P1 80, P2 -40) = 40; passes if 40 <= 100 -> PASS",
+            "  for comparison, each position alone: P1 80 within the limit, P2 -40 within the limit (the rule tests the portfolio total)"
+          ],
+          "missing_inputs": []
         }
       ],
       "discriminating": true,

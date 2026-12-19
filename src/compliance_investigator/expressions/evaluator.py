@@ -25,6 +25,7 @@ from .parser import (
     Ref,
     Str,
     parse,
+    to_text,
 )
 
 MAX_DEPTH = 32
@@ -38,6 +39,21 @@ GROUP_FIELDS = {
 
 class EvaluationError(Exception):
     pass
+
+
+class MissingInput(EvaluationError):
+    """A field the calculation needs is absent from the scenario. Nothing is assumed in its place."""
+
+    def __init__(self, field_name: str):
+        super().__init__(f"scenario does not provide {field_name}")
+        self.field = field_name
+
+
+# Outcomes that carry no PASS/BREACH result: an error, or a hold for missing inputs.
+NOT_EVALUATED = ("ERROR", "HOLD")
+# A group value this close to the threshold (relative) is treated as equal to it, so binary floating point
+# cannot turn an exact boundary into a breach (70,000 / 1,000,000 * 100 is 7.000000000000001).
+THRESHOLD_TOLERANCE = 1e-9
 
 
 @dataclass
@@ -76,7 +92,7 @@ def evaluate(node: Node, values: dict[str, Any], defs: Definitions, _stack: tupl
     if isinstance(node, Ref):
         if node.kind == "field":
             if node.name not in values or values[node.name] is None:
-                raise EvaluationError(f"scenario does not provide {node.name}")
+                raise MissingInput(node.name)
             return values[node.name]
         if node.kind in ("calculation", "filter"):
             if node.name in _stack:
@@ -143,6 +159,59 @@ def _compare(op: str, a: Any, b: Any) -> bool:
     return {"<": a < b, "<=": a <= b, ">": a > b, ">=": a >= b}[op]
 
 
+def _at_threshold(value: float, threshold: float) -> bool:
+    return abs(value - threshold) <= THRESHOLD_TOLERANCE * max(1.0, abs(threshold))
+
+
+def _compare_threshold(op: str, value: float, threshold: float) -> bool:
+    """Threshold comparison in which a value at the threshold (within floating-point tolerance) is equal to it."""
+    if _at_threshold(value, threshold):
+        return op in ("<=", ">=", "==")
+    return _compare(op, value, threshold)
+
+
+def _n(v: Any) -> str:
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return repr(v)
+    if float(v).is_integer():
+        return f"{v:,.0f}"
+    return f"{round(v, 10):,.10g}"
+
+
+def _expand(node: Node, defs: "Definitions", depth: int = 0) -> Node:
+    """Inline referenced calculations so the trace shows the formula down to input fields."""
+    if depth > MAX_DEPTH:
+        raise EvaluationError("maximum definition depth exceeded")
+    if isinstance(node, Ref) and node.kind == "calculation":
+        return _expand(defs.ast_for("calculation", node.name), defs, depth + 1)
+    if isinstance(node, BinOp):
+        return BinOp(node.op, _expand(node.left, defs, depth), _expand(node.right, defs, depth))
+    if isinstance(node, Neg):
+        return Neg(_expand(node.operand, defs, depth))
+    if isinstance(node, Call):
+        return Call(node.func, tuple(_expand(a, defs, depth) for a in node.args))
+    return node
+
+
+def _substitute(node: Node, values: dict[str, Any]) -> str:
+    """The expanded formula with each input field replaced by its scenario value."""
+    if isinstance(node, Ref) and node.kind == "field":
+        v = values.get(node.name)
+        return _n(v)
+    if isinstance(node, BinOp):
+        from .parser import _PREC  # precedence table of the canonical renderer
+        def side(n: Node, prec: int) -> str:
+            text = _substitute(n, values)
+            return f"({text})" if isinstance(n, BinOp) and _PREC[n.op] < prec else text
+        p = _PREC[node.op]
+        return f"{side(node.left, p)} {node.op} {side(node.right, p + 1)}"
+    if isinstance(node, Neg):
+        return "-" + _substitute(node.operand, values)
+    if isinstance(node, Call):
+        return f"{node.func}({', '.join(_substitute(a, values) for a in node.args)})"
+    return to_text(node)
+
+
 # ------------------------------------------------------------- rule evaluation
 @dataclass
 class RuleConfig:
@@ -162,18 +231,24 @@ class GroupResult:
     value: Optional[float]
     positions: list[str]
     compliant: Optional[bool]
+    contributions: list[tuple[str, float]] = field(default_factory=list)  # (position id, calculated value)
 
 
 @dataclass
 class RuleEvaluation:
-    outcome: str  # PASS | BREACH | NO_POSITIONS_IN_SCOPE | ERROR
+    outcome: str  # PASS | BREACH | NO_POSITIONS_IN_SCOPE | HOLD (missing inputs) | ERROR
     groups: list[GroupResult] = field(default_factory=list)
     selected_positions: list[str] = field(default_factory=list)
     error: Optional[str] = None
+    missing_inputs: list[str] = field(default_factory=list)
+    # Audit trail: each input substituted into the formula, each group's aggregation and the comparison.
+    trace: list[str] = field(default_factory=list)
 
     def summary(self) -> str:
         if self.outcome == "ERROR":
             return f"ERROR ({self.error})"
+        if self.outcome == "HOLD":
+            return f"HOLD (missing input: {', '.join(self.missing_inputs)}; no result is computed)"
         parts = []
         for g in self.groups:
             val = "n/a" if g.value is None else f"{g.value:,.4g}" if abs(g.value) < 1000 else f"{g.value:,.0f}"
@@ -195,6 +270,7 @@ def _filter_ast(security_filter: Optional[str]) -> Optional[Node]:
 
 
 def evaluate_rule(config: RuleConfig, scenario: dict[str, Any], defs: Definitions) -> RuleEvaluation:
+    trace: list[str] = []
     try:
         if not config.calculation_field:
             raise EvaluationError("rule has no calculation field")
@@ -204,25 +280,40 @@ def evaluate_rule(config: RuleConfig, scenario: dict[str, Any], defs: Definition
         positions = scenario.get("positions", [])
         filt = _filter_ast(config.security_filter)
         calc = Ref("calculation", config.calculation_field)
-        selected: list[tuple[str, dict[str, Any]]] = []
+        formula = _expand(calc, defs)
+        group_field = GROUP_FIELDS.get(config.grouping)
+        if config.grouping not in ("PORTFOLIO", "POSITION") and group_field is None:
+            raise EvaluationError(f"unsupported grouping {config.grouping}")
+        trace.append(f"{config.calculation_field} = {to_text(formula)}")
+        selected: list[tuple[str, str, float]] = []  # (position id, group key, value)
+        missing: dict[str, list[str]] = {}
         for i, pos in enumerate(positions):
             pid = str(pos.get("position_id", f"P{i + 1}"))
             values = {**portfolio, **pos}
-            if filt is None or _bool(evaluate(filt, values, defs)):
-                selected.append((pid, values))
+            try:
+                if filt is not None and not _bool(evaluate(filt, values, defs)):
+                    trace.append(f"{pid}: out of scope (security filter {config.security_filter} is false)")
+                    continue
+                if group_field is not None and values.get(group_field) is None:
+                    raise MissingInput(group_field)
+                value = _num(evaluate(calc, values, defs))
+            except MissingInput as exc:
+                missing.setdefault(exc.field, []).append(pid)
+                continue
+            key = "PORTFOLIO" if config.grouping == "PORTFOLIO" else pid if config.grouping == "POSITION" else str(values[group_field])
+            selected.append((pid, key, value))
+            where = f" [{group_field}={key}]" if group_field else ""
+            trace.append(f"{pid}{where}: {_substitute(formula, values)} = {_n(value)}")
+        if missing:
+            for fld, pids in sorted(missing.items()):
+                trace.append(f"HOLD: {fld} is missing (needed by {', '.join(pids)}); no value is assumed and no result is computed")
+            return RuleEvaluation(outcome="HOLD", missing_inputs=sorted(missing), trace=trace,
+                                  error="missing input: " + ", ".join(sorted(missing)))
         groups: dict[str, list[tuple[str, float]]] = {}
         if config.grouping == "PORTFOLIO":
             groups["PORTFOLIO"] = []
-        for pid, values in selected:
-            if config.grouping == "PORTFOLIO":
-                key = "PORTFOLIO"
-            elif config.grouping == "POSITION":
-                key = pid
-            elif config.grouping in GROUP_FIELDS:
-                key = str(values.get(GROUP_FIELDS[config.grouping]))
-            else:
-                raise EvaluationError(f"unsupported grouping {config.grouping}")
-            groups.setdefault(key, []).append((pid, _num(evaluate(calc, values, defs))))
+        for pid, key, value in selected:
+            groups.setdefault(key, []).append((pid, value))
         results: list[GroupResult] = []
         for key, items in groups.items():
             nums = [v for _, v in items]
@@ -241,14 +332,27 @@ def evaluate_rule(config: RuleConfig, scenario: dict[str, Any], defs: Definition
                 value = sum(nums) / len(nums)
             else:
                 raise EvaluationError(f"unsupported aggregation {agg}")
-            compliant = None if value is None else _compare(config.operator, value, config.threshold)
-            results.append(GroupResult(key, value, [p for p, _ in items], compliant))
+            compliant = None if value is None else _compare_threshold(config.operator, value, config.threshold)
+            results.append(GroupResult(key, value, [p for p, _ in items], compliant, list(items)))
+            label = "portfolio" if key == "PORTFOLIO" else f"{config.grouping.lower()} {key}"
+            if value is None:
+                trace.append(f"{label}: no positions; no value")
+                continue
+            parts = ", ".join(f"{p} {_n(v)}" for p, v in items)
+            note = " (equal within floating-point tolerance)" if _at_threshold(value, config.threshold) and value != config.threshold else ""
+            trace.append(f"{label}: {agg}({parts}) = {_n(value)}; passes if {_n(value)} {config.operator} {_n(config.threshold)}"
+                         f"{note} -> {'PASS' if compliant else 'BREACH'}")
+            if config.grouping not in ("POSITION",) and len(items) > 1 and agg in ("SUM", "MAX"):
+                alone = [(p, v, _compare_threshold(config.operator, v, config.threshold)) for p, v in items]
+                trace.append(f"  for comparison, each position alone: " + ", ".join(
+                    f"{p} {_n(v)} {'within' if ok else 'outside'} the limit" for p, v, ok in alone)
+                    + f" (the rule tests the {config.grouping.lower()} total)")
         if not selected and config.grouping != "PORTFOLIO":
             outcome = "NO_POSITIONS_IN_SCOPE"
         elif any(g.compliant is False for g in results):
             outcome = "BREACH"
         else:
             outcome = "PASS"
-        return RuleEvaluation(outcome=outcome, groups=results, selected_positions=[p for p, _ in selected])
+        return RuleEvaluation(outcome=outcome, groups=results, selected_positions=[p for p, _, _ in selected], trace=trace)
     except EvaluationError as exc:
-        return RuleEvaluation(outcome="ERROR", error=str(exc))
+        return RuleEvaluation(outcome="ERROR", error=str(exc), trace=trace)

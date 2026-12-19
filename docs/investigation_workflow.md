@@ -42,6 +42,18 @@ without guessing.
    filter literals and a bounded search over position sizes. A test is *discriminating* when every
    evaluable configuration gives a different outcome or reported value. Interpretation lines say which
    result corresponds to which configuration.
+   Analyst-supplied scenarios (`investigate RULE --scenarios FILE`) are evaluated first, on the current
+   configuration and every candidate, and are labelled as analyst input, not source evidence. Each result
+   carries `calculation`, an audit trail: the formula with calculations inlined, every position's
+   inputs substituted into it, each group's aggregation (with each position's own value for comparison)
+   and the comparison with the threshold. A missing input gives outcome `HOLD` with `missing_inputs`;
+   a position without its grouping field (for example no issuer id) is a missing input too, not a
+   separate group. When a supplied scenario already separates every configuration, no generated
+   scenario is added.
+
+   Scenario file: `{"scenarios": [{"scenario_id", "description"?, "portfolio": {FIELD_...: value},
+   "positions": [{"position_id", FIELD_...: value, ...}]}]}`. Ids must be unique, values must be single
+   values, and unknown keys are rejected. See `examples/issuer_limit_demo/inputs/scenarios.json`.
 10. **Assemble.** Decide the status in this order:
     - a blocking gap (missing definition, filter or reference data, cycle, unsupported syntax,
       conflicting evidence, testing gap) → `NEEDS_INFORMATION`;
@@ -62,10 +74,13 @@ last in step 6 and only when typed review data exists (see the data model).
    `ADOPTED`) and `effective_date` is a readable date on or before the review date. A later date makes it
    a future target. Superseded, pending, unrecognized or undated sources, and every `SUPPORTING`,
    `INFORMAL` or `NONE` source, are listed as not used with the reason and their original id.
-2. **Statements.** From governing sources only, in sentences about when an alert fires: an amount with
-   an explicit unit (ISO currency code or percent) and an operator ("at or above", "or more", "exceeds",
-   ...). A missing unit or operator, a negated operator, or several amounts in one source is not guessed.
-   In "from A to B", A is the prior value.
+2. **Statements.** From governing sources only, in sentences about when an alert fires or a limit is
+   breached: an amount with an explicit unit (ISO currency code or percent) and an operator ("at or
+   above", "or more", "exceeds", ...). A missing unit or operator, a negated operator, or several
+   amounts in one source is not guessed. In "from A to B", A is the prior value. A boundary sentence
+   ("an issuer at exactly 5% passes" / "exactly 5% is a breach") says whether the amount itself fires;
+   its direction (cap or floor) is taken from the source's other complete statements, and without one
+   the statement is incomplete. A boundary that disagrees with the source's operator is a conflict.
 3. **Decision.**
    - `HOLD` (status `NEEDS_INFORMATION`, no recommendation) when there is no review date; no governing
      source; only a future target (`NOT_YET_EFFECTIVE`, next step `WAIT_FOR_EFFECTIVE_DATE`); two
@@ -73,10 +88,17 @@ last in step 6 and only when typed review data exists (see the data model).
      earlier one); an incomplete statement; a different unit (no conversion) or direction; or a rule
      whose unit or operator is not stated. `missing` says exactly what is needed.
    - `CONFIGURATION_CORRECT` when the rule equals the target or fires on a superset of its cases
-     (stricter). Stricter is allowed unless the governing text requires the exact value ("exactly",
-     "must not be more sensitive than", ...). A future target that differs is reported and scheduled.
+     (stricter). Stricter is allowed unless the governing text requires the exact value ("must be set
+     to exactly", "must not be more sensitive than", ...); a boundary sentence with "exactly" does not. A future target that differs is reported and scheduled.
    - `CHANGE_SUPPORTED` when the rule is less sensitive: one `SUPPORTED` correction of `threshold`
      and/or `threshold_operator` to the target, citing the governing source ids.
+
+   The rule's firing operator is its `threshold_operator`, or else the complement of the comparison in
+   its expression (`CALC <= 7` passes at or below 7, so it fires above 7). If both exist they must agree,
+   and the expression's threshold must equal the `threshold` field; otherwise the review holds. When the
+   operator comes from the expression, the correction updates the expression text to match, keeps the
+   calculation, filter, aggregation and grouping as configured, and is evaluated against the current
+   configuration in step 9.
 4. **Output.** `threshold_review` holds the decision, configured and target values, the recommended
    change, `justifying_source_ids`, `missing`, every source assessed, every statement read, rule
    parameters outside the review (`not_reviewed`) and `next_step` (`type`, `action`, `source_ids`). A

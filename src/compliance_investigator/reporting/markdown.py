@@ -114,7 +114,8 @@ def render_markdown(result: InvestigationResult) -> str:
         w(f"**Decision: {tr.decision.value}** (review date {tr.review_date or 'not given'}). {_cell(tr.reason)}")
         w("")
         w(f"- Configured: {val(tr.configured)}")
-        w(f"- Authoritative target: {val(tr.target)}" + (f" ({tr.comparison.lower().replace('_', ' ')})" if tr.comparison else ""))
+        w(f"- Authoritative target: {val(tr.target)}"
+          + (f" (the configuration is {tr.comparison.lower().replace('_', ' ')})" if tr.comparison else ""))
         if tr.stricter_allowed is not None:
             w(f"- Stricter than target allowed: {'yes' if tr.stricter_allowed else 'no (the governing text requires the exact value)'}")
         for ch in tr.recommended_change:
@@ -226,7 +227,11 @@ def render_markdown(result: InvestigationResult) -> str:
         w("")
         port = v.scenario.get("portfolio", {})
         if port:
-            w("Portfolio: " + ", ".join(f"{k}={_fmt(float(val))}" for k, val in port.items()))
+            w("Portfolio: " + ", ".join(f"{k}={_fmt(float(val)) if isinstance(val, (int, float)) and not isinstance(val, bool) else val}"
+                                        for k, val in port.items()))
+            w("")
+        elif v.basis.startswith("supplied"):
+            w("Portfolio: no portfolio-level inputs supplied.")
             w("")
         positions = v.scenario.get("positions", [])
         if positions:
@@ -234,13 +239,22 @@ def render_markdown(result: InvestigationResult) -> str:
             w("| position | " + " | ".join(c.replace("FIELD_", "") for c in cols) + " |")
             w("|---|" + "---|" * len(cols))
             for p in positions:
-                w(f"| {p.get('position_id')} | " + " | ".join(_cell(p.get(c) if not isinstance(p.get(c), float) else _fmt(p.get(c))) for c in cols) + " |")
+                w(f"| {p.get('position_id')} | " + " | ".join(_cell(_fmt(float(p[c])) if isinstance(p.get(c), (int, float)) and not isinstance(p.get(c), bool) else p.get(c)) for c in cols) + " |")
             w("")
         w("| Configuration | Outcome | Detail |")
         w("|---|---|---|")
         for o in v.results:
             w(f"| {o.label}: {_cell(o.configuration)} | {o.outcome} | {_cell(o.detail)} |")
         w("")
+        if v.basis.startswith("supplied"):
+            for o in v.results:
+                if o.calculation:
+                    w(f"Calculation, {o.label} ({_cell(o.configuration)}):")
+                    w("")
+                    w("```")
+                    w("\n".join(o.calculation))
+                    w("```")
+                    w("")
         for line in v.interpretation:
             w(f"- {line}")
         w(f"- _{v.disclaimer}_")

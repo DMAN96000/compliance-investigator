@@ -1,0 +1,21 @@
+{
+  "_synthetic_notice": "SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.",
+  "rules": [
+    {
+      "rule_id": "RULE_03070",
+      "rule_name": "Single issuer concentration - Larch long-only equity",
+      "description": "Limits each issuer's combined exposure, as a percentage of NAV, in the long-only portfolio.",
+      "status": "Active",
+      "category": "CONCENTRATION",
+      "rule_type": "LIMIT",
+      "expression": "CALC_POSITION_WEIGHT_PCT_NAV <= 7",
+      "calculation_field": "CALC_POSITION_WEIGHT_PCT_NAV",
+      "threshold": 7,
+      "threshold_unit": "percent",
+      "aggregation": "SUM",
+      "grouping": "ISSUER",
+      "portfolios": "PF_LARCH_EQUITY",
+      "last_modified": "2026-03-02"
+    }
+  ]
+}

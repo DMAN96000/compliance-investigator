@@ -2,7 +2,7 @@
 
 Run from the repository root:  python examples/generate_examples.py
 Outputs are deterministic (fixed clock and investigation ids). Existing files are replaced
-only inside examples/synthetic_data and examples/sample_investigations.
+only inside examples/synthetic_data, examples/sample_investigations and examples/issuer_limit_demo.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from compliance_investigator.investigation.engine import InvestigationEngine
 from compliance_investigator.reporting.markdown import render_json, render_markdown
 from compliance_investigator.service import Workspace
 from compliance_investigator.synthetic import write_dataset
+from compliance_investigator.synthetic import issuer_limit
 
 HERE = Path(__file__).resolve().parent
 SAMPLES = {
@@ -49,7 +50,32 @@ def main() -> int:
                 print(f"{name}: {rule_id} -> {result.status.value}")
         finally:
             ws.close()
+    write_issuer_limit_example(HERE / "issuer_limit_demo")
     return 0
+
+
+def write_issuer_limit_example(out_dir: Path) -> None:
+    """The issuer-limit demo's inputs and its report, as ``compliance-investigator demo-issuer-limit`` produces them."""
+    import json
+
+    from compliance_investigator.investigation.validation import check_scenarios
+
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    files = issuer_limit.write_issuer_limit_demo(out_dir / "inputs")
+    scenarios = check_scenarios(json.loads(files["scenarios.json"].read_text(encoding="utf-8")))
+    with tempfile.TemporaryDirectory() as tmp:
+        ws = Workspace(tmp)
+        try:
+            ws.ingest_manifest(files["manifest.json"])
+            engine = InvestigationEngine(ws.store, clock=lambda: FIXED_TIME,
+                                         id_factory=lambda rid: f"INV-{rid}-example05")
+            result = engine.investigate(issuer_limit.RULE_ID, review_date=issuer_limit.REVIEW_DATE, scenarios=scenarios)
+        finally:
+            ws.close()
+    (out_dir / "result.json").write_text(render_json(result) + "\n", encoding="utf-8")
+    (out_dir / "report.md").write_text(render_markdown(result), encoding="utf-8")
+    print(f"issuer_limit_demo: {issuer_limit.RULE_ID} -> {result.status.value}")
 
 
 if __name__ == "__main__":

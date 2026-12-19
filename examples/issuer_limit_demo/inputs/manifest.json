@@ -1,0 +1,35 @@
+{
+  "notice": "SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.",
+  "generator": "compliance_investigator.synthetic.issuer_limit",
+  "files": [
+    {
+      "file": "rules.json",
+      "format": "json",
+      "ingest": {
+        "dataset": "issuer_limit_rules",
+        "record_type": "rule"
+      }
+    },
+    {
+      "file": "calculations.json",
+      "format": "json",
+      "ingest": {
+        "dataset": "issuer_limit_calculations",
+        "record_type": "calculation"
+      }
+    },
+    {
+      "file": "sources.json",
+      "format": "json",
+      "ingest": {
+        "dataset": "issuer_limit_sources",
+        "record_type": "note"
+      }
+    },
+    {
+      "file": "scenarios.json",
+      "format": "json",
+      "contents": "synthetic scenarios for investigate --scenarios (not ingested)"
+    }
+  ]
+}

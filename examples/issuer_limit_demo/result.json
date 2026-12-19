@@ -1,0 +1,724 @@
+{
+  "schema_version": "1.0",
+  "investigation_id": "INV-RULE_03070-example05",
+  "rule_id": "RULE_03070",
+  "created_at": "2026-01-15T09:00:00+00:00",
+  "status": "POSSIBLE_RESOLUTION",
+  "status_rationale": "A deterministic defect was found and exactly one minimal correction per defect is supported by explicit evidence. It still requires validation in the target engine; it is not verified.",
+  "summary": "RULE_03070 ('Single issuer concentration - Larch long-only equity'). Main finding: The configured threshold (above 7%) is less sensitive than the in-force authoritative target above 5% (IPS-LARCH-4.2). Smallest supported correction (C1): threshold 7 -> 5. Requires validation.",
+  "identified_blocker_types": [
+    "INCORRECT_THRESHOLD"
+  ],
+  "analyst_context": null,
+  "target_configuration": {
+    "status": "ACTIVE",
+    "category": "CONCENTRATION",
+    "rule_type": "LIMIT",
+    "expression": "CALC_POSITION_WEIGHT_PCT_NAV <= 7",
+    "security_filter": null,
+    "calculation_field": "CALC_POSITION_WEIGHT_PCT_NAV",
+    "threshold": 7.0,
+    "threshold_unit": "PERCENT",
+    "aggregation": "SUM",
+    "grouping": "ISSUER",
+    "portfolios": [
+      "PF_LARCH_EQUITY"
+    ],
+    "description": "Limits each issuer's combined exposure, as a percentage of NAV, in the long-only portfolio.",
+    "source_ref": "ds:issuer_limit_rules@23cbdea689ca/$.rules[0]"
+  },
+  "requirement_signals": [
+    {
+      "attribute": "grouping",
+      "value": "ISSUER",
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "each issuer",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "aggregation",
+      "value": "SUM",
+      "origin": "DESCRIPTION",
+      "explicit": true,
+      "passage": "combined",
+      "evidence_ref": "E2"
+    },
+    {
+      "attribute": "threshold",
+      "value": {
+        "value": 5.0,
+        "unit": "PERCENT"
+      },
+      "origin": "NOTE",
+      "explicit": false,
+      "passage": "may exceed 5%",
+      "evidence_ref": "E3"
+    },
+    {
+      "attribute": "measure",
+      "value": "RELATIVE",
+      "origin": "NOTE",
+      "explicit": false,
+      "passage": "% of NAV",
+      "evidence_ref": "E3"
+    },
+    {
+      "attribute": "denominator",
+      "value": "NAV",
+      "origin": "NOTE",
+      "explicit": false,
+      "passage": "% of NAV",
+      "evidence_ref": "E3"
+    },
+    {
+      "attribute": "grouping",
+      "value": "ISSUER",
+      "origin": "NOTE",
+      "explicit": false,
+      "passage": "single issuer",
+      "evidence_ref": "E3"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F1",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "RULE_03070 ('Single issuer concentration - Larch long-only equity') loaded from rules.json, $.rules[0]; workflow status ACTIVE (source label 'Active').",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E1"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F2",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Calculation CALC_POSITION_WEIGHT_PCT_NAV is defined as 'CALC_POSITION_MV / FIELD_PORTFOLIO_NAV * 100' with unit PERCENT.",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E4",
+        "E5"
+      ],
+      "check": null
+    },
+    {
+      "finding_id": "F3",
+      "kind": "OBSERVED_FACT",
+      "blocker_type": "CONTEXT",
+      "statement": "Rule is ACTIVE but has no test records; testing status is UNKNOWN (not inferred from workflow status).",
+      "severity": "INFO",
+      "evidence_refs": [
+        "E6",
+        "E7"
+      ],
+      "check": "testing_evidence"
+    },
+    {
+      "finding_id": "F4",
+      "kind": "DETERMINISTIC_FINDING",
+      "blocker_type": "INCORRECT_THRESHOLD",
+      "statement": "The configured threshold (above 7%) is less sensitive than the in-force authoritative target above 5% (IPS-LARCH-4.2).",
+      "severity": "BLOCKER",
+      "evidence_refs": [
+        "E8",
+        "E9",
+        "E10",
+        "E3",
+        "E11"
+      ],
+      "check": "threshold_review"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule record RULE_03070",
+      "dataset_id": "issuer_limit_rules",
+      "source_file": "rules.json",
+      "location": "rules.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RULE_03070",
+      "field": "rule_id",
+      "excerpt": "RULE_03070",
+      "source_ref": "ds:issuer_limit_rules@23cbdea689ca/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E2",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule description (explicit requirement wording)",
+      "dataset_id": "issuer_limit_rules",
+      "source_file": "rules.json",
+      "location": "rules.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RULE_03070",
+      "field": "description",
+      "excerpt": "Limits each issuer's combined exposure, as a percentage of NAV, in the long-only portfolio.",
+      "source_ref": "ds:issuer_limit_rules@23cbdea689ca/$.rules[0]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E3",
+      "evidence_type": "NOTE",
+      "summary": "Historical note by unknown author (2025-11-14)",
+      "dataset_id": "issuer_limit_sources",
+      "source_file": "sources.json",
+      "location": "sources.json, $.notes[0]",
+      "record_type": "note",
+      "record_id": "IPS-LARCH-4.2",
+      "field": "text",
+      "excerpt": "Larch Long-Only Equity investment policy (fictional), section 4.2. No single issuer may exceed 5% of NAV, counting all securities of that issuer together. An issuer at exactly 5% of NAV is within the limit and passes; a breach occurs only above 5%.",
+      "source_ref": "ds:issuer_limit_sources@0cce5af7902a/$.notes[0]",
+      "untrusted_text": true
+    },
+    {
+      "evidence_id": "E4",
+      "evidence_type": "DEFINITION",
+      "summary": "Definition of CALC_POSITION_WEIGHT_PCT_NAV",
+      "dataset_id": "issuer_limit_calculations",
+      "source_file": "calculations.json",
+      "location": "calculations.json, $.calculations[1]",
+      "record_type": "calculation",
+      "record_id": "CALC_POSITION_WEIGHT_PCT_NAV",
+      "field": "expression",
+      "excerpt": "CALC_POSITION_MV / FIELD_PORTFOLIO_NAV * 100",
+      "source_ref": "ds:issuer_limit_calculations@18e1071bcd95/$.calculations[1]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E5",
+      "evidence_type": "DEFINITION",
+      "summary": "Unit of CALC_POSITION_WEIGHT_PCT_NAV",
+      "dataset_id": "issuer_limit_calculations",
+      "source_file": "calculations.json",
+      "location": "calculations.json, $.calculations[1]",
+      "record_type": "calculation",
+      "record_id": "CALC_POSITION_WEIGHT_PCT_NAV",
+      "field": "unit",
+      "excerpt": "PERCENT",
+      "source_ref": "ds:issuer_limit_calculations@18e1071bcd95/$.calculations[1]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E6",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Workflow status",
+      "dataset_id": "issuer_limit_rules",
+      "source_file": "rules.json",
+      "location": "rules.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RULE_03070",
+      "field": "status",
+      "excerpt": "ACTIVE",
+      "source_ref": "ds:issuer_limit_rules@23cbdea689ca/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E7",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Testing status derived from test records: UNKNOWN",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "testing_status",
+      "excerpt": "0 test record(s); latest outcome decides; workflow status not used",
+      "source_ref": null,
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E8",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured threshold",
+      "dataset_id": "issuer_limit_rules",
+      "source_file": "rules.json",
+      "location": "rules.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RULE_03070",
+      "field": "threshold",
+      "excerpt": "7.0",
+      "source_ref": "ds:issuer_limit_rules@23cbdea689ca/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E9",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Rule expression (pass condition; the rule fires on its complement)",
+      "dataset_id": "issuer_limit_rules",
+      "source_file": "rules.json",
+      "location": "rules.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RULE_03070",
+      "field": "expression",
+      "excerpt": "CALC_POSITION_WEIGHT_PCT_NAV <= 7",
+      "source_ref": "ds:issuer_limit_rules@23cbdea689ca/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E10",
+      "evidence_type": "SOURCE_RECORD",
+      "summary": "Configured threshold unit",
+      "dataset_id": "issuer_limit_rules",
+      "source_file": "rules.json",
+      "location": "rules.json, $.rules[0]",
+      "record_type": "rule",
+      "record_id": "RULE_03070",
+      "field": "threshold_unit",
+      "excerpt": "PERCENT",
+      "source_ref": "ds:issuer_limit_rules@23cbdea689ca/$.rules[0]",
+      "untrusted_text": false
+    },
+    {
+      "evidence_id": "E11",
+      "evidence_type": "DETERMINISTIC_CHECK",
+      "summary": "Threshold review as of 2026-12-01: CHANGE_SUPPORTED",
+      "dataset_id": null,
+      "source_file": null,
+      "location": null,
+      "record_type": null,
+      "record_id": null,
+      "field": "threshold_review",
+      "excerpt": "The configured threshold (above 7%) is less sensitive than the in-force authoritative target above 5% (IPS-LARCH-4.2).",
+      "source_ref": null,
+      "untrusted_text": false
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "H1",
+      "statement": "The threshold does not meet the in-force authoritative target (IPS-LARCH-4.2).",
+      "blocker_type": "INCORRECT_THRESHOLD",
+      "assessment": "SUPPORTED",
+      "supporting_evidence": [
+        "E3",
+        "E11"
+      ],
+      "contradicting_evidence": [],
+      "origin": "DETERMINISTIC_ENGINE",
+      "validation_test_ids": [
+        "VT1",
+        "VT2",
+        "VT3"
+      ]
+    }
+  ],
+  "proposed_corrections": [
+    {
+      "correction_id": "C1",
+      "hypothesis_id": "H1",
+      "target_record_type": "rule",
+      "target_record_id": "RULE_03070",
+      "changes": [
+        {
+          "field": "threshold",
+          "current": 7.0,
+          "proposed": 5.0
+        },
+        {
+          "field": "expression",
+          "current": "CALC_POSITION_WEIGHT_PCT_NAV <= 7",
+          "proposed": "CALC_POSITION_WEIGHT_PCT_NAV <= 5"
+        }
+      ],
+      "support": "SUPPORTED",
+      "recommended": true,
+      "reason": "The configured threshold (above 7%) is less sensitive than the in-force authoritative target above 5% (IPS-LARCH-4.2).",
+      "supporting_evidence": [
+        "E3",
+        "E11"
+      ],
+      "contradicting_evidence": [],
+      "behavioral_impact": "Only the threshold of RULE_03070 changes (kept as configured: calculation_field CALC_POSITION_WEIGHT_PCT_NAV = CALC_POSITION_MV / FIELD_PORTFOLIO_NAV * 100, aggregation SUM, grouping ISSUER); other parameters are not reviewed by this path.",
+      "affected_rules": [
+        "RULE_03070"
+      ],
+      "required_validation": "Run one exactly at the target and one just above it in the target engine; only the latter should fire. See VT1, VT2, VT3.",
+      "remaining_uncertainty": "Decided as of 2026-12-01 from typed source metadata; the source text was parsed conservatively and should be confirmed by the reviewer."
+    }
+  ],
+  "configuration_differences": [],
+  "missing_information": [],
+  "validation_tests": [
+    {
+      "test_id": "VT1",
+      "purpose": "Supplied scenario S1_ISSUER_AT_6_PCT: Two securities of ISS_FERN total 60,000 on a NAV of 1,000,000 (3% each, 6% combined)",
+      "basis": "supplied synthetic scenario S1_ISSUER_AT_6_PCT (analyst input, not source evidence)",
+      "distinguishes": [
+        "current",
+        "C1"
+      ],
+      "scenario": {
+        "portfolio": {
+          "FIELD_PORTFOLIO_NAV": 1000000
+        },
+        "positions": [
+          {
+            "position_id": "P1",
+            "security_id": "SEC_FERN_ORD",
+            "FIELD_ISSUER_ID": "ISS_FERN",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_VALUE": 30000
+          },
+          {
+            "position_id": "P2",
+            "security_id": "SEC_FERN_PREF",
+            "FIELD_ISSUER_ID": "ISS_FERN",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_VALUE": 30000
+          },
+          {
+            "position_id": "P3",
+            "security_id": "SEC_ALDER_ORD",
+            "FIELD_ISSUER_ID": "ISS_ALDER",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_VALUE": 40000
+          }
+        ]
+      },
+      "results": [
+        {
+          "label": "current",
+          "configuration": "current configuration of RULE_03070",
+          "outcome": "PASS",
+          "detail": "PASS [ISS_FERN=6 ok; ISS_ALDER=4 ok] (3 position(s) in scope)",
+          "calculation": [
+            "CALC_POSITION_WEIGHT_PCT_NAV = FIELD_POSITION_VALUE / FIELD_PORTFOLIO_NAV * 100",
+            "P1 [FIELD_ISSUER_ID=ISS_FERN]: 30,000 / 1,000,000 * 100 = 3",
+            "P2 [FIELD_ISSUER_ID=ISS_FERN]: 30,000 / 1,000,000 * 100 = 3",
+            "P3 [FIELD_ISSUER_ID=ISS_ALDER]: 40,000 / 1,000,000 * 100 = 4",
+            "issuer ISS_FERN: SUM(P1 3, P2 3) = 6; passes if 6 <= 7 -> PASS",
+            "  for comparison, each position alone: P1 3 within the limit, P2 3 within the limit (the rule tests the issuer total)",
+            "issuer ISS_ALDER: SUM(P3 4) = 4; passes if 4 <= 7 -> PASS"
+          ],
+          "missing_inputs": []
+        },
+        {
+          "label": "C1",
+          "configuration": "threshold: 7 -> 5",
+          "outcome": "BREACH",
+          "detail": "BREACH [ISS_FERN=6 BREACH; ISS_ALDER=4 ok] (3 position(s) in scope)",
+          "calculation": [
+            "CALC_POSITION_WEIGHT_PCT_NAV = FIELD_POSITION_VALUE / FIELD_PORTFOLIO_NAV * 100",
+            "P1 [FIELD_ISSUER_ID=ISS_FERN]: 30,000 / 1,000,000 * 100 = 3",
+            "P2 [FIELD_ISSUER_ID=ISS_FERN]: 30,000 / 1,000,000 * 100 = 3",
+            "P3 [FIELD_ISSUER_ID=ISS_ALDER]: 40,000 / 1,000,000 * 100 = 4",
+            "issuer ISS_FERN: SUM(P1 3, P2 3) = 6; passes if 6 <= 5 -> BREACH",
+            "  for comparison, each position alone: P1 3 within the limit, P2 3 within the limit (the rule tests the issuer total)",
+            "issuer ISS_ALDER: SUM(P3 4) = 4; passes if 4 <= 5 -> PASS"
+          ],
+          "missing_inputs": []
+        }
+      ],
+      "discriminating": true,
+      "interpretation": [
+        "current yields PASS: PASS [ISS_FERN=6 ok; ISS_ALDER=4 ok] (3 position(s) in scope).",
+        "C1 yields BREACH: BREACH [ISS_FERN=6 BREACH; ISS_ALDER=4 ok] (3 position(s) in scope).",
+        "The configurations disagree on this scenario."
+      ],
+      "disclaimer": "Computed by the supported-subset evaluator on synthetic inputs. It is not equivalent to a real compliance calculation engine; run the scenario in the target engine to validate."
+    },
+    {
+      "test_id": "VT2",
+      "purpose": "Supplied scenario S2_ISSUER_AT_5_PCT_BOUNDARY: Boundary control: ISS_FERN totals exactly 50,000 on a NAV of 1,000,000 (5% combined)",
+      "basis": "supplied synthetic scenario S2_ISSUER_AT_5_PCT_BOUNDARY (analyst input, not source evidence)",
+      "distinguishes": [
+        "current",
+        "C1"
+      ],
+      "scenario": {
+        "portfolio": {
+          "FIELD_PORTFOLIO_NAV": 1000000
+        },
+        "positions": [
+          {
+            "position_id": "P1",
+            "security_id": "SEC_FERN_ORD",
+            "FIELD_ISSUER_ID": "ISS_FERN",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_VALUE": 20000
+          },
+          {
+            "position_id": "P2",
+            "security_id": "SEC_FERN_PREF",
+            "FIELD_ISSUER_ID": "ISS_FERN",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_VALUE": 30000
+          },
+          {
+            "position_id": "P3",
+            "security_id": "SEC_ALDER_ORD",
+            "FIELD_ISSUER_ID": "ISS_ALDER",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_VALUE": 40000
+          }
+        ]
+      },
+      "results": [
+        {
+          "label": "current",
+          "configuration": "current configuration of RULE_03070",
+          "outcome": "PASS",
+          "detail": "PASS [ISS_FERN=5 ok; ISS_ALDER=4 ok] (3 position(s) in scope)",
+          "calculation": [
+            "CALC_POSITION_WEIGHT_PCT_NAV = FIELD_POSITION_VALUE / FIELD_PORTFOLIO_NAV * 100",
+            "P1 [FIELD_ISSUER_ID=ISS_FERN]: 20,000 / 1,000,000 * 100 = 2",
+            "P2 [FIELD_ISSUER_ID=ISS_FERN]: 30,000 / 1,000,000 * 100 = 3",
+            "P3 [FIELD_ISSUER_ID=ISS_ALDER]: 40,000 / 1,000,000 * 100 = 4",
+            "issuer ISS_FERN: SUM(P1 2, P2 3) = 5; passes if 5 <= 7 -> PASS",
+            "  for comparison, each position alone: P1 2 within the limit, P2 3 within the limit (the rule tests the issuer total)",
+            "issuer ISS_ALDER: SUM(P3 4) = 4; passes if 4 <= 7 -> PASS"
+          ],
+          "missing_inputs": []
+        },
+        {
+          "label": "C1",
+          "configuration": "threshold: 7 -> 5",
+          "outcome": "PASS",
+          "detail": "PASS [ISS_FERN=5 ok; ISS_ALDER=4 ok] (3 position(s) in scope)",
+          "calculation": [
+            "CALC_POSITION_WEIGHT_PCT_NAV = FIELD_POSITION_VALUE / FIELD_PORTFOLIO_NAV * 100",
+            "P1 [FIELD_ISSUER_ID=ISS_FERN]: 20,000 / 1,000,000 * 100 = 2",
+            "P2 [FIELD_ISSUER_ID=ISS_FERN]: 30,000 / 1,000,000 * 100 = 3",
+            "P3 [FIELD_ISSUER_ID=ISS_ALDER]: 40,000 / 1,000,000 * 100 = 4",
+            "issuer ISS_FERN: SUM(P1 2, P2 3) = 5; passes if 5 <= 5 -> PASS",
+            "  for comparison, each position alone: P1 2 within the limit, P2 3 within the limit (the rule tests the issuer total)",
+            "issuer ISS_ALDER: SUM(P3 4) = 4; passes if 4 <= 5 -> PASS"
+          ],
+          "missing_inputs": []
+        }
+      ],
+      "discriminating": false,
+      "interpretation": [
+        "current yields PASS: PASS [ISS_FERN=5 ok; ISS_ALDER=4 ok] (3 position(s) in scope).",
+        "C1 yields PASS: PASS [ISS_FERN=5 ok; ISS_ALDER=4 ok] (3 position(s) in scope).",
+        "Every configuration gives the same outcome on this scenario (a control)."
+      ],
+      "disclaimer": "Computed by the supported-subset evaluator on synthetic inputs. It is not equivalent to a real compliance calculation engine; run the scenario in the target engine to validate."
+    },
+    {
+      "test_id": "VT3",
+      "purpose": "Supplied scenario S3_NAV_MISSING: Same positions as S1, but the portfolio NAV is not supplied",
+      "basis": "supplied synthetic scenario S3_NAV_MISSING (analyst input, not source evidence)",
+      "distinguishes": [
+        "current",
+        "C1"
+      ],
+      "scenario": {
+        "portfolio": {},
+        "positions": [
+          {
+            "position_id": "P1",
+            "security_id": "SEC_FERN_ORD",
+            "FIELD_ISSUER_ID": "ISS_FERN",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_VALUE": 30000
+          },
+          {
+            "position_id": "P2",
+            "security_id": "SEC_FERN_PREF",
+            "FIELD_ISSUER_ID": "ISS_FERN",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_VALUE": 30000
+          },
+          {
+            "position_id": "P3",
+            "security_id": "SEC_ALDER_ORD",
+            "FIELD_ISSUER_ID": "ISS_ALDER",
+            "FIELD_ASSET_CLASS": "EQUITY",
+            "FIELD_POSITION_VALUE": 40000
+          }
+        ]
+      },
+      "results": [
+        {
+          "label": "current",
+          "configuration": "current configuration of RULE_03070",
+          "outcome": "HOLD",
+          "detail": "HOLD (missing input: FIELD_PORTFOLIO_NAV; no result is computed)",
+          "calculation": [
+            "CALC_POSITION_WEIGHT_PCT_NAV = FIELD_POSITION_VALUE / FIELD_PORTFOLIO_NAV * 100",
+            "HOLD: FIELD_PORTFOLIO_NAV is missing (needed by P1, P2, P3); no value is assumed and no result is computed"
+          ],
+          "missing_inputs": [
+            "FIELD_PORTFOLIO_NAV"
+          ]
+        },
+        {
+          "label": "C1",
+          "configuration": "threshold: 7 -> 5",
+          "outcome": "HOLD",
+          "detail": "HOLD (missing input: FIELD_PORTFOLIO_NAV; no result is computed)",
+          "calculation": [
+            "CALC_POSITION_WEIGHT_PCT_NAV = FIELD_POSITION_VALUE / FIELD_PORTFOLIO_NAV * 100",
+            "HOLD: FIELD_PORTFOLIO_NAV is missing (needed by P1, P2, P3); no value is assumed and no result is computed"
+          ],
+          "missing_inputs": [
+            "FIELD_PORTFOLIO_NAV"
+          ]
+        }
+      ],
+      "discriminating": false,
+      "interpretation": [
+        "current yields HOLD: missing FIELD_PORTFOLIO_NAV; no PASS or BREACH is computed.",
+        "C1 yields HOLD: missing FIELD_PORTFOLIO_NAV; no PASS or BREACH is computed."
+      ],
+      "disclaimer": "Computed by the supported-subset evaluator on synthetic inputs. It is not equivalent to a real compliance calculation engine; run the scenario in the target engine to validate."
+    }
+  ],
+  "threshold_review": {
+    "review_date": "2026-12-01",
+    "decision": "CHANGE_SUPPORTED",
+    "reason": "The configured threshold (above 7%) is less sensitive than the in-force authoritative target above 5% (IPS-LARCH-4.2).",
+    "configured": {
+      "amount": 7.0,
+      "unit": "%",
+      "operator": ">"
+    },
+    "target": {
+      "amount": 5.0,
+      "unit": "%",
+      "operator": ">"
+    },
+    "comparison": "LESS_STRICT",
+    "stricter_allowed": true,
+    "recommended_change": [
+      {
+        "parameter": "threshold",
+        "current": 7.0,
+        "proposed": 5.0
+      },
+      {
+        "parameter": "expression",
+        "current": "CALC_POSITION_WEIGHT_PCT_NAV <= 7",
+        "proposed": "CALC_POSITION_WEIGHT_PCT_NAV <= 5"
+      }
+    ],
+    "correction_id": "C1",
+    "justifying_source_ids": [
+      "IPS-LARCH-4.2"
+    ],
+    "missing": [],
+    "sources": [
+      {
+        "source_id": "IPS-LARCH-4.2",
+        "authority": "AUTHORITATIVE",
+        "status": "IN_EFFECT",
+        "effective_date": "2026-01-01",
+        "role": "CURRENT_TARGET",
+        "reason": "authoritative, status IN_EFFECT, effective 2026-01-01 (on or before 2026-12-01)",
+        "evidence_ref": "E3"
+      }
+    ],
+    "statements": [
+      {
+        "source_id": "IPS-LARCH-4.2",
+        "role": "CURRENT_TARGET",
+        "passage": "No single issuer may exceed 5% of NAV, counting all securities of that issuer together.",
+        "value": {
+          "amount": 5.0,
+          "unit": "%",
+          "operator": ">"
+        },
+        "complete": true,
+        "problem": null
+      },
+      {
+        "source_id": "IPS-LARCH-4.2",
+        "role": "CURRENT_TARGET",
+        "passage": "An issuer at exactly 5% of NAV is within the limit and passes",
+        "value": {
+          "amount": 5.0,
+          "unit": "%",
+          "operator": ">"
+        },
+        "complete": true,
+        "problem": null
+      },
+      {
+        "source_id": "IPS-LARCH-4.2",
+        "role": "CURRENT_TARGET",
+        "passage": "a breach occurs only above 5%.",
+        "value": {
+          "amount": 5.0,
+          "unit": "%",
+          "operator": ">"
+        },
+        "complete": true,
+        "problem": null
+      }
+    ],
+    "not_reviewed": [],
+    "next_step": {
+      "type": "SUBMIT_CHANGE_FOR_REVIEW",
+      "action": "Submit the change threshold: 7 -> 5 for review.",
+      "source_ids": [
+        "IPS-LARCH-4.2"
+      ]
+    },
+    "evidence_refs": [
+      "E8",
+      "E9",
+      "E10",
+      "E11"
+    ]
+  },
+  "suggested_analyst_note": "Investigation of RULE_03070: status POSSIBLE_RESOLUTION.\n- The configured threshold (above 7%) is less sensitive than the in-force authoritative target above 5% (IPS-LARCH-4.2).\n- Proposed (C1, pending validation): threshold: 7 -> 5.\nNo configuration was changed by this investigation.",
+  "steps": [
+    {
+      "step": "1. Load rule",
+      "detail": "exact lookup found 1 occurrence(s); 1 note(s) and 0 test record(s) linked by rule_id"
+    },
+    {
+      "step": "2. Understand requirement",
+      "detail": "explicit signals from description: grouping=ISSUER, aggregation=SUM; claims extracted from 1 note(s)"
+    },
+    {
+      "step": "3. Inspect configuration",
+      "detail": "status=ACTIVE; category=CONCENTRATION; rule_type=LIMIT; expression=CALC_POSITION_WEIGHT_PCT_NAV <= 7; security_filter=None; calculation_field=CALC_POSITION_WEIGHT_PCT_NAV; threshold=7; threshold_unit=PERCENT; aggregation=SUM; grouping=ISSUER; portfolios=['PF_LARCH_EQUITY']"
+    },
+    {
+      "step": "4. Investigate dependencies",
+      "detail": "direct ['CALC_POSITION_WEIGHT_PCT_NAV'], indirect ['CALC_POSITION_MV', 'FIELD_PORTFOLIO_NAV', 'FIELD_POSITION_VALUE'], missing [], cycles [], unsupported []"
+    },
+    {
+      "step": "5. Search comparable rules",
+      "detail": "0 comparable rule(s): "
+    },
+    {
+      "step": "6. Identify possible blockers",
+      "detail": "ran deterministic checks: unit, threshold_value, operator, filter_logic, scope, grouping, aggregation, basis, note_conflicts, test_applicability, testing_evidence, threshold_review; 1 blocker-level finding(s); threshold review as of 2026-12-01: CHANGE_SUPPORTED, 1 source(s) assessed"
+    },
+    {
+      "step": "7. Develop hypotheses",
+      "detail": "1 hypothesis(es); re-evaluated failed tests none (no structured inputs)"
+    },
+    {
+      "step": "8. Evaluate potential corrections",
+      "detail": "threshold_review: SUPPORTED (2 field change(s))"
+    },
+    {
+      "step": "9. Identify validation requirements",
+      "detail": "3 validation test(s); discriminating: ['VT1']; no generated scenario (supplied VT1 already separate(s) every configuration)"
+    },
+    {
+      "step": "10. Generate report",
+      "detail": "status POSSIBLE_RESOLUTION"
+    }
+  ],
+  "model": {
+    "adapter": "deterministic-engine",
+    "mode": "offline",
+    "model_used": false,
+    "succeeded": true,
+    "error": null,
+    "tool_calls": 0,
+    "rejected_model_claims": []
+  },
+  "narrative": null,
+  "disclaimer": "Synthetic proof of concept. Findings are evidence-linked analysis, not verification; no rule configuration was modified."
+}

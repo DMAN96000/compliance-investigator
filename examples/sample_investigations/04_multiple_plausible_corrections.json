@@ -964,19 +964,43 @@
           "label": "current",
           "configuration": "current configuration of RULE_01110",
           "outcome": "BREACH",
-          "detail": "BREACH [ISS_1001=30,000,000 BREACH; ISS_1002=20,000,000 BREACH] (2 position(s) in scope)"
+          "detail": "BREACH [ISS_1001=30,000,000 BREACH; ISS_1002=20,000,000 BREACH] (2 position(s) in scope)",
+          "calculation": [
+            "CALC_POSITION_MV = FIELD_POSITION_VALUE",
+            "E1 [FIELD_ISSUER_ID=ISS_1001]: 30,000,000 = 30,000,000",
+            "E2 [FIELD_ISSUER_ID=ISS_1002]: 20,000,000 = 20,000,000",
+            "issuer ISS_1001: SUM(E1 30,000,000) = 30,000,000; passes if 30,000,000 <= 5 -> BREACH",
+            "issuer ISS_1002: SUM(E2 20,000,000) = 20,000,000; passes if 20,000,000 <= 5 -> BREACH"
+          ],
+          "missing_inputs": []
         },
         {
           "label": "C1",
           "configuration": "calculation_field: CALC_POSITION_MV -> CALC_POSITION_WEIGHT_PCT_NAV",
           "outcome": "PASS",
-          "detail": "PASS [ISS_1001=3 ok; ISS_1002=2 ok] (2 position(s) in scope)"
+          "detail": "PASS [ISS_1001=3 ok; ISS_1002=2 ok] (2 position(s) in scope)",
+          "calculation": [
+            "CALC_POSITION_WEIGHT_PCT_NAV = FIELD_POSITION_VALUE / FIELD_PORTFOLIO_NAV * 100",
+            "E1 [FIELD_ISSUER_ID=ISS_1001]: 30,000,000 / 1,000,000,000 * 100 = 3",
+            "E2 [FIELD_ISSUER_ID=ISS_1002]: 20,000,000 / 1,000,000,000 * 100 = 2",
+            "issuer ISS_1001: SUM(E1 3) = 3; passes if 3 <= 5 -> PASS",
+            "issuer ISS_1002: SUM(E2 2) = 2; passes if 2 <= 5 -> PASS"
+          ],
+          "missing_inputs": []
         },
         {
           "label": "C2",
           "configuration": "calculation_field: CALC_POSITION_MV -> CALC_POSITION_WEIGHT_PCT_TMV",
           "outcome": "PASS",
-          "detail": "PASS [ISS_1001=2.4 ok; ISS_1002=1.6 ok] (2 position(s) in scope)"
+          "detail": "PASS [ISS_1001=2.4 ok; ISS_1002=1.6 ok] (2 position(s) in scope)",
+          "calculation": [
+            "CALC_POSITION_WEIGHT_PCT_TMV = FIELD_POSITION_VALUE / FIELD_PORTFOLIO_TOTAL_MV * 100",
+            "E1 [FIELD_ISSUER_ID=ISS_1001]: 30,000,000 / 1,250,000,000 * 100 = 2.4",
+            "E2 [FIELD_ISSUER_ID=ISS_1002]: 20,000,000 / 1,250,000,000 * 100 = 1.6",
+            "issuer ISS_1001: SUM(E1 2.4) = 2.4; passes if 2.4 <= 5 -> PASS",
+            "issuer ISS_1002: SUM(E2 1.6) = 1.6; passes if 1.6 <= 5 -> PASS"
+          ],
+          "missing_inputs": []
         }
       ],
       "discriminating": true,
@@ -1090,19 +1114,61 @@
           "label": "current",
           "configuration": "current configuration of RULE_01110",
           "outcome": "BREACH",
-          "detail": "BREACH [ISS_A=60,000,000 BREACH; ISS_C=25,000,000 BREACH; ISS_D=25,000,000 BREACH; ISS_E=25,000,000 BREACH] (5 position(s) in scope)"
+          "detail": "BREACH [ISS_A=60,000,000 BREACH; ISS_C=25,000,000 BREACH; ISS_D=25,000,000 BREACH; ISS_E=25,000,000 BREACH] (5 position(s) in scope)",
+          "calculation": [
+            "CALC_POSITION_MV = FIELD_POSITION_VALUE",
+            "P1 [FIELD_ISSUER_ID=ISS_A]: 30,000,000 = 30,000,000",
+            "P2 [FIELD_ISSUER_ID=ISS_A]: 30,000,000 = 30,000,000",
+            "P3 [FIELD_ISSUER_ID=ISS_C]: 25,000,000 = 25,000,000",
+            "P4 [FIELD_ISSUER_ID=ISS_D]: 25,000,000 = 25,000,000",
+            "P5 [FIELD_ISSUER_ID=ISS_E]: 25,000,000 = 25,000,000",
+            "issuer ISS_A: SUM(P1 30,000,000, P2 30,000,000) = 60,000,000; passes if 60,000,000 <= 5 -> BREACH",
+            "  for comparison, each position alone: P1 30,000,000 outside the limit, P2 30,000,000 outside the limit (the rule tests the issuer total)",
+            "issuer ISS_C: SUM(P3 25,000,000) = 25,000,000; passes if 25,000,000 <= 5 -> BREACH",
+            "issuer ISS_D: SUM(P4 25,000,000) = 25,000,000; passes if 25,000,000 <= 5 -> BREACH",
+            "issuer ISS_E: SUM(P5 25,000,000) = 25,000,000; passes if 25,000,000 <= 5 -> BREACH"
+          ],
+          "missing_inputs": []
         },
         {
           "label": "C1",
           "configuration": "calculation_field: CALC_POSITION_MV -> CALC_POSITION_WEIGHT_PCT_NAV",
           "outcome": "BREACH",
-          "detail": "BREACH [ISS_A=6 BREACH; ISS_C=2.5 ok; ISS_D=2.5 ok; ISS_E=2.5 ok] (5 position(s) in scope)"
+          "detail": "BREACH [ISS_A=6 BREACH; ISS_C=2.5 ok; ISS_D=2.5 ok; ISS_E=2.5 ok] (5 position(s) in scope)",
+          "calculation": [
+            "CALC_POSITION_WEIGHT_PCT_NAV = FIELD_POSITION_VALUE / FIELD_PORTFOLIO_NAV * 100",
+            "P1 [FIELD_ISSUER_ID=ISS_A]: 30,000,000 / 1,000,000,000 * 100 = 3",
+            "P2 [FIELD_ISSUER_ID=ISS_A]: 30,000,000 / 1,000,000,000 * 100 = 3",
+            "P3 [FIELD_ISSUER_ID=ISS_C]: 25,000,000 / 1,000,000,000 * 100 = 2.5",
+            "P4 [FIELD_ISSUER_ID=ISS_D]: 25,000,000 / 1,000,000,000 * 100 = 2.5",
+            "P5 [FIELD_ISSUER_ID=ISS_E]: 25,000,000 / 1,000,000,000 * 100 = 2.5",
+            "issuer ISS_A: SUM(P1 3, P2 3) = 6; passes if 6 <= 5 -> BREACH",
+            "  for comparison, each position alone: P1 3 within the limit, P2 3 within the limit (the rule tests the issuer total)",
+            "issuer ISS_C: SUM(P3 2.5) = 2.5; passes if 2.5 <= 5 -> PASS",
+            "issuer ISS_D: SUM(P4 2.5) = 2.5; passes if 2.5 <= 5 -> PASS",
+            "issuer ISS_E: SUM(P5 2.5) = 2.5; passes if 2.5 <= 5 -> PASS"
+          ],
+          "missing_inputs": []
         },
         {
           "label": "C2",
           "configuration": "calculation_field: CALC_POSITION_MV -> CALC_POSITION_WEIGHT_PCT_TMV",
           "outcome": "PASS",
-          "detail": "PASS [ISS_A=4.8 ok; ISS_C=2 ok; ISS_D=2 ok; ISS_E=2 ok] (5 position(s) in scope)"
+          "detail": "PASS [ISS_A=4.8 ok; ISS_C=2 ok; ISS_D=2 ok; ISS_E=2 ok] (5 position(s) in scope)",
+          "calculation": [
+            "CALC_POSITION_WEIGHT_PCT_TMV = FIELD_POSITION_VALUE / FIELD_PORTFOLIO_TOTAL_MV * 100",
+            "P1 [FIELD_ISSUER_ID=ISS_A]: 30,000,000 / 1,250,000,000 * 100 = 2.4",
+            "P2 [FIELD_ISSUER_ID=ISS_A]: 30,000,000 / 1,250,000,000 * 100 = 2.4",
+            "P3 [FIELD_ISSUER_ID=ISS_C]: 25,000,000 / 1,250,000,000 * 100 = 2",
+            "P4 [FIELD_ISSUER_ID=ISS_D]: 25,000,000 / 1,250,000,000 * 100 = 2",
+            "P5 [FIELD_ISSUER_ID=ISS_E]: 25,000,000 / 1,250,000,000 * 100 = 2",
+            "issuer ISS_A: SUM(P1 2.4, P2 2.4) = 4.8; passes if 4.8 <= 5 -> PASS",
+            "  for comparison, each position alone: P1 2.4 within the limit, P2 2.4 within the limit (the rule tests the issuer total)",
+            "issuer ISS_C: SUM(P3 2) = 2; passes if 2 <= 5 -> PASS",
+            "issuer ISS_D: SUM(P4 2) = 2; passes if 2 <= 5 -> PASS",
+            "issuer ISS_E: SUM(P5 2) = 2; passes if 2 <= 5 -> PASS"
+          ],
+          "missing_inputs": []
         }
       ],
       "discriminating": true,

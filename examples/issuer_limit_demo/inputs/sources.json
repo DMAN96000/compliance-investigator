@@ -1,0 +1,15 @@
+{
+  "_synthetic_notice": "SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.",
+  "notes": [
+    {
+      "note_id": "IPS-LARCH-4.2",
+      "rule_id": "RULE_03070",
+      "date": "2025-11-14",
+      "category": "POLICY_DOC",
+      "authority": "AUTHORITATIVE",
+      "status": "IN_EFFECT",
+      "effective_date": "2026-01-01",
+      "text": "Larch Long-Only Equity investment policy (fictional), section 4.2. No single issuer may exceed 5% of NAV, counting all securities of that issuer together. An issuer at exactly 5% of NAV is within the limit and passes; a breach occurs only above 5%."
+    }
+  ]
+}

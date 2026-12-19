@@ -173,8 +173,10 @@ class UnresolvedQuestion(BaseModel):
 class ScenarioOutcome(BaseModel):
     label: str  # "current", correction id, or hypothesis id
     configuration: str
-    outcome: str
+    outcome: str  # PASS | BREACH | NO_POSITIONS_IN_SCOPE | HOLD (missing inputs; nothing computed) | ERROR
     detail: str
+    calculation: list[str] = Field(default_factory=list)  # audit trail: inputs substituted, aggregation, comparison
+    missing_inputs: list[str] = Field(default_factory=list)
 
 
 class ValidationTest(BaseModel):

@@ -148,8 +148,8 @@ class InvestigationAgent:
         self.monotonic = monotonic
 
     def investigate(self, rule_id: str, analyst_context: Optional[str] = None,
-                    review_date: Optional[str] = None) -> InvestigationResult:
-        result = self.engine.investigate(rule_id, analyst_context, review_date=review_date)
+                    review_date: Optional[str] = None, scenarios: Optional[list] = None) -> InvestigationResult:
+        result = self.engine.investigate(rule_id, analyst_context, review_date=review_date, scenarios=scenarios)
         if self.adapter is None:
             return result
         registry = ToolRegistry(self.engine.retrieval)

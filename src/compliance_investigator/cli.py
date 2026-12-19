@@ -155,9 +155,21 @@ def _review_date(text: str) -> str:
     return text
 
 
+def _load_scenarios(path: Optional[str]) -> Optional[list]:
+    if not path:
+        return None
+    from .investigation.validation import check_scenarios
+
+    try:
+        return check_scenarios(json.loads(Path(path).read_text(encoding="utf-8")))
+    except (OSError, ValueError) as exc:
+        print(f"error: --scenarios {path}: {exc}", file=sys.stderr)
+        raise SystemExit(2)
+
+
 def _investigate_and_save(ws, rule_id: str, context: Optional[str], adapter, quiet: bool = False,
-                          review_date: Optional[str] = None):
-    result = ws.investigate(rule_id, context, adapter, review_date=review_date)
+                          review_date: Optional[str] = None, scenarios: Optional[list] = None):
+    result = ws.investigate(rule_id, context, adapter, review_date=review_date, scenarios=scenarios)
     paths = ws.save(result)
     if not quiet:
         print(f"{result.investigation_id}: {rule_id} -> {result.status.value}")
@@ -174,10 +186,12 @@ def _investigate_and_save(ws, rule_id: str, context: Optional[str], adapter, qui
 
 
 def cmd_investigate(args: argparse.Namespace) -> int:
+    scenarios = _load_scenarios(args.scenarios)
     adapter = _adapter(args)
     ws = _ws(args)
     try:
-        result, _ = _investigate_and_save(ws, args.rule_id, args.context, adapter, review_date=args.review_date)
+        result, _ = _investigate_and_save(ws, args.rule_id, args.context, adapter, review_date=args.review_date,
+                                          scenarios=scenarios)
     finally:
         ws.close()
     return 0 if result.status.value != "INVESTIGATING" else 3
@@ -296,6 +310,30 @@ def cmd_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_demo_issuer_limit(args: argparse.Namespace) -> int:
+    from .synthetic.issuer_limit import RULE_ID, REVIEW_DATE, write_issuer_limit_demo
+
+    layout = StorageLayout(args.home).ensure()
+    data_dir = layout.root / "issuer_limit_demo"
+    print("== 1/3 Writing the fictional issuer-limit inputs (rule at 7%, governing policy at 5%, three scenarios)")
+    files = write_issuer_limit_demo(data_dir)
+    print(f"   {data_dir}")
+    scenarios = _load_scenarios(str(files["scenarios.json"]))
+    ws = _ws(args)
+    try:
+        print("== 2/3 Ingesting rule, calculations and governing source")
+        for r in ws.ingest_manifest(files["manifest.json"]):
+            print("   " + r.render().replace("\n", "\n   "))
+        print(f"== 3/3 Investigating {RULE_ID} offline as of {REVIEW_DATE} with the supplied scenarios")
+        _, paths = _investigate_and_save(ws, RULE_ID, None, None, review_date=REVIEW_DATE, scenarios=scenarios)
+    finally:
+        ws.close()
+    if not args.quiet:
+        print()
+        print(Path(paths["markdown"]).read_text(encoding="utf-8"))
+    return 0
+
+
 # ------------------------------------------------------------------ parser
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
@@ -315,6 +353,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     add("init", cmd_init, "Create the workspace directories.")
     sp = add("demo", cmd_demo, "Offline end-to-end demo: generate synthetic data, ingest it, investigate two rules.")
+    sp = add("demo-issuer-limit", cmd_demo_issuer_limit,
+             "Offline demo: a fictional 7 percent issuer limit reviewed against a 5 percent governing policy, with audited calculations.")
+    sp.add_argument("--quiet", action="store_true", help="print the summary only, not the full report")
     sp = add("generate-synthetic", cmd_generate, "Write the fictional synthetic dataset to a directory.")
     sp.add_argument("out", help="output directory")
 
@@ -356,6 +397,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--model-name", default=None, help="model id for --model anthropic (default claude-opus-5-5)")
     sp.add_argument("--review-date", type=_review_date, default=None,
                     help="as-of date (YYYY-MM-DD) for source effectiveness in the threshold review; never taken from the clock")
+    sp.add_argument("--scenarios", default=None,
+                    help="JSON file of synthetic scenarios to evaluate on the current and proposed configurations")
     sp = add("investigations", cmd_investigations, "List saved investigations.")
     sp.add_argument("--rule-id")
     sp.add_argument("--limit", type=int, default=50)

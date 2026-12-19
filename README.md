@@ -50,6 +50,7 @@ pip install -e ".[dev]"                 # add ,anthropic for the optional Claude
 
 ```bash
 compliance-investigator demo            # generate synthetic data, ingest it, investigate two rules
+compliance-investigator demo-issuer-limit   # 7% issuer limit vs a 5% governing policy, audited calculations
 compliance-investigator investigations  # list saved investigations
 compliance-investigator show <INVESTIGATION_ID>            # Markdown report
 compliance-investigator show <INVESTIGATION_ID> --format json
@@ -80,6 +81,7 @@ transaction (`REFRESHED`). Identical content under a different dataset name is s
 compliance-investigator investigate RULE_01025
 compliance-investigator investigate RULE_01070 --context "Blocked after the March review"
 compliance-investigator investigate RULE_X --review-date 2027-03-01   # threshold review as of an explicit date
+compliance-investigator investigate RULE_X --review-date 2027-03-01 --scenarios scenarios.json  # also evaluate your synthetic positions
 compliance-investigator rules --status BLOCKED
 compliance-investigator show-rule RULE_01025
 compliance-investigator deps RULE_01025           # also accepts CALC_... / FILTER_... ids
@@ -100,6 +102,11 @@ Every result has one of these statuses:
 
 Sample reports are in [examples/sample_investigations](examples/sample_investigations): a likely
 correction, a case that needs information, conflicting evidence, and multiple plausible corrections.
+[examples/issuer_limit_demo/report.md](examples/issuer_limit_demo/report.md) is the output of
+`demo-issuer-limit`: a fictional long-only portfolio whose rule allows 7% of NAV per issuer while the
+governing (fictional) policy caps it at 5%, with exactly 5% passing. Two securities of one issuer at
+3% each pass the old rule and breach the proposed one; the exact 5% boundary passes under both; a
+scenario without NAV is a `HOLD`. Every calculation is shown with its inputs.
 
 ### Optional: model-assisted narrative (Claude)
 
@@ -136,7 +143,7 @@ src/compliance_investigator/
   integrations/  enterprise platform seam (documented stub)
   synthetic/     deterministic fictional dataset generator
   service.py     Workspace: wires everything together;  cli.py: command line
-examples/        synthetic_data/, mappings/, sample_investigations/
+examples/        synthetic_data/, mappings/, sample_investigations/, issuer_limit_demo/, blind_review/
 docs/            architecture, data model, investigation workflow, integration guide, deployment notes
 ```
 
@@ -151,6 +158,9 @@ docs/            architecture, data model, investigation workflow, integration g
 - The threshold review covers one comparable threshold (amount, unit, firing operator). Windows, day
   types, exclusions, lists, counts, cutoffs, tiers and currency conversion are not reviewed; they are
   named in `not_reviewed` instead.
+- Supplied scenarios (`--scenarios`) are evaluated by the same simplified evaluator. A missing input
+  (for example the NAV) yields `HOLD` with the missing field named; no value is assumed. Values within
+  1e-9 of the threshold count as equal to it, so an exact boundary is not decided by floating-point noise.
 - Similarity is deterministic feature and keyword scoring. There are no embeddings or vector search.
 - Single-user, local SQLite. See [docs/deployment_notes.md](docs/deployment_notes.md).
 

@@ -1,0 +1,93 @@
+{
+  "_synthetic_notice": "SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.",
+  "scenarios": [
+    {
+      "scenario_id": "S1_ISSUER_AT_6_PCT",
+      "description": "Two securities of ISS_FERN total 60,000 on a NAV of 1,000,000 (3% each, 6% combined)",
+      "portfolio": {
+        "FIELD_PORTFOLIO_NAV": 1000000
+      },
+      "positions": [
+        {
+          "position_id": "P1",
+          "security_id": "SEC_FERN_ORD",
+          "FIELD_ISSUER_ID": "ISS_FERN",
+          "FIELD_ASSET_CLASS": "EQUITY",
+          "FIELD_POSITION_VALUE": 30000
+        },
+        {
+          "position_id": "P2",
+          "security_id": "SEC_FERN_PREF",
+          "FIELD_ISSUER_ID": "ISS_FERN",
+          "FIELD_ASSET_CLASS": "EQUITY",
+          "FIELD_POSITION_VALUE": 30000
+        },
+        {
+          "position_id": "P3",
+          "security_id": "SEC_ALDER_ORD",
+          "FIELD_ISSUER_ID": "ISS_ALDER",
+          "FIELD_ASSET_CLASS": "EQUITY",
+          "FIELD_POSITION_VALUE": 40000
+        }
+      ]
+    },
+    {
+      "scenario_id": "S2_ISSUER_AT_5_PCT_BOUNDARY",
+      "description": "Boundary control: ISS_FERN totals exactly 50,000 on a NAV of 1,000,000 (5% combined)",
+      "portfolio": {
+        "FIELD_PORTFOLIO_NAV": 1000000
+      },
+      "positions": [
+        {
+          "position_id": "P1",
+          "security_id": "SEC_FERN_ORD",
+          "FIELD_ISSUER_ID": "ISS_FERN",
+          "FIELD_ASSET_CLASS": "EQUITY",
+          "FIELD_POSITION_VALUE": 20000
+        },
+        {
+          "position_id": "P2",
+          "security_id": "SEC_FERN_PREF",
+          "FIELD_ISSUER_ID": "ISS_FERN",
+          "FIELD_ASSET_CLASS": "EQUITY",
+          "FIELD_POSITION_VALUE": 30000
+        },
+        {
+          "position_id": "P3",
+          "security_id": "SEC_ALDER_ORD",
+          "FIELD_ISSUER_ID": "ISS_ALDER",
+          "FIELD_ASSET_CLASS": "EQUITY",
+          "FIELD_POSITION_VALUE": 40000
+        }
+      ]
+    },
+    {
+      "scenario_id": "S3_NAV_MISSING",
+      "description": "Same positions as S1, but the portfolio NAV is not supplied",
+      "portfolio": {},
+      "positions": [
+        {
+          "position_id": "P1",
+          "security_id": "SEC_FERN_ORD",
+          "FIELD_ISSUER_ID": "ISS_FERN",
+          "FIELD_ASSET_CLASS": "EQUITY",
+          "FIELD_POSITION_VALUE": 30000
+        },
+        {
+          "position_id": "P2",
+          "security_id": "SEC_FERN_PREF",
+          "FIELD_ISSUER_ID": "ISS_FERN",
+          "FIELD_ASSET_CLASS": "EQUITY",
+          "FIELD_POSITION_VALUE": 30000
+        },
+        {
+          "position_id": "P3",
+          "security_id": "SEC_ALDER_ORD",
+          "FIELD_ISSUER_ID": "ISS_ALDER",
+          "FIELD_ASSET_CLASS": "EQUITY",
+          "FIELD_POSITION_VALUE": 40000
+        }
+      ]
+    }
+  ]
+}

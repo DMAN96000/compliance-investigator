@@ -129,8 +129,8 @@ Portfolio: FIELD_PORTFOLIO_NAV=1,000,000,000, FIELD_PORTFOLIO_TOTAL_MV=1,250,000
 
 | position | ASSET_CLASS | ISSUER_ID | NOTIONAL | POSITION_VALUE |
 |---|---|---|---|---|
-| E1 | EQUITY | ISS_1001 | 0 | 30000000 |
-| E2 | BOND | ISS_1002 | 0 | 20000000 |
+| E1 | EQUITY | ISS_1001 | 0 | 30,000,000 |
+| E2 | BOND | ISS_1002 | 0 | 20,000,000 |
 
 | Configuration | Outcome | Detail |
 |---|---|---|

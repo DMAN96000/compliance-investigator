@@ -1,0 +1,23 @@
+{
+  "_synthetic_notice": "SYNTHETIC DATA - entirely fictional compliance implementation created for the Compliance Rule Investigator proof of concept. No real clients, portfolios, issuers, rules or mandates are represented.",
+  "calculations": [
+    {
+      "definition_id": "CALC_POSITION_MV",
+      "name": "Position market value",
+      "description": "Market value of the position in base currency.",
+      "expression": "FIELD_POSITION_VALUE",
+      "unit": "currency",
+      "scale": "base currency units",
+      "dependencies": "FIELD_POSITION_VALUE"
+    },
+    {
+      "definition_id": "CALC_POSITION_WEIGHT_PCT_NAV",
+      "name": "Position weight (% of NAV)",
+      "description": "Position market value as a percentage of portfolio net asset value.",
+      "expression": "CALC_POSITION_MV / FIELD_PORTFOLIO_NAV * 100",
+      "unit": "percent",
+      "scale": "0-100",
+      "dependencies": "CALC_POSITION_MV; FIELD_PORTFOLIO_NAV"
+    }
+  ]
+}

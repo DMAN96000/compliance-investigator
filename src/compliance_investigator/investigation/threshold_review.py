@@ -56,6 +56,9 @@ _OPERATOR_ALIASES = {
     "<": "<", "LT": "<", "BELOW": "<",
 }
 _DIRECTION = {">=": "UP", ">": "UP", "<=": "DOWN", "<": "DOWN"}
+# A rule expression states when a group PASSES ("CALC <= 7"); the rule fires (breaches) on the complement.
+FIRES_WHEN_PASS_IS = {"<=": ">", "<": ">=", ">=": "<", ">": "<="}
+PASS_WHEN_FIRES_IS = {v: k for k, v in FIRES_WHEN_PASS_IS.items()}
 _OP_WORDS = {">=": "at or above", ">": "above", "<=": "at or below", "<": "below"}
 
 # Operator phrases. BEFORE phrases precede the amount ("at or above USD 10,000"); AFTER phrases follow it
@@ -81,9 +84,9 @@ _ADJACENT_ONLY = {"above", "over", "below", "under", "exceed", "exceeds", "excee
 
 _TRIGGER_CONTEXT = re.compile(
     r"\b(?:alert\w*|trigger\w*|flag\w*|escalat\w*|fire[sd]?|firing|notif\w*|report\w*|threshold\w*|monitor\w*|"
-    r"surveil\w*|screen\w*|detect\w*|raise[sd]?)\b", re.IGNORECASE)
+    r"surveil\w*|screen\w*|detect\w*|raise[sd]?|breach\w*|cap|caps|capped|maximum|exceed\w*)\b", re.IGNORECASE)
 _EXACT = re.compile(
-    r"\bexactly\b|\bmust (?:be set to|equal)\b|\bonly at\b|"
+    r"\b(?:set|configured|fixed)\s+(?:at|to)\s+exactly\b|\bmust be (?:exactly|set to)\b|\bmust equal\b|\bonly at\b|"
     r"\b(?:must|may|shall|should) not be (?:set )?(?:more sensitive|stricter|tighter|lower(?:ed)?|higher|raised|changed|adjusted)\b|"
     r"\bno (?:more sensitive|stricter|tighter) than\b|\bnot (?:be )?more sensitive than\b",
     re.IGNORECASE)
@@ -103,6 +106,19 @@ _NON_MONEY = {
     "order", "transfers", "transfer", "customers", "customer", "counterparties", "counterparty",
 }
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+|;")
+# Boundary statements: "an issuer at exactly 5% passes" / "exactly 5% is a breach". They say whether the amount
+# itself fires, but not the direction (cap or floor); the direction must come from the source's other statements.
+_EXACTLY_BEFORE = re.compile(r"\bexactly\s+$", re.IGNORECASE)
+_BOUNDARY_PASS = re.compile(
+    r"\b(?:pass(?:es)?|(?:is\s+)?within\s+the\s+(?:limit|cap|threshold)|is\s+(?:permitted|allowed|compliant)|complies|"
+    r"does\s+not\s+(?:breach|fire|trigger|alert)|is\s+not\s+(?:a\s+)?breach(?:ed)?)\b", re.IGNORECASE)
+_BOUNDARY_FIRE = re.compile(
+    r"\b(?:is\s+(?:a\s+|in\s+)?breach(?:ed)?|breaches|fails|fires|triggers|alerts)\b", re.IGNORECASE)
+_BOUNDARY_OP = {("UP", "pass"): ">", ("UP", "fire"): ">=", ("DOWN", "pass"): "<", ("DOWN", "fire"): "<="}
+
+
+def _plain(v: Any) -> str:
+    return f"{v:g}" if isinstance(v, float) else str(v)
 
 
 def normalize_operator(raw: Any) -> Optional[str]:
@@ -177,7 +193,8 @@ def _amount_regex(currencies: tuple[str, ...]) -> re.Pattern:
     ccy = "|".join(sorted(set(currencies), key=len, reverse=True))
     return re.compile(
         rf"(?<![\w.])(?:(?P<c1>{ccy})\s?(?P<n1>{_NUM})(?:\s?(?P<m1>{_MULT_RE})\b)?"
-        rf"|(?P<n2>{_NUM})(?:\s?(?P<m2>{_MULT_RE})\b)?\s?(?P<c2>{ccy})\b"
+        # "N CCY" only when no number follows: in "Tier 1 USD 5,000,000" the code belongs to 5,000,000
+        rf"|(?P<n2>{_NUM})(?:\s?(?P<m2>{_MULT_RE})\b)?\s?(?P<c2>{ccy})\b(?!\s?\d)"
         rf"|(?P<n3>{_NUM})\s?(?P<pct>%|(?i:per\s?cent)\b))")
 
 
@@ -210,9 +227,14 @@ def extract_statements(source_id: str, text: str, extra_currencies: tuple[str, .
     """Threshold statements in sentences about when an alert fires. Never guesses a missing part."""
     amount_re = _amount_regex(ISO_CURRENCIES + tuple(extra_currencies))
     out: list[Statement] = []
+    boundary: list[tuple[Statement, str]] = []  # (statement, "pass" | "fire")
     for raw in _SENTENCE_SPLIT.split(text or ""):
         sentence = raw.strip()
-        if not sentence or not _TRIGGER_CONTEXT.search(sentence):
+        if not sentence:
+            continue
+        if not _TRIGGER_CONTEXT.search(sentence) and not (
+                re.search(r"\bexactly\b", sentence, re.IGNORECASE)
+                and (_BOUNDARY_PASS.search(sentence) or _BOUNDARY_FIRE.search(sentence))):
             continue
         amounts: list[_Amount] = []
         for m in amount_re.finditer(sentence):
@@ -261,12 +283,38 @@ def extract_statements(source_id: str, text: str, extra_currencies: tuple[str, .
                     problem = "the sentence states more than one operator"
                 elif cands:
                     op = next(iter(cands))[0]
+            kind = None
+            if not ops and _EXACTLY_BEFORE.search(sentence[:a.start]):
+                passes, fires = bool(_BOUNDARY_PASS.search(sentence)), bool(_BOUNDARY_FIRE.search(sentence))
+                kind = "pass" if passes and not fires else "fire" if fires and not passes else None
+                if kind:
+                    op, problem = None, None
             if a.unit is None and problem is None:
                 problem = "the amount has no explicit unit (ISO currency code or percent)"
             elif op is None and problem is None:
                 problem = "no operator (for example 'at or above' or 'or more') is stated for the amount"
-            out.append(Statement(source_id, sentence[:300], a.amount, a.unit, op, problem))
+            st = Statement(source_id, sentence[:300], a.amount, a.unit, op, problem)
+            out.append(st)
+            if kind and a.unit is not None:
+                boundary.append((st, kind))
+    _resolve_boundaries(out, boundary)
     return out
+
+
+def _resolve_boundaries(statements: list[Statement], boundary: list[tuple[Statement, str]]) -> None:
+    """Give a boundary statement its firing operator from the direction the source's complete statements state.
+
+    "exactly 5% passes" with "may not exceed 5%" (fires above) reads as fires above 5%; with "at or above 5%"
+    the two disagree on whether 5% itself fires, and the conflict is left for the review to hold on."""
+    marked = {id(st) for st, _ in boundary}
+    directions = {_DIRECTION[s.operator] for s in statements if s.complete and id(s) not in marked}
+    for st, kind in boundary:
+        if len(directions) == 1:
+            st.operator = _BOUNDARY_OP[(next(iter(directions)), kind)]
+            st.problem = None
+        else:
+            st.problem = (f"a boundary case is stated (the amount itself {'passes' if kind == 'pass' else 'fires'}), "
+                          "but the source does not state one direction (cap or floor) elsewhere")
 
 
 def _adjacent(sentence: str, start: int, end: int, phrases: list) -> list[tuple[str, bool]]:
@@ -322,6 +370,7 @@ class Outcome:
     missing: list[str] = field(default_factory=list)
     sources: list[SourceView] = field(default_factory=list)
     statements: list[tuple[str, Statement]] = field(default_factory=list)  # (role, statement)
+    operator_source: Optional[str] = None  # "threshold_operator" field or "expression" (complement of its pass operator)
     future_note: Optional[str] = None
     future_ids: list[str] = field(default_factory=list)
     not_reviewed: list[str] = field(default_factory=list)
@@ -397,14 +446,37 @@ def assess_source(note: RuleNote, review: Optional[_dt.date]) -> SourceView:
     return view
 
 
+def firing_operator(rule: ComplianceRule, expression_operator: Optional[str],
+                    expression_threshold: Optional[float]) -> tuple[Optional[str], Optional[str], list[str]]:
+    """(firing operator, where it came from, problems). The typed field wins only if the expression agrees."""
+    typed = normalize_operator(rule.threshold_operator)
+    derived = FIRES_WHEN_PASS_IS.get(expression_operator or "")
+    problems = []
+    if expression_threshold is not None and rule.threshold is not None and \
+            abs(float(expression_threshold) - float(rule.threshold)) > 1e-9 * max(1.0, abs(float(rule.threshold))):
+        problems.append(f"the rule's expression threshold ({expression_threshold:g}) differs from its threshold field "
+                        f"({rule.threshold:g})")
+    if typed and derived and typed != derived:
+        problems.append(f"the rule's threshold_operator {rule.threshold_operator!r} disagrees with its expression, which "
+                        f"passes when the value is {expression_operator} the threshold (fires {derived})")
+        return None, None, problems
+    if typed:
+        return typed, "threshold_operator", problems
+    if derived:
+        return derived, "expression", problems
+    return None, None, problems
+
+
 def review_threshold(rule: ComplianceRule, notes: list[RuleNote], review_date: Optional[str],
-                     other_threshold_proposals: Optional[list[tuple[str, Any]]] = None) -> Outcome:
+                     other_threshold_proposals: Optional[list[tuple[str, Any]]] = None,
+                     expression_operator: Optional[str] = None,
+                     expression_threshold: Optional[float] = None) -> Outcome:
     review = parse_date(review_date)
     unit, unit_problem = configured_unit(rule)
-    rop = normalize_operator(rule.threshold_operator)
+    rop, op_source, rule_problems = firing_operator(rule, expression_operator, expression_threshold)
     configured = {"amount": rule.threshold, "unit": unit, "operator": rop}
     out = Outcome(decision="HOLD", reason="", gap="MISSING_AUTHORITATIVE_TARGET", review_date=review_date,
-                  configured=configured)
+                  configured=configured, operator_source=op_source)
     out.not_reviewed = sorted(str(k) for k in rule.extra)
     out.sources = [assess_source(n, review) for n in sorted(notes, key=lambda n: n.note_id)]
     extra_ccy = (unit,) if unit and unit != PERCENT else ()
@@ -430,10 +502,10 @@ def review_threshold(rule: ComplianceRule, notes: list[RuleNote], review_date: O
         return hold("MISSING_AUTHORITATIVE_TARGET", f"Cannot decide which sources are in force: {what}.",
                     ["an explicit review date (YYYY-MM-DD)"], "PROVIDE_REVIEW_DATE",
                     "Re-run the review with an explicit review date.", [])
-    rule_missing = []
+    rule_missing = list(rule_problems)
     if unit is None:
         rule_missing.append(unit_problem or "the rule's threshold unit")
-    if rop is None:
+    if rop is None and not rule_problems:
         rule_missing.append("the rule's firing operator" + (f" ({rule.threshold_operator!r} is not readable)"
                                                             if rule.threshold_operator is not None else " is not stated"))
 
@@ -551,14 +623,14 @@ def review_threshold(rule: ComplianceRule, notes: list[RuleNote], review_date: O
         if rule.threshold != t_amount:
             out.changes.append(("threshold", rule.threshold, t_amount))
         if rop != t_op:
-            out.changes.append(("threshold_operator", rule.threshold_operator, t_op))
+            out.changes.append(("threshold_operator", rop, t_op))
         out.decision, out.gap = "CHANGE_SUPPORTED", None
         why = ("is less sensitive than" if cmp_ == "LESS_STRICT"
                else f"is stricter than, but {', '.join(exact_ids)} requires the exact value of")
         out.reason = f"The configured threshold ({cfg_txt}) {why} the in-force authoritative target {tgt_txt} ({', '.join(ids)})."
         out.justifying = list(ids)
         out.next_type = "SUBMIT_CHANGE_FOR_REVIEW"
-        out.next_action = "Submit the change " + "; ".join(f"{p}: {a} -> {b}" for p, a, b in out.changes) + " for review."
+        out.next_action = "Submit the change " + "; ".join(f"{p}: {_plain(a)} -> {_plain(b)}" for p, a, b in out.changes) + " for review."
         out.next_ids = list(ids)
         return out
     out.decision, out.gap = "CONFIGURATION_CORRECT", None

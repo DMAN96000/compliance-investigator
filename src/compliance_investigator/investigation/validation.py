@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from typing import Any, Optional
 
 from ..expressions.dependencies import DefinitionIndex, is_filter_reference
-from ..expressions.evaluator import Definitions, RuleConfig, RuleEvaluation, evaluate_rule
+from ..expressions.evaluator import NOT_EVALUATED, Definitions, RuleConfig, RuleEvaluation, evaluate_rule
 from ..expressions.parser import BoolOp, Compare, InList, Node, Num, Ref, Str, parse, walk
 from ..models.investigation import ScenarioOutcome
 from .requirements import canonical_threshold
@@ -184,7 +184,7 @@ def search_discriminating_scenario(
                     "positions": _size(positions, amount, scale)}
         results = run_configs(configs, scenario, defs)
         # the current configuration may be unevaluable (e.g. missing filter); alternatives must evaluate
-        if any(ev.outcome == "ERROR" for _, ev in results[1:]):
+        if any(ev.outcome in NOT_EVALUATED for _, ev in results[1:]):
             continue
         distinct = (len({_signature(ev) for _, ev in results}), len({_value_signature(ev) for _, ev in results}))
         if best is None or distinct > best[0]:
@@ -197,17 +197,62 @@ def search_discriminating_scenario(
 
 
 def outcomes(results: list[tuple[NamedConfig, RuleEvaluation]]) -> list[ScenarioOutcome]:
-    return [ScenarioOutcome(label=c.label, configuration=c.description, outcome=ev.outcome, detail=ev.summary())
+    return [ScenarioOutcome(label=c.label, configuration=c.description, outcome=ev.outcome, detail=ev.summary(),
+                            calculation=list(ev.trace), missing_inputs=list(ev.missing_inputs))
             for c, ev in results]
 
 
 def is_discriminating(results: list[tuple[NamedConfig, RuleEvaluation]]) -> bool:
     """True when every evaluable configuration yields a distinguishable observable result
     (different outcome, or the same outcome with different reported values)."""
-    sigs = [_value_signature(ev) for _, ev in results if ev.outcome != "ERROR"]
+    sigs = [_value_signature(ev) for _, ev in results if ev.outcome not in NOT_EVALUATED]
     return len(sigs) >= 2 and len(set(sigs)) == len(sigs)
 
 
 def outcome_distinct(results: list[tuple[NamedConfig, RuleEvaluation]]) -> bool:
-    sigs = [_signature(ev) for _, ev in results if ev.outcome != "ERROR"]
+    sigs = [_signature(ev) for _, ev in results if ev.outcome not in NOT_EVALUATED]
     return len(sigs) >= 2 and len(set(sigs)) == len(sigs)
+
+
+def check_scenarios(data: Any) -> list[dict[str, Any]]:
+    """Validate analyst-supplied synthetic scenarios: ``{"scenarios": [{scenario_id, description?, portfolio, positions}]}``.
+
+    Values are kept exactly as supplied (they are shown verbatim in the report). Nothing is filled in: a
+    missing field stays missing and the evaluator reports a HOLD for it."""
+    items = data.get("scenarios") if isinstance(data, dict) else data
+    if not isinstance(items, list) or not items:
+        raise ValueError("scenarios must be a non-empty list (or an object with a 'scenarios' list)")
+    seen: set[str] = set()
+    out = []
+    for i, sc in enumerate(items, start=1):
+        where = f"scenario #{i}"
+        if not isinstance(sc, dict):
+            raise ValueError(f"{where} is not an object")
+        sid = sc.get("scenario_id")
+        if not isinstance(sid, str) or not sid.strip():
+            raise ValueError(f"{where} needs a non-empty scenario_id")
+        if sid in seen:
+            raise ValueError(f"duplicate scenario_id {sid!r}")
+        seen.add(sid)
+        unknown = sorted(set(sc) - {"scenario_id", "description", "portfolio", "positions"})
+        if unknown:
+            raise ValueError(f"{sid}: unknown keys {unknown}")
+        portfolio = sc.get("portfolio", {})
+        positions = sc.get("positions")
+        if not isinstance(portfolio, dict):
+            raise ValueError(f"{sid}: portfolio must be an object")
+        if not isinstance(positions, list) or not positions:
+            raise ValueError(f"{sid}: positions must be a non-empty list")
+        pids: set[str] = set()
+        for j, pos in enumerate(positions, start=1):
+            if not isinstance(pos, dict) or not isinstance(pos.get("position_id"), str) or not pos["position_id"]:
+                raise ValueError(f"{sid}: position #{j} needs a position_id")
+            if pos["position_id"] in pids:
+                raise ValueError(f"{sid}: duplicate position_id {pos['position_id']!r}")
+            pids.add(pos["position_id"])
+        for k, val in list(portfolio.items()) + [(k, val) for p in positions for k, val in p.items()]:
+            if isinstance(val, (dict, list)):
+                raise ValueError(f"{sid}: {k} must be a single value")
+        out.append({"scenario_id": sid, "description": str(sc.get("description") or ""),
+                    "portfolio": dict(portfolio), "positions": [dict(p) for p in positions]})
+    return out

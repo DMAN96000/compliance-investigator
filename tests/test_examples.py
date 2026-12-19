@@ -35,3 +35,14 @@ def test_sample_investigations_validate():
         statuses.add(r.status.value)
         assert p.with_suffix(".md").exists()
     assert {"POSSIBLE_RESOLUTION", "NEEDS_INFORMATION"} <= statuses
+
+
+def test_committed_issuer_limit_demo_matches_generator(tmp_path):
+    from compliance_investigator.synthetic.issuer_limit import write_issuer_limit_demo
+
+    committed = EXAMPLES / "issuer_limit_demo"
+    for name, path in write_issuer_limit_demo(tmp_path).items():
+        assert path.read_bytes() == (committed / "inputs" / name).read_bytes(), name
+    r = InvestigationResult.model_validate_json((committed / "result.json").read_text(encoding="utf-8"))
+    assert r.status.value == "POSSIBLE_RESOLUTION" and r.threshold_review.decision.value == "CHANGE_SUPPORTED"
+    assert (committed / "report.md").exists()
